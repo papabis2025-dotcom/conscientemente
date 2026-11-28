@@ -542,16 +542,15 @@ export const api = {
 
     // Simulados
     simulados: {
-        list: async (range?: { from: string; before: string }): Promise<Simulado[]> => {
+        list: async (): Promise<Simulado[]> => {
             const user = await getAuthUser();
             if (!user) return [];
             // Limita aos ultimos 12 meses para reduzir egress do Supabase
             const oneYearAgo = new Date();
             oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
             const dateLimit = oneYearAgo.toISOString().split('T')[0];
-            let query = supabase.from('simulados').select('id, name, date, total_questions, results')
+            const query = supabase.from('simulados').select('id, name, date, total_questions, results')
                 .eq('user_id', user.id).gte('date', dateLimit);
-            if (range) query = query.gte('date', range.from).lt('date', range.before);
             const data = await handleRequest<any[]>(query.order('date', { ascending: false }));
             return (data || []).map((s: any) => {
                 let durationInMinutes = 0;

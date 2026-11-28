@@ -40,21 +40,18 @@ interface AgendaStudyOptions {
   areReviewsEnabled: (concursoId: string) => boolean;
 }
 
-export function getAgendaScheduledStudies(scheduled: readonly ScheduledStudy[], options: AgendaStudyOptions) {
+export function getPendingAgendaStudies(scheduled: readonly ScheduledStudy[], options: AgendaStudyOptions) {
   const localById = new Map(options.localStudies.map(study => [study.id, study]));
   const visibleStudies: ScheduledStudy[] = [];
   for (const study of scheduled) {
     if (options.deletedIds.has(study.id)) continue;
     const local = localById.get(study.id);
+    if (study.status === 'realizado' || local?.status === 'realizado' || options.sessionIds.has(study.id)) continue;
     const concursoId = study.concursoId || local?.concursoId || options.getConcursoId(study.subjectId);
-    const status = options.sessionIds.has(study.id) || study.status === 'realizado' || local?.status === 'realizado'
-      ? 'realizado'
-      : 'planejado';
-    if (status === 'realizado' && study.activityType === 'Simulado') continue;
-    if (status === 'planejado' && concursoId && isAutomaticReview(study) && !options.areReviewsEnabled(concursoId)) continue;
+    if (concursoId && isAutomaticReview(study) && !options.areReviewsEnabled(concursoId)) continue;
     const resolved: ScheduledStudy = {
       ...study,
-      status,
+      status: 'planejado',
       concursoId,
       generatedByCronograma: study.generatedByCronograma ?? local?.generatedByCronograma
     };

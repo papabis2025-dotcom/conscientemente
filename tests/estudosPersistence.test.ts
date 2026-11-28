@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { confirmConcursoDeletion, createSaveQueue, getAgendaScheduledStudies, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible } from '../src/modules/estudos/utils/persistence.ts';
+import { confirmConcursoDeletion, createSaveQueue, getPendingAgendaStudies, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible } from '../src/modules/estudos/utils/persistence.ts';
 import type { ScheduledStudy } from '../src/modules/estudos/types.ts';
 import { parseNotesGroup } from '../src/modules/estudos/utils/studyNotes.ts';
 
@@ -95,20 +95,38 @@ test('a agenda não cria compromissos a partir de sessões avulsas nem do cache 
   const saved: ScheduledStudy = { id: 'no-planner', date: '2026-11-28', subjectId: 'disciplina', status: 'planejado' };
   const options = {
     localStudies: [{ ...saved, id: 'somente-cache' }],
-    sessionIds: new Set(['somente-historico', saved.id]),
+    sessionIds: new Set(['somente-historico']),
     deletedIds: new Set<string>(),
     getConcursoId: () => 'edital',
     isScheduleEnabled: () => true,
     areReviewsEnabled: () => true
   };
-  assert.deepEqual(getAgendaScheduledStudies([], options), []);
-  const studies = getAgendaScheduledStudies([saved], options);
-  assert.deepEqual(studies.map(({ id, status }) => ({ id, status })), [{ id: 'no-planner', status: 'realizado' }]);
+  assert.deepEqual(getPendingAgendaStudies([], options), []);
+  assert.deepEqual(getPendingAgendaStudies([saved], options).map(study => study.id), [saved.id]);
+});
+
+test('a agenda exibe apenas estudos pendentes, inclusive simulados planejados', () => {
+  const simulado: ScheduledStudy = { id: 'simulado', date: '2026-11-28', subjectId: 'disciplina', activityType: 'Simulado', status: 'planejado' };
+  const studies = getPendingAgendaStudies([
+    simulado,
+    { ...simulado, id: 'simulado-realizado', status: 'realizado' },
+    { ...simulado, id: 'realizado-no-banco', activityType: 'Leitura', status: 'realizado' },
+    { ...simulado, id: 'realizado-no-cache', activityType: 'Leitura' },
+    { ...simulado, id: 'realizado-na-sessao', activityType: 'Leitura' }
+  ], {
+    localStudies: [{ ...simulado, id: 'realizado-no-cache', status: 'realizado' }],
+    sessionIds: new Set(['realizado-na-sessao']),
+    deletedIds: new Set(),
+    getConcursoId: () => 'edital',
+    isScheduleEnabled: () => true,
+    areReviewsEnabled: () => true
+  });
+  assert.deepEqual(studies.map(study => study.id), [simulado.id]);
 });
 
 test('atividades excluídas e revisões automáticas desativadas não voltam para a agenda', () => {
   const base: ScheduledStudy = { id: 'manual', date: '2026-11-28', subjectId: 'disciplina', status: 'planejado' };
-  const studies = getAgendaScheduledStudies([
+  const studies = getPendingAgendaStudies([
     base,
     { ...base, id: 'removida', status: 'realizado' },
     { ...base, id: 'revisao-excluida', activityType: 'Revisão' },

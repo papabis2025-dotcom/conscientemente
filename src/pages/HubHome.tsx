@@ -1,16 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MODULES } from '../constants';
 import { Module } from '../types';
 import type { LogEntry, ScheduledStudy } from '../modules/estudos/types';
-import { getAgendaScheduledStudies } from '../modules/estudos/utils/persistence';
+import { getPendingAgendaStudies } from '../modules/estudos/utils/persistence';
 import { parseNotesGroup } from '../modules/estudos/utils/studyNotes';
 import { getLocalDateString } from '../utils/dateUtils';
 import { openAgendaTarget } from '../hooks/useAgendaTarget';
-import { LogOut, Sun, Moon, ArrowUpRight, Lock, BookOpen, Wallet, ListTodo, Brain, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Sliders, Activity, TrendingUp, Settings, User, X, HeartPulse, Bell, Plus, Trash2, Check, ClipboardList, BarChart3, Calendar, Award, CheckCircle2, StickyNote, Flame, Clock, DollarSign, Database, Cloud, AlertTriangle, FileText, CalendarDays, Menu, Trophy, AlertCircle, Eye, EyeOff, Target } from 'lucide-react';
+import { LogOut, Sun, ArrowUpRight, Lock, BookOpen, Wallet, ListTodo, Brain, ChevronRight, ChevronLeft, Sliders, Activity, TrendingUp, Settings, User, HeartPulse, Bell, Trash2, Check, Calendar, CheckCircle2, StickyNote, Flame, Clock, DollarSign, Database, Cloud, AlertTriangle, FileText, CalendarDays, Menu, Trophy, AlertCircle, Eye, EyeOff, Target } from 'lucide-react';
 import { api } from '../modules/estudos/services/api';
 import { supabase } from '../modules/estudos/services/supabase';
-import { playSound } from '../utils/audio';
 import FaviconIcon from '../components/FaviconIcon';
 import { backupService } from '../services/backupService';
 
@@ -24,12 +22,6 @@ interface AppNotification {
   timestamp: number;
 }
 
-interface Habit {
-  id: string;
-  name: string;
-  createdAt: number;
-  color?: string;
-}
 
 interface HubHomeProps {
   theme: 'light' | 'dark';
@@ -38,6 +30,14 @@ interface HubHomeProps {
   bgType: 'default' | 'color' | 'image';
   isHomeEditMode: boolean;
   setIsHomeEditMode: (val: boolean) => void;
+}
+
+function readWidgetVisibility(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem('cn_home_widgets_visibility') || '{}') ?? {};
+  } catch {
+    return {};
+  }
 }
 
 const colorMap: Record<string, {
@@ -210,51 +210,12 @@ const HubHome: React.FC<HubHomeProps> = ({
     return (localStorage.getItem('cn_global_alignment') as any) || 'center';
   });
 
-  const [widgetsOrder, setWidgetsOrder] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('cn_home_widgets_order');
-      return saved ? JSON.parse(saved) : ['calendar', 'habits', 'sleep'];
-    } catch {
-      return ['calendar', 'habits', 'sleep'];
-    }
-  });
+  const [isCalendarVisible, setIsCalendarVisible] = useState(() => readWidgetVisibility().calendar !== false);
 
-  const [widgetsVisibility, setWidgetsVisibility] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem('cn_home_widgets_visibility');
-      return saved ? JSON.parse(saved) : { calendar: true, habits: true, sleep: true };
-    } catch {
-      return { calendar: true, habits: true, sleep: true };
-    }
-  });
-
-  const visibleWidgets = widgetsOrder.filter(id => widgetsVisibility[id] !== false || isHomeEditMode);
-  const modulesRow = Math.max(0, visibleWidgets.indexOf('calendar')) + 1;
-
-  const toggleWidgetVisibility = (id: string) => {
-    setWidgetsVisibility(prev => {
-      const next = { ...prev, [id]: !prev[id] };
-      localStorage.setItem('cn_home_widgets_visibility', JSON.stringify(next));
-      window.dispatchEvent(new Event('local-layout-changed'));
-      return next;
-    });
-  };
-
-  const moveWidget = (id: string, direction: 'up' | 'down') => {
-    const index = widgetsOrder.indexOf(id);
-    if (index === -1) return;
-    const newOrder = [...widgetsOrder];
-    if (direction === 'up' && index > 0) {
-      newOrder[index] = newOrder[index - 1];
-      newOrder[index - 1] = id;
-    } else if (direction === 'down' && index < widgetsOrder.length - 1) {
-      newOrder[index] = newOrder[index + 1];
-      newOrder[index + 1] = id;
-    }
-    setWidgetsOrder(newOrder);
-    localStorage.setItem('cn_home_widgets_order', JSON.stringify(newOrder));
-    // Usa 'local-layout-changed' (não 'local-settings-changed') para não disparar
-    // refetch de dados do calendário — mudança de layout não requer queries ao Supabase.
+  const toggleCalendarVisibility = () => {
+    const next = !isCalendarVisible;
+    setIsCalendarVisible(next);
+    localStorage.setItem('cn_home_widgets_visibility', JSON.stringify({ ...readWidgetVisibility(), calendar: next }));
     window.dispatchEvent(new Event('local-layout-changed'));
   };
 
@@ -270,18 +231,7 @@ const HubHome: React.FC<HubHomeProps> = ({
     const handleSettingsChange = () => {
       const val = (localStorage.getItem('cn_global_alignment') as any) || 'center';
       setAlignment(val);
-      try {
-        const savedOrder = localStorage.getItem('cn_home_widgets_order');
-        if (savedOrder) {
-          setWidgetsOrder(JSON.parse(savedOrder));
-        }
-        const savedVisibility = localStorage.getItem('cn_home_widgets_visibility');
-        if (savedVisibility) {
-          setWidgetsVisibility(JSON.parse(savedVisibility));
-        }
-      } catch (e) {
-        console.error('Error parsing home widget state on sync:', e);
-      }
+      setIsCalendarVisible(readWidgetVisibility().calendar !== false);
     };
     // Escuta ambos os eventos: 'local-layout-changed' (layout/alinhamento) e
     // 'local-storage-sync' (sync remoto). 'local-settings-changed' foi intencionalmente
@@ -296,114 +246,6 @@ const HubHome: React.FC<HubHomeProps> = ({
     };
   }, []);
 
-  const [sleepOpacity, setSleepOpacity] = useState<number>(() => {
-    const saved = localStorage.getItem('cn_sleep_opacity');
-    return saved ? parseFloat(saved) : 0.95;
-  });
-  const [isSleepHovered, setIsSleepHovered] = useState(false);
-  const [sleepLogs, setSleepLogs] = useState<any[]>([]);
-
-  const loadSleepLogs = useCallback(() => {
-    try {
-      const saved = localStorage.getItem('cn_saude_sleep_logs');
-      if (saved) {
-        setSleepLogs(JSON.parse(saved));
-      } else {
-        setSleepLogs([]);
-      }
-    } catch (e) {
-      console.error('Error loading sleep logs:', e);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadSleepLogs();
-  }, [loadSleepLogs]);
-
-  const [showAddSleepModal, setShowAddSleepModal] = useState(false);
-  const [sleepFormDate, setSleepFormDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [sleepDeepH, setSleepDeepH] = useState('1');
-  const [sleepDeepM, setSleepDeepM] = useState('30');
-  const [sleepLightH, setSleepLightH] = useState('4');
-  const [sleepLightM, setSleepLightM] = useState('0');
-  const [sleepRemH, setSleepRemH] = useState('1');
-  const [sleepRemM, setSleepRemM] = useState('30');
-  const [sleepAwakeH, setSleepAwakeH] = useState('0');
-  const [sleepAwakeM, setSleepAwakeM] = useState('15');
-  const [sleepNotes, setSleepNotes] = useState('');
-
-  const getSleepLogStats = (log: any) => {
-    const totalMin = log ? (log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes) : 0;
-    const totalHours = Number((totalMin / 60).toFixed(1));
-    const score = log ? (() => {
-      const total = log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes;
-      if (total === 0) return 0;
-      const deepPct = log.deepMinutes / total;
-      const remPct = log.remMinutes / total;
-      const awakePct = log.awakeMinutes / total;
-      let sc = 100;
-      if (awakePct > 0.1) sc -= (awakePct - 0.1) * 150;
-      if (deepPct < 0.18) sc -= (0.18 - deepPct) * 120;
-      if (remPct < 0.18) sc -= (0.18 - remPct) * 100;
-      const totalHours = total / 60;
-      if (totalHours < 7) sc -= (7 - totalHours) * 15;
-      else if (totalHours > 9.5) sc -= (totalHours - 9.5) * 8;
-      return Math.max(0, Math.min(100, Math.round(sc)));
-    })() : 0;
-    return { totalHours, score };
-  };
-
-  const sleepChartData = useMemo(() => {
-    const data = [];
-    const today = new Date();
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const log = sleepLogs.find((l: any) => l.date === dStr);
-      const { totalHours, score } = getSleepLogStats(log);
-      const label = `${d.getDate()}/${d.getMonth() + 1}`;
-      data.push({ label, horas: totalHours, score });
-    }
-    return data;
-  }, [sleepLogs]);
-
-  const handleAddSleepLog = (e: React.FormEvent) => {
-    e.preventDefault();
-    const deep = (parseInt(sleepDeepH) || 0) * 60 + (parseInt(sleepDeepM) || 0);
-    const light = (parseInt(sleepLightH) || 0) * 60 + (parseInt(sleepLightM) || 0);
-    const rem = (parseInt(sleepRemH) || 0) * 60 + (parseInt(sleepRemM) || 0);
-    const awake = (parseInt(sleepAwakeH) || 0) * 60 + (parseInt(sleepAwakeM) || 0);
-    
-    if (deep + light + rem + awake === 0) {
-      alert('Por favor, preencha os tempos de sono.');
-      return;
-    }
-
-    const newLog = {
-      id: crypto.randomUUID(),
-      date: sleepFormDate,
-      deepMinutes: deep,
-      lightMinutes: light,
-      remMinutes: rem,
-      awakeMinutes: awake,
-      notes: sleepNotes
-    };
-
-    const saved = localStorage.getItem('cn_saude_sleep_logs');
-    const logs = saved ? JSON.parse(saved) : [];
-    const filteredLogs = logs.filter((l: any) => l.date !== sleepFormDate);
-    const updatedLogs = [...filteredLogs, newLog];
-    
-    localStorage.setItem('cn_saude_sleep_logs', JSON.stringify(updatedLogs));
-    
-    setSleepNotes('');
-    setShowAddSleepModal(false);
-    
-    loadSleepLogs();
-    window.dispatchEvent(new Event('local-storage-sync'));
-    window.dispatchEvent(new Event('local-settings-changed'));
-  };
 
 
   // Estados do Calendário Unificado
@@ -436,12 +278,7 @@ const HubHome: React.FC<HubHomeProps> = ({
     const saved = localStorage.getItem('cn_calendar_opacity');
     return saved ? parseFloat(saved) : 0.95;
   });
-  const [habitsOpacity, setHabitsOpacity] = useState<number>(() => {
-    const saved = localStorage.getItem('cn_habits_opacity');
-    return saved ? parseFloat(saved) : 0.95;
-  });
   const [isCalendarHovered, setIsCalendarHovered] = useState(false);
-  const [isHabitsHovered, setIsHabitsHovered] = useState(false);
 
   const toggleCalendar = () => {
     setCalendarCollapsed(prev => {
@@ -464,8 +301,7 @@ const HubHome: React.FC<HubHomeProps> = ({
 
     try {
       const windowStartStr = getLocalDateString(new Date(year, month - 2, 1));
-      const monthRange = { from: startOfMonth, before: getLocalDateString(new Date(year, month + 1, 1)) };
-      const studyRange = { ...monthRange, from: windowStartStr };
+      const studyRange = { from: windowStartStr, before: getLocalDateString(new Date(year, month + 1, 1)) };
       const failedSources = new Set<string>();
       const readSource = async <T,>(label: string, request: PromiseLike<{ data: T; error: unknown }>) => {
         try {
@@ -480,7 +316,7 @@ const HubHome: React.FC<HubHomeProps> = ({
       };
 
       const [
-        dbTasks, dbWorkouts, dbFinances, dbConcursos, simulados, dbScheduled, dbSessions,
+        dbTasks, dbWorkouts, dbFinances, dbConcursos, dbScheduled, dbSessions,
         dbNotes, pastTasksCount
       ] = await Promise.all([
         readSource('Tarefas', supabase.from('tarefas')
@@ -489,17 +325,17 @@ const HubHome: React.FC<HubHomeProps> = ({
           .or(`due_date.gte.${startOfMonth},and(due_time.like.range:*,due_time.gte.range:${startOfMonth})`)
           .order('due_date', { ascending: true }).order('id', { ascending: true })),
         readSource('Saúde', supabase.from('saude_treinos')
-          .select('id, type, date, status, muscles')
+          .select('id, type, date, muscles')
+          .eq('status', 'planejado')
           .eq('user_id', user.id).gte('date', startOfMonth).lte('date', endOfMonth)),
         readSource('Finanças', supabase.from('financas_transacoes')
-          .select('id, name, amount, type, date, pending')
-          .or('type.eq.entrada,and(type.eq.saida,pending.eq.true)')
+          .select('id, name, amount, date')
+          .eq('type', 'saida').eq('pending', true)
           .eq('user_id', user.id).gte('date', startOfMonth).lte('date', endOfMonth)),
         readSource('Estudos', supabase.from('concursos')
           .select('id, name, target_date, subjects').eq('user_id', user.id)),
-        readSource('Estudos', api.simulados.list(monthRange).then(data => ({ data, error: null }))),
         readSource('Estudos', api.schedule.list(studyRange).then(data => ({ data, error: null }))),
-        readSource('Estudos', api.sessions.list(monthRange).then(data => ({ data, error: null }))),
+        readSource('Estudos', api.sessions.list(studyRange).then(data => ({ data, error: null }))),
         readSource('Anotações', supabase.from('anotacoes')
           .select('id, title, date, category')
           .eq('user_id', user.id).gte('date', startOfMonth).lte('date', endOfMonth)),
@@ -534,7 +370,7 @@ const HubHome: React.FC<HubHomeProps> = ({
         ...readList<string>('cp_deleted_scheduled_ids'),
         ...readList<string>('estudos_deleted_review_ids')
       ]);
-      const visibleScheduledStudies = getAgendaScheduledStudies(dbScheduled || [], {
+      const visibleScheduledStudies = getPendingAgendaStudies(dbScheduled || [], {
         localStudies: readList<ScheduledStudy>('cp_scheduled_studies'),
         sessionIds: new Set((dbSessions || []).map(session => session.id)),
         deletedIds,
@@ -582,7 +418,7 @@ const HubHome: React.FC<HubHomeProps> = ({
           activityType: first.activityType,
           durationInMinutes: totalDuration,
           date: first.date,
-          status: list.every(item => item.status === 'realizado') ? 'realizado' : 'planejado',
+          status: 'planejado',
           notes: first.notes,
           subjectId: first.subjectId,
           concursoId: first.concursoId
@@ -591,34 +427,21 @@ const HubHome: React.FC<HubHomeProps> = ({
 
       const consolidatedStudies = [...nonGroupedStudies, ...groupedStudies];
 
-      const studiesList = [
-        ...consolidatedStudies.map(s => {
+      const studiesList = consolidatedStudies
+        .filter(s => s.date >= startOfMonth && s.date <= endOfMonth)
+        .map(s => {
           const sub = subjectMap.get(s.subjectId);
           const conc = concursoById.get(s.concursoId || '') || subjectToConcursoObjMap.get(s.subjectId);
           const prefix = conc ? `[${conc.name}] ` : '';
           const subjectName = sub ? sub.name : 'Disciplina';
-          const isCompleted = s.status === 'realizado';
-          const text = !isCompleted
-            ? `${prefix}${subjectName} - ${s.activityType} (${s.durationInMinutes || 0} min)`
-            : `${s.activityType} (${s.durationInMinutes || 0} min)`;
           return {
             id: s.id,
-            text,
+            text: `${prefix}${subjectName} - ${s.activityType || 'Estudo'} (${s.durationInMinutes || 0} min)`,
             isSimulado: s.activityType === 'Simulado',
             date: s.date,
-            completed: isCompleted,
             concursoId: conc?.id || s.concursoId
           };
-        }),
-        ...(simulados || []).map(sim => ({
-          id: sim.id,
-          text: `SIMULADO: ${sim.name} (${sim.durationInMinutes || 0} min)`,
-          date: sim.date?.split('T')[0] || sim.date,
-          completed: true,
-          isSimulado: true,
-          concursoId: subjectToConcursoObjMap.get(sim.results?.[0]?.subjectId)?.id
-        }))
-      ].filter(s => s.date >= startOfMonth && s.date <= endOfMonth);
+        });
 
       const parsedTasks = (dbTasks || []).map(t => {
         let endDate: string | undefined = undefined;
@@ -676,7 +499,7 @@ const HubHome: React.FC<HubHomeProps> = ({
       const hasPastTasks = (pastTasksCount || 0) > 0;
       
       const hasPastStudies = visibleScheduledStudies.some(study =>
-        study.date && study.date < startOfMonth && study.status !== 'realizado'
+        study.date && study.date < startOfMonth
       );
 
       setHasPastPendingEvents(hasPastTasks || hasPastStudies);
@@ -851,34 +674,6 @@ const HubHome: React.FC<HubHomeProps> = ({
   const [noteSavedFeedback, setNoteSavedFeedback] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Habits state
-  const [habits, setHabits] = useState<Habit[]>(() => {
-    try {
-      const saved = localStorage.getItem('cn_habits');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    const defaultHabits: Habit[] = [
-      { id: 'h1', name: 'Beber 2L de água', createdAt: Date.now() },
-      { id: 'h2', name: 'Estudar 1 hora', createdAt: Date.now() },
-      { id: 'h3', name: 'Treino físico', createdAt: Date.now() },
-      { id: 'h4', name: 'Ler 10 páginas', createdAt: Date.now() }
-    ];
-    localStorage.setItem('cn_habits', JSON.stringify(defaultHabits));
-    return defaultHabits;
-  });
-
-  const [habitHistory, setHabitHistory] = useState<Record<string, string[]>>(() => {
-    try {
-      const saved = localStorage.getItem('cn_habit_history');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  const [newHabitName, setNewHabitName] = useState('');
-  const [showManageHabits, setShowManageHabits] = useState(false);
-  const [showHabitsReport, setShowHabitsReport] = useState(false);
 
   const todayStr = new Date(currentTime.getTime() - currentTime.getTimezoneOffset() * 60000).toISOString().split('T')[0];
   const selectedNotes = calendarEvents.notes.filter(note => note.date === selectedCalendarDate);
@@ -1075,69 +870,6 @@ const HubHome: React.FC<HubHomeProps> = ({
     window.location.hash = 'anotacoes';
   };
 
-  const toggleHabitOnDate = (habitId: string, dateStr: string) => {
-    const logs = habitHistory[dateStr] || [];
-    const completed = !logs.includes(habitId);
-    const updated = {
-      ...habitHistory,
-      [dateStr]: completed ? [...logs, habitId] : logs.filter(id => id !== habitId)
-    };
-    setHabitHistory(updated);
-    localStorage.setItem('cn_habit_history', JSON.stringify(updated));
-    if (completed) playSound.success();
-    window.dispatchEvent(new Event('local-settings-changed'));
-
-    api.habits.toggleLog(habitId, dateStr, completed).then(() => {
-      window.dispatchEvent(new Event('local-storage-sync'));
-    }).catch(err => {
-      console.error('Error toggling habit log on date in cloud from home:', err);
-    });
-  };
-
-  const addHabit = (name: string) => {
-    if (!name.trim()) return;
-    const newHabit: Habit = {
-      id: `habit_${Date.now()}`,
-      name: name.trim(),
-      createdAt: Date.now()
-    };
-    setHabits(prev => {
-      const updated = [...prev, newHabit];
-      localStorage.setItem('cn_habits', JSON.stringify(updated));
-      return updated;
-    });
-  };
-
-  const deleteHabit = (habitId: string) => {
-    setHabits(prev => {
-      const updated = prev.filter(h => h.id !== habitId);
-      localStorage.setItem('cn_habits', JSON.stringify(updated));
-      return updated;
-    });
-    setHabitHistory(prev => {
-      const updated = { ...prev };
-      Object.keys(updated).forEach(date => {
-        updated[date] = updated[date].filter(id => id !== habitId);
-      });
-      localStorage.setItem('cn_habit_history', JSON.stringify(updated));
-      return updated;
-    });
-
-    try {
-      const deletedRaw = localStorage.getItem('cn_deleted_habit_ids') || '[]';
-      const deletedIds = JSON.parse(deletedRaw);
-      if (Array.isArray(deletedIds)) {
-        if (!deletedIds.includes(habitId)) {
-          deletedIds.push(habitId);
-          localStorage.setItem('cn_deleted_habit_ids', JSON.stringify(deletedIds));
-        }
-      } else {
-        localStorage.setItem('cn_deleted_habit_ids', JSON.stringify([habitId]));
-      }
-    } catch {
-      localStorage.setItem('cn_deleted_habit_ids', JSON.stringify([habitId]));
-    }
-  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -1293,32 +1025,19 @@ const HubHome: React.FC<HubHomeProps> = ({
   useEffect(() => {
     const handleSync = () => {
       try {
-        const savedHabits = localStorage.getItem('cn_habits');
-        if (savedHabits) {
-          setHabits(JSON.parse(savedHabits));
-        }
-        const savedHistory = localStorage.getItem('cn_habit_history');
-        if (savedHistory) {
-          setHabitHistory(JSON.parse(savedHistory));
-        }
         const savedCards = localStorage.getItem('cn_home_cards_layout');
         if (savedCards) {
           setHomeCards(JSON.parse(savedCards));
         }
         const savedPush = localStorage.getItem('cn_push_notifications_enabled') === 'true';
         setPushEnabled(savedPush);
-        loadSleepLogs();
-        // IMPORTANTE: fetchCalendarData foi removido daqui.
-        // O refetch do calendário é gerenciado exclusivamente pelo useEffect dedicado
-        // que observa 'calendarMonth' (linha ~811). Chamar fetchCalendarData aqui
-        // criava um segundo ciclo de 8 queries por evento de sync, multiplicando o egress.
       } catch (e) {
         console.error('Error reloading local storage states on sync event:', e);
       }
     };
     // 'local-storage-sync' → disparado pelo GlobalSidebar e outros módulos
     // 'local-settings-changed' → disparado pelo módulo de estudos ao mudar status
-    // Nota: 'local-layout-changed' (moveWidget, handleSetAlignment) é intencionalmente
+    // Nota: 'local-layout-changed' é intencionalmente
     // excluído deste handler — mudanças de layout não requerem refetch de dados do Supabase.
     window.addEventListener('local-storage-sync', handleSync);
     window.addEventListener('local-settings-changed', handleSync);
@@ -1328,7 +1047,7 @@ const HubHome: React.FC<HubHomeProps> = ({
       window.removeEventListener('local-settings-changed', handleSync);
       window.removeEventListener('storage', handleSync);
     };
-  }, [loadSleepLogs]);
+  }, []);
 
   const fetchCloudData = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -1598,103 +1317,6 @@ const HubHome: React.FC<HubHomeProps> = ({
   const displayedNotifications = notifications.filter(n => n.date === todayStr || !n.read);
   const unreadCount = displayedNotifications.filter(n => !n.read).length;
 
-  const completedToday = habits.filter(h => (habitHistory[todayStr] || []).includes(h.id)).length;
-  const pendingHabits = habits.length - completedToday;
-
-  // Habit Report calculations
-  const getLast7Days = () => {
-    const list = [];
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(currentTime.getTime() - i * 24 * 60 * 60 * 1000);
-      const dStr = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-      list.push({
-        dateStr: dStr,
-        label: date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''),
-        dayNum: date.getDate()
-      });
-    }
-    return list;
-  };
-  const last7Days = getLast7Days();
-
-  // Dias da semana atual para o preenchimento semanal de hábitos (Segunda a Domingo)
-  const getWeekDates = (baseDate: Date) => {
-    const d = new Date(baseDate);
-    const day = d.getDay(); // 0 = Domingo, 1 = Segunda, etc.
-    const diffToMonday = (day === 0 ? -6 : 1) - day;
-    const monday = new Date(d);
-    monday.setDate(d.getDate() + diffToMonday);
-
-    const days = [];
-    for (let i = 0; i < 7; i++) {
-      const current = new Date(monday);
-      current.setDate(monday.getDate() + i);
-      const dStr = new Date(current.getTime() - current.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-      const raw = current.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
-      const label = raw.charAt(0).toUpperCase() + raw.slice(1, 3);
-      days.push({
-        dateStr: dStr,
-        label, // Seg, Ter, Qua, Qui, Sex, Sáb, Dom
-        dayNum: current.getDate(),
-        isToday: dStr === todayStr,
-        isFuture: dStr > todayStr
-      });
-    }
-    return days;
-  };
-  const weekDays = useMemo(() => getWeekDates(currentTime), [currentTime, todayStr]);
-
-  // Habit consistency calculations
-  let last7DaysCompletions = 0;
-  const last7DaysTotalPossible = last7Days.length * habits.length;
-  last7Days.forEach(day => {
-    const completedOnDay = habitHistory[day.dateStr] || [];
-    const activeCompleted = completedOnDay.filter(id => habits.some(h => h.id === id)).length;
-    last7DaysCompletions += activeCompleted;
-  });
-  const last7DaysRate = last7DaysTotalPossible > 0 ? Math.round((last7DaysCompletions / last7DaysTotalPossible) * 100) : 0;
-
-  // Streak calculations
-  let currentStreak = 0;
-  const tempDate = new Date(currentTime);
-  for (let i = 0; i < 30; i++) {
-    const dStr = new Date(tempDate.getTime() - tempDate.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-    const completedCount = (habitHistory[dStr] || []).filter(id => habits.some(h => h.id === id)).length;
-    if (completedCount > 0) {
-      currentStreak++;
-      tempDate.setDate(tempDate.getDate() - 1);
-    } else {
-      if (i === 0) {
-        tempDate.setDate(tempDate.getDate() - 1);
-        continue;
-      }
-      break;
-    }
-  }
-
-  const totalCompletions = Object.values(habitHistory).reduce((acc, list) => {
-    return acc + list.filter(id => habits.some(h => h.id === id)).length;
-  }, 0);
-
-  const getDaysInMonthList = () => {
-    const list = [];
-    for (let i = 29; i >= 0; i--) {
-      const date = new Date(currentTime.getTime() - i * 24 * 60 * 60 * 1000);
-      const dStr = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-      const completed = (habitHistory[dStr] || []).filter(id => habits.some(h => h.id === id)).length;
-      const total = habits.length;
-      const rate = total > 0 ? completed / total : 0;
-      list.push({
-        dateStr: dStr,
-        dayNum: date.getDate(),
-        rate,
-        completed,
-        total
-      });
-    }
-    return list;
-  };
-  const last30DaysList = getDaysInMonthList();
 
   return (
     <div className={`flex-1 h-screen overflow-y-auto flex flex-col transition-all duration-300 ${
@@ -1720,8 +1342,8 @@ const HubHome: React.FC<HubHomeProps> = ({
         </div>
 
         {/* Main content */}
-        <main className={`relative z-10 w-full ${showHabitsReport ? 'max-w-5xl' : 'max-w-[1720px]'} px-4 sm:px-6 lg:px-8 py-8 flex flex-col transition-all duration-300`}>
-        {isHomeEditMode && !showHabitsReport && (
+        <main className="relative z-10 w-full max-w-[1720px] px-4 sm:px-6 lg:px-8 py-8 flex flex-col transition-all duration-300">
+        {isHomeEditMode && (
           <div className="w-full mb-6 p-4 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-2xl border border-emerald-500/30 dark:border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-top-2 duration-300 select-none">
             <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse" />
@@ -1764,162 +1386,10 @@ const HubHome: React.FC<HubHomeProps> = ({
           </div>
         )}
 
-        {showHabitsReport ? (
-          /* ── Habits Report ─────────────────────────────────────── */
-          <div className="animate-in fade-in duration-300 flex flex-col gap-6 w-full">
-
-            {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800/80">
-              <button
-                onClick={() => setShowHabitsReport(false)}
-                className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500 hover:text-zinc-800 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 transition-colors"
-              >
-                <ChevronLeft size={14} /> Voltar
-              </button>
-              <div className="text-right">
-                <h2 className="text-base font-black text-zinc-800 dark:text-white uppercase tracking-widest leading-none">Relatório de Hábitos</h2>
-                <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">Clique nos dias abaixo para registrar/desmarcar retroativamente</p>
-              </div>
-            </div>
-
-            {/* Stats – 4 cards */}
-            <div className="grid grid-cols-4 gap-3">
-              {([
-                { label: 'Consistência', value: `${last7DaysRate}%`, sub: 'últimos 7 dias', Icon: BarChart3 },
-                { label: 'Streak atual', value: `${currentStreak}d`, sub: 'dias seguidos', Icon: Flame },
-                { label: 'Hábitos ativos', value: habits.length, sub: 'monitorados', Icon: Activity },
-                { label: 'Conclusões', value: totalCompletions, sub: 'no histórico', Icon: Award },
-              ] as const).map(stat => (
-                <div key={stat.label} className="p-4 rounded-2xl border bg-zinc-100/90 dark:bg-zinc-900/90 border-zinc-300 dark:border-zinc-800 shadow-sm flex flex-col gap-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">{stat.label}</span>
-                    <stat.Icon size={14} className="text-zinc-400 dark:text-zinc-500" />
-                  </div>
-                  <span className="text-2xl font-black text-zinc-900 dark:text-white leading-none">{stat.value}</span>
-                  <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium">{stat.sub}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Calendar heatmap — 15 cols × 2 rows */}
-            <div className="bg-zinc-100/90 dark:bg-zinc-900/90 backdrop-blur-sm rounded-2xl border border-zinc-300 dark:border-zinc-800 p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="text-xs font-black text-zinc-700 dark:text-zinc-300 uppercase tracking-widest flex items-center gap-2">
-                  <Calendar size={13} className="text-zinc-900 dark:text-zinc-100" /> Mapa de Consistência — Últimos 30 Dias
-                </h4>
-                <div className="flex items-center gap-1.5 text-[9px] font-bold text-zinc-400 dark:text-zinc-500">
-                  <span>Menos</span>
-                  <div className="w-3 h-3 rounded bg-zinc-200 dark:bg-zinc-800" />
-                  <div className="w-3 h-3 rounded bg-zinc-300 dark:bg-zinc-700" />
-                  <div className="w-3 h-3 rounded bg-zinc-500 dark:bg-zinc-500" />
-                  <div className="w-3 h-3 rounded bg-zinc-900 dark:bg-white" />
-                  <span>Mais</span>
-                </div>
-              </div>
-              <div className="grid gap-2 grid-cols-15" style={{ gridTemplateColumns: 'repeat(15, minmax(0, 1fr))' }}>
-                {last30DaysList.map(day => {
-                  let cell = 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400';
-                  if (day.rate > 0 && day.rate <= 0.33) cell = 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200';
-                  else if (day.rate > 0.33 && day.rate <= 0.66) cell = 'bg-zinc-400 dark:bg-zinc-600 text-white';
-                  else if (day.rate > 0.66 && day.rate < 1) cell = 'bg-zinc-600 dark:bg-zinc-500 text-white';
-                  else if (day.rate === 1) cell = 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-black shadow-sm';
-                  const isToday = day.dateStr === todayStr;
-                  return (
-                    <div
-                      key={day.dateStr}
-                      title={`${day.dateStr}: ${day.completed}/${day.total} hábitos concluídos`}
-                      className={`aspect-square rounded-xl flex flex-col items-center justify-center gap-0.5 transition-transform hover:scale-105 cursor-default ${cell} ${isToday ? 'ring-2 ring-zinc-500 dark:ring-zinc-400 ring-offset-2 dark:ring-offset-zinc-900' : ''}`}
-                    >
-                      <span className="text-[11px] font-black leading-none">{day.dayNum}</span>
-                      {day.total > 0 && (
-                        <span className="text-[8px] font-bold opacity-75 leading-none">{day.completed}/{day.total}</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Per-habit section — full width rows with larger interactive cells */}
-            <div className="bg-zinc-100/90 dark:bg-zinc-900/90 backdrop-blur-sm rounded-2xl border border-zinc-300 dark:border-zinc-800 p-5 flex flex-col gap-4 shadow-sm">
-              <h4 className="text-xs font-black text-zinc-600 dark:text-zinc-300 uppercase tracking-widest flex items-center gap-2">
-                <Award size={13} className="text-zinc-900 dark:text-zinc-100" /> Desempenho por Hábito — Últimos 7 dias
-                <span className="ml-auto text-[10px] text-zinc-500 dark:text-zinc-400 font-bold normal-case tracking-normal">Dica: clique nos botões abaixo para marcar/desmarcar o hábito no dia</span>
-              </h4>
-
-              <div className="flex flex-col gap-3">
-                {habits.map(h => {
-                  const habitColor = h.color || '#f97316';
-                  const habitTotal = Object.values(habitHistory).filter(list => list.includes(h.id)).length;
-                  const habit7DayCount = last7Days.filter(day => (habitHistory[day.dateStr] || []).includes(h.id)).length;
-                  const habit7DayRate = Math.round((habit7DayCount / 7) * 100);
-                  const textColor = 'text-zinc-900 dark:text-white font-extrabold';
-                  return (
-                    <div key={h.id} className="flex flex-col gap-3 p-4 rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 shadow-sm relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-1.5 h-full" style={{ backgroundColor: habitColor }} />
-                      {/* Name row */}
-                      <div className="flex items-center justify-between pl-1">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: habitColor }} />
-                          <span className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-wider">{h.name}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium">{habitTotal} conclusões totais</span>
-                          <span className={`text-sm font-black ${textColor}`}>{habit7DayRate}%</span>
-                        </div>
-                      </div>
-
-                      {/* Progress bar */}
-                      <div className="h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${habit7DayRate}%`, backgroundColor: habitColor }} />
-                      </div>
-
-                      {/* 7-day clickable cells */}
-                      <div className="grid grid-cols-7 gap-2 mt-1">
-                        {last7Days.map(day => {
-                          const done = (habitHistory[day.dateStr] || []).includes(h.id);
-                          const isToday = day.dateStr === todayStr;
-                          return (
-                            <button
-                              key={day.dateStr}
-                              onClick={() => toggleHabitOnDate(h.id, day.dateStr)}
-                              title={`${day.label} ${day.dayNum} — ${done ? 'Clique para desmarcar' : 'Clique para marcar como concluído'}`}
-                              type="button"
-                              style={done ? { backgroundColor: habitColor, borderColor: habitColor } : {}}
-                              className={`flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 ${
-                                done
-                                  ? 'shadow-sm text-white font-black'
-                                  : isToday
-                                    ? 'bg-white dark:bg-zinc-800 border-zinc-900 dark:border-zinc-100 hover:border-zinc-950 dark:hover:border-white'
-                                    : 'bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500'
-                              }`}
-                            >
-                              <span className={`text-[10px] font-black uppercase tracking-wider ${done ? 'text-zinc-200 dark:text-zinc-700' : isToday ? 'text-zinc-900 dark:text-white font-black' : 'text-zinc-400 dark:text-zinc-500'}`}>
-                                {day.label}
-                              </span>
-                              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${done ? 'bg-white/20 dark:bg-black/20' : 'bg-zinc-100 dark:bg-zinc-700/80'}`}>
-                                {done
-                                  ? <Check size={16} strokeWidth={3} className="text-white dark:text-zinc-950 animate-in zoom-in-50 duration-200" />
-                                  : <span className={`text-xs font-black ${isToday ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>{day.dayNum}</span>
-                                }
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
             <div className="grid grid-cols-1 lg:grid-cols-[7rem_minmax(0,1fr)] xl:grid-cols-[8rem_minmax(0,1fr)] items-start gap-6 w-full lg:[&>div]:col-start-2 animate-in fade-in slide-in-from-top-2 duration-300">
               <aside
                 aria-label="Módulos"
-                style={{ '--modules-row': modulesRow } as React.CSSProperties}
-                className="w-full min-w-0 lg:col-start-1 lg:[grid-row-start:var(--modules-row)]"
+                className="w-full min-w-0 lg:col-start-1"
               >
                 {/* Lista de Módulos */}
                 <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-2xl lg:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 p-2 lg:p-2.5 shadow-sm flex flex-row lg:flex-col items-center justify-between lg:justify-start gap-1 lg:gap-2">
@@ -1947,13 +1417,8 @@ const HubHome: React.FC<HubHomeProps> = ({
                 </div>
               </aside>
               
-          {visibleWidgets.map((widgetId) => {
-            if (widgetId === 'calendar') {
-              const isCalendarVisible = widgetsVisibility['calendar'] !== false;
-              if (!isCalendarVisible && !isHomeEditMode) return null;
-              return (
-                <div 
-                  key="calendar"
+          {(isCalendarVisible || isHomeEditMode) && (
+                <div
                   onMouseEnter={() => setIsCalendarHovered(true)}
                   onMouseLeave={() => setIsCalendarHovered(false)}
                   style={{ opacity: !isCalendarVisible ? 0.4 : (isCalendarHovered ? 1 : calendarOpacity) }}
@@ -1995,7 +1460,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                           {isHomeEditMode && (
                             <div className="flex items-center gap-1.5 bg-zinc-100/60 dark:bg-zinc-800/50 px-2.5 py-1 rounded-xl border border-zinc-300/30 dark:border-zinc-700/50 animate-in fade-in duration-200">
                               <button
-                                onClick={(e) => { e.stopPropagation(); toggleWidgetVisibility('calendar'); }}
+                                onClick={(e) => { e.stopPropagation(); toggleCalendarVisibility(); }}
                                 className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer p-0.5"
                                 title={isCalendarVisible ? 'Ocultar widget de calendário' : 'Exibir widget de calendário'}
                               >
@@ -2022,24 +1487,6 @@ const HubHome: React.FC<HubHomeProps> = ({
                                 {Math.round(calendarOpacity * 100)}%
                               </span>
 
-                              <div className="w-[1px] h-3.5 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
-
-                              <button
-                                onClick={(e) => { e.stopPropagation(); moveWidget('calendar', 'up'); }}
-                                disabled={widgetsOrder.indexOf('calendar') === 0}
-                                className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                                title="Mover para cima"
-                              >
-                                <ChevronUp size={12} strokeWidth={3} />
-                              </button>
-                              <button
-                                onClick={(e) => { e.stopPropagation(); moveWidget('calendar', 'down'); }}
-                                disabled={widgetsOrder.indexOf('calendar') === widgetsOrder.length - 1}
-                                className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                                title="Mover para baixo"
-                              >
-                                <ChevronDown size={12} strokeWidth={3} />
-                              </button>
                             </div>
                           )}
 
@@ -2160,7 +1607,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                 {/* Bolas elegantes indicadoras sob o dia */}
                                 <div className="flex gap-1 mt-1 shrink-0 flex-wrap justify-center max-w-full">
                                   {dayStudies.map((s, idx) => {
-                                    const isAtrasado = dateStr < todayStr && !s.completed;
+                                    const isAtrasado = dateStr < todayStr;
                                     return (
                                       <div 
                                         key={`study-${s.id || idx}`}
@@ -2192,7 +1639,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                     );
                                   })}
                                   {dayFinances.map((f, idx) => {
-                                    const isAtrasado = dateStr < todayStr && f.pending;
+                                    const isAtrasado = dateStr < todayStr;
                                     return (
                                       <div 
                                         key={`finance-${f.id || idx}`}
@@ -2205,7 +1652,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                     );
                                   })}
                                   {dayWorkouts.map((w, idx) => {
-                                    const isAtrasado = dateStr < todayStr && w.status !== 'realizado';
+                                    const isAtrasado = dateStr < todayStr;
                                     return (
                                       <div 
                                         key={`workout-${w.id || idx}`}
@@ -2282,7 +1729,6 @@ const HubHome: React.FC<HubHomeProps> = ({
                             return a.text.localeCompare(b.text);
                           });
                           const dayStudies = [...calendarEvents.studies.filter(s => s.date === selectedCalendarDate)].sort((a, b) => {
-                            if (a.completed !== b.completed) return a.completed ? 1 : -1;
                             return (a.text || '').localeCompare(b.text || '');
                           });
                           const dayWorkouts = calendarEvents.workouts.filter(w => w.date === selectedCalendarDate);
@@ -2328,7 +1774,6 @@ const HubHome: React.FC<HubHomeProps> = ({
                                ))}
                                {/* Estudos */}
                                {dayStudies.map(s => {
-                                 const isCompleted = s.completed;
                                  const isRevisao = s.text && (s.text.toLowerCase().includes('revisão') || s.text.toLowerCase().includes('revisao'));
                                  return (
                                    <button type="button"
@@ -2343,31 +1788,25 @@ const HubHome: React.FC<HubHomeProps> = ({
                                      }}
                                      title="Abrir no módulo de Estudos"
                                      className={`flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] ${
-                                       isCompleted
-                                         ? 'bg-zinc-100/40 dark:bg-zinc-800/20 border border-zinc-200/25 dark:border-zinc-800/30 opacity-40'
-                                         : isRevisao
-                                           ? 'bg-amber-500/10 dark:bg-amber-500/10 border-2 border-amber-500/40 dark:border-amber-400/50 shadow-xs'
-                                           : 'bg-purple-500/10 dark:bg-purple-500/10 border-2 border-purple-500/40 dark:border-purple-400/50 shadow-xs'
+                                       isRevisao
+                                         ? 'bg-amber-500/10 dark:bg-amber-500/10 border-2 border-amber-500/40 dark:border-amber-400/50 shadow-xs'
+                                         : 'bg-purple-500/10 dark:bg-purple-500/10 border-2 border-purple-500/40 dark:border-purple-400/50 shadow-xs'
                                      }`}
                                    >
                                      <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                                       isCompleted
-                                         ? 'bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-400 dark:text-zinc-500'
-                                         : isRevisao
-                                           ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                                           : 'bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400'
+                                       isRevisao
+                                         ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                                         : 'bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400'
                                      }`}>
                                        <BookOpen size={13} strokeWidth={2.2} />
                                      </div>
                                      <div className="min-w-0 flex-1">
                                        <p className={`text-[9px] font-black uppercase tracking-wider leading-none ${
-                                         isCompleted ? 'text-zinc-400 dark:text-zinc-550' : isRevisao ? 'text-amber-600 dark:text-amber-400' : 'text-purple-600 dark:text-purple-400'
+                                         isRevisao ? 'text-amber-600 dark:text-amber-400' : 'text-purple-600 dark:text-purple-400'
                                        }`}>
-                                         {s.isSimulado ? 'Simulado' : isRevisao ? 'Revisão' : 'Estudo'} {!isCompleted && '• Pendente'}
+                                         {s.isSimulado ? 'Simulado' : isRevisao ? 'Revisão' : 'Estudo'} • Pendente
                                        </p>
-                                       <p className={`text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none ${
-                                         isCompleted ? 'line-through opacity-50' : ''
-                                       }`}>{s.text}</p>
+                                       <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{s.text}</p>
                                      </div>
                                    </button>
                                  );
@@ -2417,9 +1856,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                })}
 
                                {/* Treinos */}
-                               {dayWorkouts.map(w => {
-                                 const isCompleted = w.status === 'realizado';
-                                 return (
+                               {dayWorkouts.map(w => (
                                    <button type="button"
                                      key={w.id} 
                                      onClick={() => {
@@ -2427,32 +1864,19 @@ const HubHome: React.FC<HubHomeProps> = ({
                                        openAgendaTarget('saude', { date: w.date, id: w.id });
                                      }}
                                      title="Abrir no módulo de Saúde"
-                                     className={`flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] ${
-                                       isCompleted
-                                         ? 'bg-zinc-100/40 dark:bg-zinc-800/20 border border-zinc-200/25 dark:border-zinc-800/30 opacity-40'
-                                         : 'bg-blue-500/10 dark:bg-blue-500/10 border-2 border-blue-500/40 dark:border-blue-400/50 shadow-xs'
-                                     }`}
+                                     className="flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] bg-blue-500/10 border-2 border-blue-500/40 dark:border-blue-400/50 shadow-xs"
                                    >
-                                     <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                                       isCompleted
-                                         ? 'bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-400 dark:text-zinc-500'
-                                         : 'bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
-                                     }`}>
+                                     <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400">
                                        <Activity size={13} strokeWidth={2.2} />
                                      </div>
                                      <div className="min-w-0 flex-1">
-                                       <p className={`text-[9px] font-black uppercase tracking-wider leading-none ${
-                                         isCompleted ? 'text-zinc-400 dark:text-zinc-550' : 'text-blue-600 dark:text-blue-400'
-                                       }`}>
-                                         Treino {!isCompleted && '• Pendente'}
+                                       <p className="text-[9px] font-black uppercase tracking-wider leading-none text-blue-600 dark:text-blue-400">
+                                         Treino • Pendente
                                        </p>
-                                       <p className={`text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none ${
-                                         isCompleted ? 'line-through opacity-50' : ''
-                                       }`}>{w.type}{w.muscles && w.muscles.length > 0 ? ` (${w.muscles.join(', ')})` : ''}</p>
+                                       <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{w.type}{w.muscles && w.muscles.length > 0 ? ` (${w.muscles.join(', ')})` : ''}</p>
                                      </div>
                                    </button>
-                                 );
-                               })}
+                               ))}
 
                                {/* Finanças */}
                                {dayFinances.map(f => (
@@ -2467,7 +1891,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                    </div>
                                    <div className="min-w-0 flex-1">
                                      <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider leading-none">
-                                       {f.type === 'entrada' ? 'Receita' : 'Despesa'} • {f.pending ? 'Pendente' : 'Confirmada'}
+                                       Despesa • Pendente
                                      </p>
                                      <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">
                                        {f.name}
@@ -2497,547 +1921,8 @@ const HubHome: React.FC<HubHomeProps> = ({
 
                   </div>
                 </div>
-              );
-            }
-
-            if (widgetId === 'habits') {
-              const isHabitsVisible = widgetsVisibility['habits'] !== false;
-              if (!isHabitsVisible && !isHomeEditMode) return null;
-
-              const completedTodayCount = habits.filter(h => (habitHistory[todayStr] || []).includes(h.id)).length;
-              const totalHabitsCount = habits.length;
-              const dailyPct = totalHabitsCount > 0 ? Math.round((completedTodayCount / totalHabitsCount) * 100) : 0;
-              const donutSize = 64;
-              const strokeWidth = 5;
-              const radius = 26;
-              const circumference = 2 * Math.PI * radius;
-              const strokeDashoffset = circumference - (dailyPct / 100) * circumference;
-
-              return (
-                <div 
-                  key="habits"
-                  onMouseEnter={() => setIsHabitsHovered(true)}
-                  onMouseLeave={() => setIsHabitsHovered(false)}
-                  style={{ opacity: !isHabitsVisible ? 0.4 : (isHabitsHovered ? 1 : habitsOpacity) }}
-                  className={`w-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between p-4 overflow-hidden relative transition-all duration-300 min-h-[175px] ${!isHabitsVisible ? 'ring-2 ring-dashed ring-rose-500/30' : ''}`}
-                >
-                  <div className="flex-1 min-h-0 flex flex-col justify-between">
-                    {/* Header do Widget */}
-                    <div className="flex items-center justify-between mb-2.5 shrink-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-[10px] font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                          <ClipboardList size={13} className="text-zinc-450 dark:text-zinc-500" />
-                          Rastreador de Hábitos
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={() => { window.location.hash = 'habitos'; }}
-                          className="text-[9px] font-bold text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 uppercase tracking-wider transition-colors ml-2 cursor-pointer"
-                        >
-                          Gerenciar →
-                        </button>
-                      </div>
-
-                      {/* Opacity & Visibility control for Habit Tracker — only visible in edit mode */}
-                      {isHomeEditMode && (
-                        <div className="flex items-center gap-1.5 bg-zinc-100/60 dark:bg-zinc-800/50 px-2 py-0.5 rounded-lg border border-zinc-300/30 dark:border-zinc-700/50 animate-in fade-in duration-200">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); toggleWidgetVisibility('habits'); }}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer p-0.5"
-                            title={isHabitsVisible ? 'Ocultar widget de hábitos' : 'Exibir widget de hábitos'}
-                          >
-                            {isHabitsVisible ? <Eye size={11} strokeWidth={2.5} /> : <EyeOff size={11} strokeWidth={2.5} className="text-rose-500" />}
-                          </button>
-                          <div className="w-[1px] h-3 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
-                          <Sliders size={10} className="text-zinc-400 dark:text-zinc-500" />
-                          <input 
-                            type="range" 
-                            min="0.2" 
-                            max="1" 
-                            step="0.05" 
-                            value={habitsOpacity} 
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              const val = parseFloat(e.target.value);
-                              setHabitsOpacity(val);
-                              localStorage.setItem('cn_habits_opacity', val.toString());
-                            }}
-                            className="w-14 h-1 bg-zinc-250 dark:bg-zinc-750 rounded-lg appearance-none cursor-pointer accent-zinc-500 dark:accent-zinc-400"
-                            title="Opacidade dos hábitos"
-                          />
-                          <span className="text-[8px] font-bold text-zinc-450 dark:text-zinc-500 w-6 text-right mr-1">
-                            {Math.round(habitsOpacity * 100)}%
-                          </span>
-
-                          <div className="w-[1px] h-3 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
-
-                          <button
-                            onClick={(e) => { e.stopPropagation(); moveWidget('habits', 'up'); }}
-                            disabled={widgetsOrder.indexOf('habits') === 0}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                            title="Mover para cima"
-                          >
-                            <ChevronUp size={11} strokeWidth={3} />
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); moveWidget('habits', 'down'); }}
-                            disabled={widgetsOrder.indexOf('habits') === widgetsOrder.length - 1}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                            title="Mover para baixo"
-                          >
-                            <ChevronDown size={11} strokeWidth={3} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Conteúdo: Tabela semanal de hábitos + Gráfico de Rosca sem miolo */}
-                    <div className="flex flex-col md:flex-row items-center gap-4">
-                      {/* Tabela de Preenchimento Semanal */}
-                      <div className="flex-1 w-full min-w-0">
-                        {habits.length === 0 ? (
-                          <div className="py-4 text-center text-xs text-zinc-450 dark:text-zinc-500 font-medium">
-                            Você não possui hábitos definidos. Acesse o módulo de Hábitos para criar.
-                          </div>
-                        ) : (
-                          <div className="w-full">
-                            {/* Cabeçalho dos dias da semana */}
-                            <div className="flex items-center justify-between px-2 py-1 text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-b border-zinc-200/60 dark:border-zinc-800/60 mb-1.5">
-                              <span className="flex-1 min-w-0 truncate">Hábito</span>
-                              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pr-1">
-                                {weekDays.map(day => (
-                                  <div
-                                    key={day.dateStr}
-                                    className={`w-6 text-center flex flex-col items-center justify-center ${
-                                      day.isToday ? 'text-zinc-900 dark:text-white font-black' : ''
-                                    }`}
-                                  >
-                                    <span className="text-[8.5px] leading-none">{day.label}</span>
-                                    <span className={`text-[8.5px] leading-none mt-0.5 ${
-                                      day.isToday 
-                                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 rounded-full w-3.5 h-3.5 flex items-center justify-center font-black' 
-                                        : 'opacity-70'
-                                    }`}>
-                                      {day.dayNum}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Lista de Hábitos com sequência de checkboxes */}
-                            <div className="flex flex-col gap-1 max-h-[145px] overflow-y-auto custom-scrollbar pr-1">
-                              {habits.map(h => {
-                                const habitColor = h.color || '#f97316';
-                                return (
-                                  <div
-                                    key={h.id}
-                                    className="flex items-center justify-between px-2 py-1 rounded-xl transition-colors hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 select-none group/habit-row"
-                                  >
-                                    {/* Nome do hábito e ponto de cor */}
-                                    <div className="flex items-center gap-2 min-w-0 flex-1 mr-2" title={h.name}>
-                                      <span 
-                                        className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs" 
-                                        style={{ backgroundColor: habitColor }}
-                                      />
-                                      <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate group-hover/habit-row:text-zinc-950 dark:group-hover/habit-row:text-white">
-                                        {h.name}
-                                      </span>
-                                    </div>
-
-                                    {/* Sequência de checkboxes semanais */}
-                                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pr-1">
-                                      {weekDays.map(day => {
-                                        const isDone = (habitHistory[day.dateStr] || []).includes(h.id);
-                                        return (
-                                          <button
-                                            key={day.dateStr}
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              toggleHabitOnDate(h.id, day.dateStr);
-                                            }}
-                                            title={`${h.name} • ${day.label} (${day.dayNum}/${day.dateStr.split('-')[1]}) — ${isDone ? 'Clique para desmarcar' : 'Clique para marcar'}`}
-                                            className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-150 cursor-pointer select-none group/box ${
-                                              isDone
-                                                ? 'scale-100 shadow-2xs hover:scale-110 active:scale-95'
-                                                : 'hover:scale-105 active:scale-95'
-                                            }`}
-                                            style={
-                                              isDone
-                                                ? {
-                                                    backgroundColor: habitColor,
-                                                    border: `1.5px solid ${habitColor}`,
-                                                    boxShadow: `0 2px 6px ${habitColor}45`
-                                                  }
-                                                : {
-                                                    backgroundColor: 'transparent',
-                                                    border: `1.5px solid ${habitColor}50`
-                                                  }
-                                            }
-                                          >
-                                            {isDone ? (
-                                              <Check size={12} strokeWidth={3.5} className="text-white drop-shadow-xs" />
-                                            ) : (
-                                              day.isToday && (
-                                                <div 
-                                                  className="w-1.5 h-1.5 rounded-full opacity-60" 
-                                                  style={{ backgroundColor: habitColor }}
-                                                />
-                                              )
-                                            )}
-                                          </button>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Divisor vertical */}
-                      <div className="hidden md:block w-px self-stretch bg-zinc-200/60 dark:bg-zinc-800/60 my-1" />
-
-                      {/* Gráfico Minimalista de Rosca sem miolo — Progresso Diário */}
-                      <div className="shrink-0 flex items-center gap-3.5 px-2 py-1">
-                        {/* SVG Rosca sem miolo */}
-                        <div className="relative flex items-center justify-center" style={{ width: donutSize, height: donutSize }}>
-                          <svg width={donutSize} height={donutSize} viewBox={`0 0 ${donutSize} ${donutSize}`} className="transform -rotate-90">
-                            {/* Trilho vazado da rosca (sem miolo) */}
-                            <circle
-                              cx={donutSize / 2}
-                              cy={donutSize / 2}
-                              r={radius}
-                              fill="transparent"
-                              stroke="currentColor"
-                              strokeWidth={strokeWidth}
-                              className="text-zinc-200 dark:text-zinc-800"
-                            />
-                            {/* Arco de progresso */}
-                            <circle
-                              cx={donutSize / 2}
-                              cy={donutSize / 2}
-                              r={radius}
-                              fill="transparent"
-                              stroke="currentColor"
-                              strokeWidth={strokeWidth}
-                              strokeDasharray={circumference}
-                              strokeDashoffset={strokeDashoffset}
-                              strokeLinecap="round"
-                              className="text-zinc-900 dark:text-white transition-all duration-700 ease-out"
-                            />
-                          </svg>
-
-                          {/* Miolo vazio apenas com porcentagem centralizada */}
-                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span className="text-xs font-black text-zinc-900 dark:text-white leading-none tracking-tight">
-                              {dailyPct}%
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Legenda do Progresso Diário */}
-                        <div className="flex flex-col text-left">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                            Progresso Diário
-                          </span>
-                          <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mt-0.5">
-                            <strong className="text-zinc-900 dark:text-white font-extrabold">{completedTodayCount}</strong>
-                            <span className="text-zinc-400 dark:text-zinc-500 font-medium">/{totalHabitsCount} feitos</span>
-                          </span>
-                          {totalHabitsCount > 0 && completedTodayCount === totalHabitsCount ? (
-                            <span className="text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
-                              <Check size={10} strokeWidth={3} /> Tudo pronto hoje!
-                            </span>
-                          ) : (
-                            <span className="text-[9px] font-medium text-zinc-400 dark:text-zinc-500 mt-1">
-                              {Math.max(0, totalHabitsCount - completedTodayCount)} pendente{totalHabitsCount - completedTodayCount !== 1 ? 's' : ''}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            }
-
-
-            if (widgetId === 'sleep') {
-              const isSleepVisible = widgetsVisibility['sleep'] !== false;
-              if (!isSleepVisible && !isHomeEditMode) return null;
-              return (
-                <div 
-                  key="sleep"
-                  onMouseEnter={() => setIsSleepHovered(true)}
-                  onMouseLeave={() => setIsSleepHovered(false)}
-                  style={{ opacity: !isSleepVisible ? 0.4 : (isSleepHovered ? 1 : sleepOpacity) }}
-                  className={`w-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between p-3.5 overflow-hidden relative transition-all duration-300 h-[190px] ${!isSleepVisible ? 'ring-2 ring-dashed ring-rose-500/30' : ''}`}
-                >
-                  <div className="flex items-center justify-between mb-1.5 shrink-0">
-                    <h3 className="text-[10px] font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                      <Moon size={12} className="text-zinc-450 dark:text-zinc-500" />
-                      Monitoramento de Sono (Últimos 7 dias)
-                    </h3>
-                    
-                    <div className="flex items-center gap-2">
-                      {/* Opacity & Visibility control for Sleep — only visible in edit mode */}
-                      {isHomeEditMode && (
-                        <div className="flex items-center gap-1.5 bg-zinc-100/60 dark:bg-zinc-800/50 px-2 py-0.5 rounded-lg border border-zinc-300/30 dark:border-zinc-700/50 animate-in fade-in duration-200">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); toggleWidgetVisibility('sleep'); }}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer p-0.5"
-                            title={isSleepVisible ? 'Ocultar widget de sono' : 'Exibir widget de sono'}
-                          >
-                            {isSleepVisible ? <Eye size={11} strokeWidth={2.5} /> : <EyeOff size={11} strokeWidth={2.5} className="text-rose-500" />}
-                          </button>
-                          <div className="w-[1px] h-3 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
-                          <Sliders size={10} className="text-zinc-400 dark:text-zinc-500" />
-                          <input 
-                            type="range" 
-                            min="0.2" 
-                            max="1" 
-                            step="0.05" 
-                            value={sleepOpacity} 
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              const val = parseFloat(e.target.value);
-                              setSleepOpacity(val);
-                              localStorage.setItem('cn_sleep_opacity', val.toString());
-                            }}
-                            className="w-14 h-1 bg-zinc-250 dark:bg-zinc-750 rounded-lg appearance-none cursor-pointer accent-zinc-500 dark:accent-zinc-400"
-                            title="Opacidade do sono"
-                          />
-                          <span className="text-[8px] font-bold text-zinc-450 dark:text-zinc-500 w-6 text-right mr-1">
-                            {Math.round(sleepOpacity * 100)}%
-                          </span>
-
-                          <div className="w-[1px] h-3 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
-
-                          <button
-                            onClick={(e) => { e.stopPropagation(); moveWidget('sleep', 'up'); }}
-                            disabled={widgetsOrder.indexOf('sleep') === 0}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                            title="Mover para cima"
-                          >
-                            <ChevronUp size={11} strokeWidth={3} />
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); moveWidget('sleep', 'down'); }}
-                            disabled={widgetsOrder.indexOf('sleep') === widgetsOrder.length - 1}
-                            className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed p-0.5"
-                            title="Mover para baixo"
-                          >
-                            <ChevronDown size={11} strokeWidth={3} />
-                          </button>
-                        </div>
-                      )}
-                      
-                      {/* Minimal and elegant shortcut button */}
-                      <button
-                        onClick={() => setShowAddSleepModal(true)}
-                        className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-55/15 hover:bg-purple-100 dark:hover:bg-purple-900/30 border border-purple-200/50 dark:border-purple-900/50 px-2 py-1 rounded-xl shadow-xs transition-all hover:scale-102 cursor-pointer shrink-0 font-extrabold"
-                        title="Registrar Noite de Sono"
-                      >
-                        <Plus size={10} strokeWidth={2.5} />
-                        <span>Novo Registro</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Sleep Graph Area */}
-                  <div className="flex-1 w-full min-h-0 pt-2 relative">
-                    {sleepChartData.some(d => d.horas > 0) ? (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={sleepChartData} margin={{ top: 5, right: -5, left: -25, bottom: 0 }}>
-                          <defs>
-                            <linearGradient id="colorSleepHoras" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
-                              <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
-                            </linearGradient>
-                          </defs>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
-                          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#888' }} />
-                          <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#888' }} />
-                          <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#888' }} />
-                          <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '10px', fontWeight: 'bold' }} />
-                          <Area yAxisId="left" type="monotone" dataKey="horas" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorSleepHoras)" name="Tempo (h)" />
-                          <Area yAxisId="right" type="monotone" dataKey="score" stroke="#0ea5e9" strokeWidth={2} fillOpacity={0} name="Score (%)" />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    ) : (
-                      <div className="h-full flex items-center justify-center text-zinc-400 text-xs font-semibold py-8">Nenhum registro de sono esta semana.</div>
-                    )}
-                  </div>
-                </div>
-              );
-            }
-            return null;
-          })}
-      </div>
-
-        {/* Modal para registrar sono */}
-        {showAddSleepModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-300 select-none">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl p-6 relative animate-in zoom-in-95 duration-200 border border-zinc-200 dark:border-zinc-800">
-              <button
-                onClick={() => setShowAddSleepModal(false)}
-                className="absolute top-4 right-4 text-zinc-400 hover:text-rose-500 w-8 h-8 flex items-center justify-center rounded-full bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-
-              <div className="flex items-center gap-2.5 mb-6">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
-                  <Moon size={16} />
-                </div>
-                <h3 className="text-sm font-black uppercase tracking-widest text-zinc-900 dark:text-white">Registrar Noite de Sono</h3>
-              </div>
-
-              <form onSubmit={handleAddSleepLog} className="space-y-4">
-                <div>
-                  <label className="text-[10px] font-bold text-zinc-450 dark:text-zinc-500 uppercase tracking-widest mb-1.5 block">Data do Sono</label>
-                  <input
-                    type="date"
-                    value={sleepFormDate}
-                    onChange={(e) => setSleepFormDate(e.target.value)}
-                    required
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {/* Deep Sleep */}
-                  <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl">
-                    <span className="text-[8px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-wider block mb-2">Sono Profundo</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="23"
-                        value={sleepDeepH}
-                        onChange={(e) => setSleepDeepH(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Horas"
-                      />
-                      <span className="text-zinc-400 text-xs">:</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={sleepDeepM}
-                        onChange={(e) => setSleepDeepM(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Min"
-                      />
-                    </div>
-                  </div>
-
-                  {/* REM Sleep */}
-                  <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl">
-                    <span className="text-[8px] font-black text-sky-500 dark:text-sky-400 uppercase tracking-wider block mb-2">Sono REM</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="23"
-                        value={sleepRemH}
-                        onChange={(e) => setSleepRemH(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Horas"
-                      />
-                      <span className="text-zinc-400 text-xs">:</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={sleepRemM}
-                        onChange={(e) => setSleepRemM(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Min"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Light Sleep */}
-                  <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl">
-                    <span className="text-[8px] font-black text-indigo-500 uppercase tracking-wider block mb-2">Sono Leve</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="23"
-                        value={sleepLightH}
-                        onChange={(e) => setSleepLightH(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Horas"
-                      />
-                      <span className="text-zinc-400 text-xs">:</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={sleepLightM}
-                        onChange={(e) => setSleepLightM(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Min"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Awake Time */}
-                  <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl">
-                    <span className="text-[8px] font-black text-rose-500 uppercase tracking-wider block mb-2">Acordado</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="23"
-                        value={sleepAwakeH}
-                        onChange={(e) => setSleepAwakeH(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Horas"
-                      />
-                      <span className="text-zinc-400 text-xs">:</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={sleepAwakeM}
-                        onChange={(e) => setSleepAwakeM(e.target.value)}
-                        className="w-full bg-white dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-bold text-center dark:text-zinc-200"
-                        placeholder="Min"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-bold text-zinc-450 dark:text-zinc-500 uppercase tracking-widest mb-1.5 block">Observações (Opcional)</label>
-                  <textarea
-                    value={sleepNotes}
-                    onChange={(e) => setSleepNotes(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-purple-500 h-16 resize-none dark:text-zinc-100"
-                    placeholder="Como foi a noite de sono..."
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-purple-600 hover:bg-purple-750 text-white rounded-xl text-xs font-bold uppercase tracking-widest shadow-lg shadow-purple-500/20 active:scale-[0.98] transition-all cursor-pointer font-extrabold"
-                >
-                  Salvar Registro
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-
-          </>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );

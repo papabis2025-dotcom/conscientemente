@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MODULES } from '../constants';
 import { Module } from '../types';
 import type { LogEntry, ScheduledStudy } from '../modules/estudos/types';
-import { getPendingAgendaStudies } from '../modules/estudos/utils/persistence';
+import { createScheduledStudyCourseResolver, getPendingAgendaStudies } from '../modules/estudos/utils/persistence';
 import { parseNotesGroup } from '../modules/estudos/utils/studyNotes';
 import { getLocalDateString } from '../utils/dateUtils';
 import { openAgendaTarget } from '../hooks/useAgendaTarget';
@@ -374,7 +374,7 @@ const HubHome: React.FC<HubHomeProps> = ({
         localStudies: readList<ScheduledStudy>('cp_scheduled_studies'),
         sessionIds: new Set((dbSessions || []).map(session => session.id)),
         deletedIds,
-        getConcursoId: subjectId => subjectToConcursoObjMap.get(subjectId)?.id,
+        resolveConcursoId: createScheduledStudyCourseResolver(dbConcursos || []),
         areReviewsEnabled: concursoId => {
           if (localStorage.getItem(`estudos_disabled_reviews_${concursoId}`) === 'true') return false;
           try {
@@ -399,7 +399,7 @@ const HubHome: React.FC<HubHomeProps> = ({
         if (s.notes) {
           const { groupId } = parseNotesGroup(s.notes);
           if (groupId) {
-            const key = JSON.stringify([s.date, groupId]);
+            const key = JSON.stringify([s.date, s.concursoId, groupId]);
             if (!groupedMap.has(key)) {
               groupedMap.set(key, []);
             }

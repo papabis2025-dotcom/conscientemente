@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { confirmConcursoDeletion, isMissingOptionalScheduleColumn } from '../utils/persistence';
+import { confirmConcursoDeletion, isMissingOptionalScheduleColumn, readSchedulePages } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { Concurso, StudySession, Simulado, ScheduledStudy, DailyGoal, LogEntry, Profile } from '../types';
 
@@ -645,9 +645,11 @@ export const api = {
             ];
             let result: any = null;
             for (const columns of columnVariants) {
-                let query = supabase.from('scheduled_studies').select(columns).eq('user_id', user.id);
-                if (range) query = query.gte('date', range.from).lt('date', range.before);
-                result = await query.order('date', { ascending: true }).order('id', { ascending: true });
+                result = await readSchedulePages((from, to) => {
+                    let query = supabase.from('scheduled_studies').select(columns).eq('user_id', user.id);
+                    if (range) query = query.gte('date', range.from).lt('date', range.before);
+                    return query.order('date', { ascending: true }).order('id', { ascending: true }).range(from, to);
+                });
                 if (!result.error || !isMissingOptionalScheduleColumn(result.error)) break;
             }
 
@@ -755,7 +757,7 @@ export const api = {
 
             const dbPayload: any = {};
             if (updates.subjectId) dbPayload.subject_id = updates.subjectId;
-            if (updates.topicId) dbPayload.topic_id = updates.topicId;
+            if ('topicId' in updates) dbPayload.topic_id = updates.topicId ?? null;
             if (updates.activityType) dbPayload.activity_type = updates.activityType;
             if (updates.notes !== undefined) {
                 let notes = updates.notes || '';

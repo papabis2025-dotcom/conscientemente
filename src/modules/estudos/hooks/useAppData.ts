@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Subject, StudySession, Concurso, ScheduledStudy, DailyGoal, LogEntry, User, Simulado, ActivityType, isReviewTask } from '../types';
 import { supabase } from '../services/supabase';
 import { api } from '../services/api';
-import { createSaveQueue, isAutomaticReview, isPendingGeneratedStudy, isScheduledStudyVisible } from '../utils/persistence';
+import { createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isPendingGeneratedStudy, isScheduledStudyVisible } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { parseNotesGroup } from '../utils/studyNotes';
 
@@ -983,11 +983,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                     }
                 });
 
-                // Mapeamento antecipado de disciplinas para concursos
-                const subjectToConcursoMap = new Map<string, string>();
-                (concursosData || []).forEach(c => {
-                    (c.subjects || []).forEach((sub: any) => subjectToConcursoMap.set(sub.id, c.id));
-                });
+                const resolveConcursoId = createScheduledStudyCourseResolver(finalConcursos);
 
                 // Fonte de dados combinada: preserva metadados do cache local (concursoId, generatedByCronograma, status)
                 const localRaw = localStorage.getItem('cp_scheduled_studies');
@@ -998,7 +994,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
 
                 finalSchedule = finalScheduleRaw.map((s: any) => {
                     const localItem = localMap.get(s.id);
-                    const concId = s.concursoId || localItem?.concursoId || (s.subjectId ? subjectToConcursoMap.get(s.subjectId) : undefined);
+                    const concId = resolveConcursoId(s, localItem?.concursoId);
                     const isGenerated = s.generatedByCronograma ?? localItem?.generatedByCronograma ?? false;
 
                     // Prioridade de status: banco -> sessões existentes -> cache local -> default
@@ -1026,7 +1022,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 } catch (e) {}
 
                 const filteredFinalSchedule = finalSchedule.filter(s =>
-                    isScheduledStudyVisible(s, deletedIdsSet, concursoId => {
+                    (s.status === 'realizado' || s.concursoId) && isScheduledStudyVisible(s, deletedIdsSet, concursoId => {
                         try {
                             return JSON.parse(localStorage.getItem(`cp_cronograma_prefs_${concursoId}`) || '{}').isCronogramaEnabled !== false;
                         } catch {
@@ -1912,6 +1908,10 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         if (!existing) return;
 
         const merged = { ...existing, ...updates };
+        if (updates.subjectId && updates.subjectId !== existing.subjectId) {
+            merged.concursoId = concursos.find(course => course.subjects.some(subject => subject.id === updates.subjectId))?.id;
+            merged.notes = merged.notes?.replace(/^((?:\[gen:crono\]\s*)?)\[cid:[^\]]+\]\s*/, '$1') || '';
+        }
 
         setScheduledStudies(prev => {
             const updated = prev.map(s => s.id === id ? merged : s);
@@ -2149,9 +2149,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                     itemNotes = `[groupId:${newGroupId}] ${itemNotes}`;
                 }
 
-                const targetConcursoId = selectedConcursoId !== 'all'
-                    ? selectedConcursoId
-                    : (concursos.find(c => (c.subjects || []).some(sub => sub.id === subId))?.id || undefined);
+                const targetConcursoId = concursos.find(c => (c.subjects || []).some(sub => sub.id === subId))?.id;
 
                 if (formData.status === 'realizado') {
                     sessionsList.push({

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { confirmConcursoDeletion, createSaveQueue, getPendingAgendaStudies, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible } from '../src/modules/estudos/utils/persistence.ts';
+import { confirmConcursoDeletion, createSaveQueue, createScheduledStudyCourseResolver, getPendingAgendaStudies, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible, readSchedulePages } from '../src/modules/estudos/utils/persistence.ts';
 import type { ScheduledStudy } from '../src/modules/estudos/types.ts';
 import { parseNotesGroup } from '../src/modules/estudos/utils/studyNotes.ts';
 
@@ -97,7 +97,7 @@ test('a agenda não cria compromissos a partir de sessões avulsas nem do cache 
     localStudies: [{ ...saved, id: 'somente-cache' }],
     sessionIds: new Set(['somente-historico']),
     deletedIds: new Set<string>(),
-    getConcursoId: () => 'edital',
+    resolveConcursoId: () => 'edital',
     isScheduleEnabled: () => true,
     areReviewsEnabled: () => true
   };
@@ -117,7 +117,7 @@ test('a agenda exibe apenas estudos pendentes, inclusive simulados planejados', 
     localStudies: [{ ...simulado, id: 'realizado-no-cache', status: 'realizado' }],
     sessionIds: new Set(['realizado-na-sessao']),
     deletedIds: new Set(),
-    getConcursoId: () => 'edital',
+    resolveConcursoId: () => 'edital',
     isScheduleEnabled: () => true,
     areReviewsEnabled: () => true
   });
@@ -136,9 +136,48 @@ test('atividades excluídas e revisões automáticas desativadas não voltam par
     localStudies: [],
     sessionIds: new Set(),
     deletedIds: new Set(['removida', 'revisao-excluida']),
-    getConcursoId: () => 'edital',
+    resolveConcursoId: () => 'edital',
     isScheduleEnabled: () => true,
     areReviewsEnabled: () => false
   });
   assert.deepEqual(studies.map(study => study.id), ['manual', 'revisao-manual']);
+});
+
+test('a agenda descarta vínculos de cursos, disciplinas e assuntos removidos', () => {
+  const resolveConcursoId = createScheduledStudyCourseResolver([
+    { id: 'pcpr', subjects: [{ id: 'pcpr-atual', name: 'Disciplina', color: '', topics: [] }] },
+    { id: 'pcmg', subjects: [{ id: 'pcmg-atual', name: 'Disciplina', color: '', topics: [] }] }
+  ]);
+  const valid: ScheduledStudy = {
+    id: 'válida', date: '2026-11-28', subjectId: 'pcpr-atual', status: 'planejado'
+  };
+  const studies = getPendingAgendaStudies([
+    valid,
+    { ...valid, id: 'curso removido', concursoId: 'curso-antigo' },
+    { ...valid, id: 'disciplina removida', subjectId: 'pcpr-antiga', concursoId: 'pcpr' },
+    { ...valid, id: 'assunto removido', topicId: 'pcmg-antigo', subjectId: 'pcmg-atual', concursoId: 'pcmg' },
+    { ...valid, id: 'curso incompatível', concursoId: 'pcmg' },
+    { ...valid, id: 'assunto geral', topicId: 'geral' }
+  ], {
+    localStudies: [{ ...valid, concursoId: 'pcmg' }],
+    sessionIds: new Set(),
+    deletedIds: new Set(),
+    resolveConcursoId,
+    isScheduleEnabled: () => true,
+    areReviewsEnabled: () => true
+  });
+  assert.deepEqual(studies.map(({ id, concursoId }) => [id, concursoId]), [
+    ['válida', 'pcpr'], ['assunto geral', 'pcpr']
+  ]);
+});
+
+test('a leitura do cronograma inclui atividades além das primeiras mil linhas', async () => {
+  const rows = Array.from({ length: 1051 }, (_, index) => index);
+  const ranges: number[][] = [];
+  const result = await readSchedulePages(async (from, to) => {
+    ranges.push([from, to]);
+    return { data: rows.slice(from, to + 1), error: null };
+  });
+  assert.deepEqual(result.data, rows);
+  assert.deepEqual(ranges, [[0, 499], [500, 999], [1000, 1499]]);
 });

@@ -60,9 +60,9 @@ export interface FinCategoria {
 
 const DEFAULT_ENTRADA_CATEGORIES: FinCategoria[] = ['Trabalho', 'Outros', 'Investimentos', 'Extra', 'Cashback', 'Reserva', 'Residual'].map((c, i) => ({ id: `in_${i}`, name: c, color: CHART_COLORS[i % CHART_COLORS.length] }));
 const DEFAULT_SAIDA_CATEGORIES: FinCategoria[] = [
-  'Alimentação', 'Item para casa', 'Desconhecido', 'Esporte', 'Educação', 
-  'Etapa', 'Extra', 'Gasolina', 'Higiene', 'Investimento', 'Lazer', 
-  'Mercado', 'Moradia', 'Outro', 'Refeição', 'Vestuário', 'Saúde', 
+  'Alimentação', 'Item para casa', 'Desconhecido', 'Esporte', 'Educação',
+  'Etapa', 'Extra', 'Gasolina', 'Higiene', 'Investimento', 'Lazer',
+  'Mercado', 'Moradia', 'Outro', 'Refeição', 'Vestuário', 'Saúde',
   'Trabalho', 'Veículo', 'Viagem'
 ].map((c, i) => ({ id: `out_${i}`, name: c, color: CHART_COLORS[(i + 3) % CHART_COLORS.length] }));
 const DEFAULT_PAYMENT_METHODS: FinCategoria[] = ['Pix / Dinheiro', 'Inter', 'Banrisul', 'Mercado Pago', 'Caixa Econômica'].map((c, i) => ({ id: `pay_${i}`, name: c, color: CHART_COLORS[i % CHART_COLORS.length] }));
@@ -105,7 +105,7 @@ const FinancasApp: React.FC = () => {
         const trans = await financasApi.listTransactions();
         if (!isMounted) return;
         setTransactions(trans);
-        
+
         const config = await financasApi.loadConfig();
         if (config && isMounted) {
           if (config.fin_in_categories) setInCategories(config.fin_in_categories as any);
@@ -154,7 +154,7 @@ const FinancasApp: React.FC = () => {
   const agendaTarget = useAgendaTarget('financas');
   const [currentDate, setCurrentDate] = useState(() => agendaTarget ? parseLocalDate(agendaTarget.date) : new Date());
   const openedAgendaTransaction = useRef(false);
-  
+
   const [txType, setTxType] = useState<TransactionType>('saida');
   const [txName, setTxName] = useState('');
   const [txAmount, setTxAmount] = useState('');
@@ -222,7 +222,7 @@ const FinancasApp: React.FC = () => {
   // localStorage triggers removed
 
   const currentMonthStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
-  
+
   const monthTransactions = useMemo(() => {
     return transactions.filter(t => t.date.startsWith(currentMonthStr));
   }, [transactions, currentMonthStr]);
@@ -442,7 +442,7 @@ const FinancasApp: React.FC = () => {
       if (txUntilCancelled) {
         baseTxName = baseTxName.startsWith('[AC]') ? baseTxName : `[AC] ${baseTxName}`;
       }
-      
+
       // Build base name: append parcel label if parcelado or recurrent
       let baseName = baseTxName;
       if (isParcelado) {
@@ -636,12 +636,12 @@ const FinancasApp: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-transparent text-zinc-900 dark:text-zinc-100 font-sans overflow-hidden relative">
-      
+
       {/* Backdrop for mobile when sidebar is open */}
       {!isSidebarCollapsed && (
-        <div 
+        <div
           onClick={() => setIsSidebarCollapsed(true)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -681,42 +681,42 @@ const FinancasApp: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2">
-            {!isSidebarCollapsed && <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Navegação</span>}
+            {!isSidebarCollapsed && <span className="text-2xs font-bold text-zinc-400 uppercase tracking-widest">Navegação</span>}
             <div className="flex flex-col gap-1 mb-4">
-              <button 
-                onClick={() => setActiveTab('dashboard')} 
+              <button
+                onClick={() => setActiveTab('dashboard')}
                 className={`rounded-xl flex items-center transition-all text-xs font-bold uppercase tracking-wider ${isSidebarCollapsed ? 'justify-center p-3' : 'p-3 gap-3'} ${activeTab === 'dashboard' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-zinc-500 hover:bg-white dark:hover:bg-zinc-800'}`}
                 title={isSidebarCollapsed ? 'Dashboard' : ''}
               >
                 <TrendingUp size={16} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Dashboard</span>}
               </button>
-              <button 
-                onClick={() => setActiveTab('anual')} 
+              <button
+                onClick={() => setActiveTab('anual')}
                 className={`rounded-xl flex items-center transition-all text-xs font-bold uppercase tracking-wider ${isSidebarCollapsed ? 'justify-center p-3' : 'p-3 gap-3'} ${activeTab === 'anual' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-zinc-500 hover:bg-white dark:hover:bg-zinc-800'}`}
                 title={isSidebarCollapsed ? 'Resumo Anual' : ''}
               >
                 <Calendar size={16} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Resumo Anual</span>}
               </button>
-              <button 
-                onClick={() => setActiveTab('recorrencia')} 
+              <button
+                onClick={() => setActiveTab('recorrencia')}
                 className={`rounded-xl flex items-center transition-all text-xs font-bold uppercase tracking-wider ${isSidebarCollapsed ? 'justify-center p-3' : 'p-3 gap-3'} ${activeTab === 'recorrencia' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-zinc-500 hover:bg-white dark:hover:bg-zinc-800'}`}
                 title={isSidebarCollapsed ? 'Parcelamento e Recorrência' : ''}
               >
                 <RefreshCw size={16} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Parcelamento e Recorrência</span>}
               </button>
-              <button 
-                onClick={() => setActiveTab('imposto')} 
+              <button
+                onClick={() => setActiveTab('imposto')}
                 className={`rounded-xl flex items-center transition-all text-xs font-bold uppercase tracking-wider ${isSidebarCollapsed ? 'justify-center p-3' : 'p-3 gap-3'} ${activeTab === 'imposto' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-zinc-500 hover:bg-white dark:hover:bg-zinc-800'}`}
                 title={isSidebarCollapsed ? 'Imposto de Renda' : ''}
               >
                 <FileText size={16} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Imposto de Renda</span>}
               </button>
-              <button 
-                onClick={() => setActiveTab('ajustes')} 
+              <button
+                onClick={() => setActiveTab('ajustes')}
                 className={`rounded-xl flex items-center transition-all text-xs font-bold uppercase tracking-wider ${isSidebarCollapsed ? 'justify-center p-3' : 'p-3 gap-3'} ${activeTab === 'ajustes' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-zinc-500 hover:bg-white dark:hover:bg-zinc-800'}`}
                 title={isSidebarCollapsed ? 'Ajustes' : ''}
               >
@@ -724,12 +724,12 @@ const FinancasApp: React.FC = () => {
                 {!isSidebarCollapsed && <span>Ajustes</span>}
               </button>
             </div>
-            
+
             <div className="flex flex-col gap-2 mt-4">
-              {!isSidebarCollapsed && <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Calendário</span>}
+              {!isSidebarCollapsed && <span className="text-2xs font-bold text-zinc-400 uppercase tracking-widest">Calendário</span>}
               <div className={`flex items-center justify-between bg-zinc-100 dark:bg-zinc-800 rounded-xl p-1 ${isSidebarCollapsed ? 'flex-col gap-1' : ''}`}>
                 <button onClick={() => changeMonth(-1)} className="p-1 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors"><ChevronLeft size={14} /></button>
-                <span className={`font-bold uppercase tracking-wider text-center ${isSidebarCollapsed ? 'text-[9px] leading-tight my-0.5' : 'text-xs'}`}>
+                <span className={`font-bold uppercase tracking-wider text-center ${isSidebarCollapsed ? 'text-2xs leading-tight my-0.5' : 'text-xs'}`}>
                   {isSidebarCollapsed ? currentDate.toLocaleString('pt-BR', { month: 'narrow' }) : monthName.replace('. de ', '/')}
                 </span>
                 <button onClick={() => changeMonth(1)} className="p-1 hover:bg-white dark:hover:bg-zinc-700 rounded-lg transition-colors"><ChevronRight size={14} /></button>
@@ -739,8 +739,8 @@ const FinancasApp: React.FC = () => {
         </div>
 
         <div className={`mt-auto ${isSidebarCollapsed ? 'p-3' : 'p-5'}`}>
-          <button 
-            onClick={() => window.location.hash = ''} 
+          <button
+            onClick={() => window.location.hash = ''}
             className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
             title="Voltar ao Hub"
           >
@@ -754,7 +754,7 @@ const FinancasApp: React.FC = () => {
       <main className="flex-1 p-6 overflow-hidden flex flex-col bg-transparent">
         {activeTab === 'ajustes' ? (
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <AjustesFinancas 
+            <AjustesFinancas
               inCategories={inCategories} setInCategories={setInCategories}
               outCategories={outCategories} setOutCategories={setOutCategories}
               paymentMethods={paymentMethods} setPaymentMethods={setPaymentMethods}
@@ -762,7 +762,7 @@ const FinancasApp: React.FC = () => {
           </div>
         ) : activeTab === 'anual' ? (
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <ResumoAnual 
+            <ResumoAnual
               transactions={transactions}
               inCategories={inCategories}
               outCategories={outCategories}
@@ -771,14 +771,14 @@ const FinancasApp: React.FC = () => {
           </div>
         ) : activeTab === 'recorrencia' ? (
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <ParcelasRecorrencia 
+            <ParcelasRecorrencia
               transactions={transactions}
               onUpdateTransactions={setTransactions}
             />
           </div>
         ) : activeTab === 'imposto' ? (
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <ImpostoRenda 
+            <ImpostoRenda
               transactions={transactions}
               onUpdateTransactions={setTransactions}
               outCategories={outCategories}
@@ -787,35 +787,35 @@ const FinancasApp: React.FC = () => {
           </div>
         ) : (
           <div className="max-w-[1440px] mx-auto w-full h-full grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500 overflow-hidden">
-          
+
           {/* Coluna 1: Visão Geral */}
           <section className="flex flex-col gap-4 h-full min-h-0 overflow-y-auto custom-scrollbar pr-1">
-            
+
             {/* Saldo Cards */}
             <div className={`p-4 rounded-2xl shadow-lg shrink-0 transition-colors ${saldo < 0 ? 'bg-red-500 shadow-red-500/25 text-white' : 'bg-emerald-500 shadow-emerald-500/25 text-white'}`}>
-              <p className="opacity-90 font-bold uppercase tracking-widest text-[9px] mb-0.5">Saldo do Mês</p>
+              <p className="opacity-90 font-bold uppercase tracking-widest text-2xs mb-0.5">Saldo do Mês</p>
               <h2 className="text-2xl font-black">{formatCurrency(saldo)}</h2>
             </div>
 
             <div className="grid grid-cols-2 gap-3 shrink-0">
               <div className="bg-white dark:bg-[#121214] p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex flex-col justify-center">
                 <div className="flex items-center gap-2 text-blue-500 mb-0.5">
-                  <TrendingUp size={14} /><span className="text-[9px] font-bold uppercase tracking-wider">Entradas</span>
+                  <TrendingUp size={14} /><span className="text-2xs font-bold uppercase tracking-wider">Entradas</span>
                 </div>
                 <div className="flex items-baseline justify-between gap-1 flex-wrap">
                   <p className="text-sm font-bold dark:text-white">{formatCurrency(totalEntradas)}</p>
-                  <span className="text-[9px] text-amber-500 font-semibold" title="Valor marcado como pendente">
+                  <span className="text-2xs text-amber-500 font-semibold" title="Valor marcado como pendente">
                     {formatCurrency(totalEntradasPendentes)} pend.
                   </span>
                 </div>
               </div>
               <div className="bg-white dark:bg-[#121214] p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex flex-col justify-center">
                 <div className="flex items-center gap-2 text-rose-500 mb-0.5">
-                  <TrendingDown size={14} /><span className="text-[9px] font-bold uppercase tracking-wider">Saídas</span>
+                  <TrendingDown size={14} /><span className="text-2xs font-bold uppercase tracking-wider">Saídas</span>
                 </div>
                 <div className="flex items-baseline justify-between gap-1 flex-wrap">
                   <p className="text-sm font-bold dark:text-white">{formatCurrency(totalSaidas)}</p>
-                  <span className="text-[9px] text-amber-500 font-semibold" title="Valor marcado como pendente">
+                  <span className="text-2xs text-amber-500 font-semibold" title="Valor marcado como pendente">
                     {formatCurrency(totalSaidasPendentes)} pend.
                   </span>
                 </div>
@@ -828,20 +828,20 @@ const FinancasApp: React.FC = () => {
                 <h3 className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                   {editingTxId ? 'Editar Transação' : 'Nova Transação'}
                 </h3>
-                
+
                 {/* Selector de tipo de transação (Entrada/Saída) */}
                 <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-lg p-0.5">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setTxType('saida')}
-                    className={`flex items-center gap-1 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${txType === 'saida' ? 'bg-rose-500 text-white shadow-md' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                    className={`flex items-center gap-1 px-3 py-1.5 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${txType === 'saida' ? 'bg-rose-500 text-white shadow-md' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                   >
                     <TrendingDown size={10} /> Saída
                   </button>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setTxType('entrada')}
-                    className={`flex items-center gap-1 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${txType === 'entrada' ? 'bg-blue-500 text-white shadow-md' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                    className={`flex items-center gap-1 px-3 py-1.5 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${txType === 'entrada' ? 'bg-blue-500 text-white shadow-md' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                   >
                     <TrendingUp size={10} /> Entrada
                   </button>
@@ -851,13 +851,13 @@ const FinancasApp: React.FC = () => {
               <form onSubmit={handleAddTransaction} className="space-y-2.5">
                 <div className="flex gap-2">
                   <div className="w-1/3 flex flex-col gap-1">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Dia (1-31)</label>
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Dia (1-31)</label>
                     <div className="relative flex items-center">
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         inputMode="numeric"
-                        placeholder="Ex: 19" 
-                        value={txDate} 
+                        placeholder="Ex: 19"
+                        value={txDate}
                         onChange={e => {
                           const raw = e.target.value.replace(/\D/g, '');
                           if (raw === '') {
@@ -868,8 +868,8 @@ const FinancasApp: React.FC = () => {
                               setTxDate(num.toString());
                             }
                           }
-                        }} 
-                        className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg pl-2.5 pr-7 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 dark:text-white font-semibold" 
+                        }}
+                        className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg pl-2.5 pr-7 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 dark:text-white font-semibold"
                       />
                       <button
                         type="button"
@@ -910,38 +910,38 @@ const FinancasApp: React.FC = () => {
                     </div>
                   </div>
                   <div className="w-2/3 flex flex-col gap-1">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Nome / Descrição</label>
-                    <input 
-                      type="text" 
-                      placeholder="Ex: Supermercado" 
-                      value={txName} 
-                      onChange={e => setTxName(e.target.value)} 
-                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 dark:text-white font-semibold" 
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Nome / Descrição</label>
+                    <input
+                      type="text"
+                      placeholder="Ex: Supermercado"
+                      value={txName}
+                      onChange={e => setTxName(e.target.value)}
+                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 dark:text-white font-semibold"
                     />
                   </div>
                 </div>
 
                 <div className="flex gap-2">
                   <div className="w-1/2 flex flex-col gap-1">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Categoria</label>
-                    <select 
-                      value={txCategory} 
-                      onChange={e => setTxCategory(e.target.value)} 
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Categoria</label>
+                    <select
+                      value={txCategory}
+                      onChange={e => setTxCategory(e.target.value)}
                       className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 cursor-pointer dark:text-white font-semibold"
                     >
-                      {txType === 'entrada' 
+                      {txType === 'entrada'
                         ? inCategories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)
                         : outCategories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)
                       }
                     </select>
                   </div>
                   <div className="w-1/2 flex flex-col gap-1">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Valor (R$)</label>
-                    <input 
-                      type="text" 
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Valor (R$)</label>
+                    <input
+                      type="text"
                       inputMode="decimal"
-                      placeholder="0,00" 
-                      value={txAmount} 
+                      placeholder="0,00"
+                      value={txAmount}
                       onChange={e => {
                         let val = e.target.value.replace(/[^0-9,\.]/g, '');
                         const parts = val.split(/[,.]/);
@@ -950,8 +950,8 @@ const FinancasApp: React.FC = () => {
                           val = parts[0] + sep + parts.slice(1).join('');
                         }
                         setTxAmount(val);
-                      }} 
-                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 font-bold dark:text-white" 
+                      }}
+                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 font-bold dark:text-white"
                     />
                   </div>
                 </div>
@@ -959,9 +959,9 @@ const FinancasApp: React.FC = () => {
                 {txType === 'saida' && (
                   <>
                   <div className="flex flex-col gap-1 animate-in slide-in-from-top-1 duration-150">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Forma de Pagamento</label>
-                    <select 
-                      value={txMethod} 
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Forma de Pagamento</label>
+                    <select
+                      value={txMethod}
                       onChange={e => {
                         setTxMethod(e.target.value);
                         // Reset recurrence if payment method changes to non-cash/pix
@@ -970,7 +970,7 @@ const FinancasApp: React.FC = () => {
                           setTxRecurrent(false);
                           setTxRecurrences('');
                         }
-                      }} 
+                      }}
                       className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-rose-500 cursor-pointer dark:text-white font-semibold"
                     >
                       {paymentMethods.map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
@@ -981,9 +981,9 @@ const FinancasApp: React.FC = () => {
                   {!editingTxId && (
                     <div className="flex flex-col gap-1 animate-in slide-in-from-top-1 duration-150">
                       <label className="flex items-center gap-1.5 cursor-pointer">
-                        <input 
-                          type="checkbox" 
-                          checked={txUntilCancelled} 
+                        <input
+                          type="checkbox"
+                          checked={txUntilCancelled}
                           onChange={e => {
                             setTxUntilCancelled(e.target.checked);
                             if (e.target.checked) {
@@ -995,10 +995,10 @@ const FinancasApp: React.FC = () => {
                           }}
                           className="rounded border-zinc-300 dark:border-zinc-700 text-rose-500 focus:ring-rose-500"
                         />
-                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300">Até o cancelamento? (Netflix, Internet, etc.)</span>
+                        <span className="text-2xs font-bold text-zinc-600 dark:text-zinc-300">Até o cancelamento? (Netflix, Internet, etc.)</span>
                       </label>
                       {txUntilCancelled && (
-                        <p className="text-[9px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">
+                        <p className="text-2xs text-amber-600 dark:text-amber-400 font-bold mt-0.5">
                           ✦ 12 meses de lançamentos pendentes serão gerados automaticamente.
                         </p>
                       )}
@@ -1008,23 +1008,23 @@ const FinancasApp: React.FC = () => {
                   {/* Recorrência (Pix/Dinheiro) */}
                   {(txMethod?.toLowerCase().includes('pix') || txMethod?.toLowerCase().includes('dinheiro')) && !editingTxId && !txUntilCancelled && (
                     <div className="flex flex-col gap-1 animate-in slide-in-from-top-1 duration-150">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Recorrência</label>
+                      <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Recorrência</label>
                       <div className="flex gap-2 items-center">
                         <label className="flex items-center gap-1.5 cursor-pointer">
-                          <input 
-                            type="checkbox" 
-                            checked={txRecurrent} 
+                          <input
+                            type="checkbox"
+                            checked={txRecurrent}
                             onChange={e => {
                               setTxRecurrent(e.target.checked);
                               if (!e.target.checked) setTxRecurrences('');
                             }}
                             className="rounded border-zinc-300 dark:border-zinc-700 text-rose-500 focus:ring-rose-500"
                           />
-                          <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300">Repetir transação?</span>
+                          <span className="text-2xs font-bold text-zinc-600 dark:text-zinc-300">Repetir transação?</span>
                         </label>
                         {txRecurrent && (
                           <div className="flex-1 flex items-center gap-1.5 animate-in fade-in slide-in-from-left-2 duration-150">
-                            <span className="text-[8px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase whitespace-nowrap">por</span>
+                            <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold uppercase whitespace-nowrap">por</span>
                             <input
                               type="number"
                               min="2"
@@ -1033,12 +1033,12 @@ const FinancasApp: React.FC = () => {
                               onChange={e => setTxRecurrences(e.target.value)}
                               className="w-20 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-rose-500 dark:text-white font-semibold"
                             />
-                            <span className="text-[8px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase font-bold">meses</span>
+                            <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold uppercase font-bold">meses</span>
                           </div>
                         )}
                       </div>
                       {txRecurrent && txRecurrences && parseInt(txRecurrences) > 1 && (
-                        <p className="text-[9px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">
+                        <p className="text-2xs text-amber-600 dark:text-amber-400 font-bold mt-0.5">
                           ✦ {parseInt(txRecurrences) - 1} transação(ões) futura(s) recorrente(s) serão geradas automaticamente
                         </p>
                       )}
@@ -1048,10 +1048,10 @@ const FinancasApp: React.FC = () => {
                   {/* Parcelamento */}
                   {!editingTxId && !txRecurrent && !txUntilCancelled && (
                   <div className="flex flex-col gap-1 animate-in slide-in-from-top-1 duration-150">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Parcelado? (opcional)</label>
+                    <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Parcelado? (opcional)</label>
                     <div className="flex gap-2 items-center">
                       <div className="flex-1 flex flex-col gap-0.5">
-                        <span className="text-[8px] text-zinc-400 dark:text-zinc-500 font-semibold">Parcela atual</span>
+                        <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold">Parcela atual</span>
                         <input
                           type="number"
                           min="1"
@@ -1063,7 +1063,7 @@ const FinancasApp: React.FC = () => {
                       </div>
                       <span className="text-zinc-400 dark:text-zinc-500 font-black text-sm mt-4">/</span>
                       <div className="flex-1 flex flex-col gap-0.5">
-                        <span className="text-[8px] text-zinc-400 dark:text-zinc-500 font-semibold">Total de parcelas</span>
+                        <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold">Total de parcelas</span>
                         <input
                           type="number"
                           min="2"
@@ -1075,7 +1075,7 @@ const FinancasApp: React.FC = () => {
                       </div>
                     </div>
                     {txInstallments && txInstallmentNum && parseInt(txInstallments) > 1 && parseInt(txInstallmentNum) >= 1 && parseInt(txInstallmentNum) <= parseInt(txInstallments) && (
-                      <p className="text-[9px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">
+                      <p className="text-2xs text-amber-600 dark:text-amber-400 font-bold mt-0.5">
                         ✦ {parseInt(txInstallments) - parseInt(txInstallmentNum)} parcela(s) futura(s) serão geradas automaticamente
                       </p>
                     )}
@@ -1085,10 +1085,10 @@ const FinancasApp: React.FC = () => {
                 )}
 
                 {txType === 'saida' && (
-                  <button 
-                    type="button" 
-                    onClick={() => setTxIsIR(!txIsIR)} 
-                    className={`w-full border rounded-lg py-2 text-[9px] font-black uppercase tracking-wider transition-colors mb-2 flex items-center justify-center gap-1.5 ${txIsIR ? 'bg-rose-100 text-rose-750 border-rose-200 dark:bg-rose-500/10 dark:text-rose-450 dark:border-rose-500/20' : 'bg-zinc-50 text-zinc-400 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/55'}`}
+                  <button
+                    type="button"
+                    onClick={() => setTxIsIR(!txIsIR)}
+                    className={`w-full border rounded-lg py-2 text-2xs font-black uppercase tracking-wider transition-colors mb-2 flex items-center justify-center gap-1.5 ${txIsIR ? 'bg-rose-100 text-rose-750 border-rose-200 dark:bg-rose-500/10 dark:text-rose-450 dark:border-rose-500/20' : 'bg-zinc-50 text-zinc-400 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/55'}`}
                   >
                     <FileText size={12} />
                     {txIsIR ? 'Dedutível Imposto de Renda (IR)' : 'Marcar como Dedutível IR'}
@@ -1096,26 +1096,26 @@ const FinancasApp: React.FC = () => {
                 )}
 
                 <div className="flex gap-2 items-center pt-2.5 border-t border-zinc-100 dark:border-zinc-800/50">
-                  <button 
-                    type="button" 
-                    onClick={() => setTxPending(!txPending)} 
-                    className={`flex-1 border rounded-lg py-2 text-[9px] font-black uppercase tracking-wider transition-colors ${txPending ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' : 'bg-zinc-50 text-zinc-400 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/55'}`}
+                  <button
+                    type="button"
+                    onClick={() => setTxPending(!txPending)}
+                    className={`flex-1 border rounded-lg py-2 text-2xs font-black uppercase tracking-wider transition-colors ${txPending ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' : 'bg-zinc-50 text-zinc-400 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/55'}`}
                   >
                     {txPending ? 'Pendente' : 'Efetivado'}
                   </button>
-                  <button 
-                    disabled={!txName || !txAmount} 
-                    type="submit" 
-                    className={`flex-[2] text-white rounded-lg py-2 font-black text-[9px] uppercase tracking-wider transition-colors disabled:opacity-50 ${txType === 'saida' ? 'bg-rose-500 hover:bg-rose-600 shadow-md shadow-rose-500/10' : 'bg-blue-500 hover:bg-blue-600 shadow-md shadow-blue-500/10'}`}
+                  <button
+                    disabled={!txName || !txAmount}
+                    type="submit"
+                    className={`flex-[2] text-white rounded-lg py-2 font-black text-2xs uppercase tracking-wider transition-colors disabled:opacity-50 ${txType === 'saida' ? 'bg-rose-500 hover:bg-rose-600 shadow-md shadow-rose-500/10' : 'bg-blue-500 hover:bg-blue-600 shadow-md shadow-blue-500/10'}`}
                   >
                     {editingTxId ? 'Salvar' : `Lançar ${txType === 'saida' ? 'Saída' : 'Entrada'}`}
                   </button>
                 </div>
                 {editingTxId && (
-                  <button 
-                    type="button" 
-                    onClick={cancelEdit} 
-                    className="w-full mt-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg py-2 text-[9px] font-black uppercase tracking-wider transition-colors border border-zinc-200 dark:border-zinc-700/50"
+                  <button
+                    type="button"
+                    onClick={cancelEdit}
+                    className="w-full mt-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg py-2 text-2xs font-black uppercase tracking-wider transition-colors border border-zinc-200 dark:border-zinc-700/50"
                   >
                     Cancelar Edição
                   </button>
@@ -1126,36 +1126,36 @@ const FinancasApp: React.FC = () => {
             {/* Gráficos */}
             <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex flex-col h-[420px]">
               <div className="flex items-center justify-between mb-2 shrink-0">
-                <h3 className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-tight text-zinc-800 dark:text-zinc-100">
+                <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-tight text-zinc-800 dark:text-zinc-100">
                   <PieChartIcon size={14} className="text-zinc-400" /> Gráficos
                 </h3>
                 <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-lg p-0.5">
-                  <button 
+                  <button
                     onClick={() => setActiveChartTab('cartoes')}
-                    className={`px-2 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'cartoes' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                    className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'cartoes' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                   >
                     Cartões
                   </button>
-                  <button 
+                  <button
                     onClick={() => setActiveChartTab('saidas')}
-                    className={`px-2 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'saidas' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                    className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'saidas' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                   >
                     Saídas
                   </button>
-                  <button 
+                  <button
                     onClick={() => setActiveChartTab('entradas')}
-                    className={`px-2 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'entradas' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                    className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeChartTab === 'entradas' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                   >
                     Entradas
                   </button>
                 </div>
               </div>
-              
+
               <div className="flex-1 w-full min-h-0 relative overflow-y-auto custom-scrollbar pr-1">
                 {activeChartTab === 'cartoes' && (
                   gastosPorCartao.length === 0 ? (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Nenhum gasto registrado</p>
+                      <p className="text-2xs text-zinc-400 font-semibold uppercase tracking-wider">Nenhum gasto registrado</p>
                     </div>
                   ) : (
                     <div className="space-y-3.5 py-2">
@@ -1166,21 +1166,21 @@ const FinancasApp: React.FC = () => {
                           const percentage = (val / total) * 100;
                           return (
                             <div key={name} className="flex flex-col gap-1">
-                              <div className="flex items-center justify-between text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                              <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
                                   <span className="truncate max-w-[120px]">{name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-extrabold text-[10px]">{formatCurrency(val)}</span>
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
+                                  <span className="font-extrabold text-2xs">{formatCurrency(val)}</span>
+                                  <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
                                     {percentage.toFixed(1)}%
                                   </span>
                                 </div>
                               </div>
                               <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                                <div 
-                                  className="h-full rounded-full transition-all duration-500" 
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
                                   style={{ width: `${percentage}%`, backgroundColor: color }}
                                 ></div>
                               </div>
@@ -1195,7 +1195,7 @@ const FinancasApp: React.FC = () => {
                 {activeChartTab === 'saidas' && (
                   gastosPorCategoria.length === 0 ? (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Nenhum gasto registrado</p>
+                      <p className="text-2xs text-zinc-400 font-semibold uppercase tracking-wider">Nenhum gasto registrado</p>
                     </div>
                   ) : (
                     <div className="space-y-3.5 py-2">
@@ -1206,21 +1206,21 @@ const FinancasApp: React.FC = () => {
                           const percentage = (val / total) * 100;
                           return (
                             <div key={name} className="flex flex-col gap-1">
-                              <div className="flex items-center justify-between text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                              <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
                                   <span className="truncate max-w-[120px]">{name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-extrabold text-[10px]">{formatCurrency(val)}</span>
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
+                                  <span className="font-extrabold text-2xs">{formatCurrency(val)}</span>
+                                  <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
                                     {percentage.toFixed(1)}%
                                   </span>
                                 </div>
                               </div>
                               <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                                <div 
-                                  className="h-full rounded-full transition-all duration-500" 
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
                                   style={{ width: `${percentage}%`, backgroundColor: color }}
                                 ></div>
                               </div>
@@ -1235,7 +1235,7 @@ const FinancasApp: React.FC = () => {
                 {activeChartTab === 'entradas' && (
                   entradasPorCategoria.length === 0 ? (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Nenhuma entrada registrada</p>
+                      <p className="text-2xs text-zinc-400 font-semibold uppercase tracking-wider">Nenhuma entrada registrada</p>
                     </div>
                   ) : (
                     <div className="space-y-3.5 py-2">
@@ -1246,21 +1246,21 @@ const FinancasApp: React.FC = () => {
                           const percentage = (val / total) * 100;
                           return (
                             <div key={name} className="flex flex-col gap-1">
-                              <div className="flex items-center justify-between text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                              <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
                                   <span className="truncate max-w-[120px]">{name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-extrabold text-[10px]">{formatCurrency(val)}</span>
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
+                                  <span className="font-extrabold text-2xs">{formatCurrency(val)}</span>
+                                  <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
                                     {percentage.toFixed(1)}%
                                   </span>
                                 </div>
                               </div>
                               <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                                <div 
-                                  className="h-full rounded-full transition-all duration-500" 
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
                                   style={{ width: `${percentage}%`, backgroundColor: color }}
                                 ></div>
                               </div>
@@ -1282,13 +1282,13 @@ const FinancasApp: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black uppercase tracking-tight text-blue-600 dark:text-blue-400 flex items-center gap-2"><TrendingUp size={16} /> Entradas</h3>
                 <div className="flex items-center gap-2">
-                  <select value={inStatusFilter} onChange={e => setInStatusFilter(e.target.value as any)} className="text-[9px] uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
+                  <select value={inStatusFilter} onChange={e => setInStatusFilter(e.target.value as any)} className="text-2xs uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
                     <option value="all">Status: Todos</option>
                     <option value="pending">Status: Pendente</option>
                     <option value="paid">Status: Pago</option>
                   </select>
-                  <span className="text-zinc-300 dark:text-zinc-700 text-[10px]">•</span>
-                  <select value={inSort} onChange={e => setInSort(e.target.value as any)} className="text-[9px] uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
+                  <span className="text-zinc-300 dark:text-zinc-700 text-2xs">•</span>
+                  <select value={inSort} onChange={e => setInSort(e.target.value as any)} className="text-2xs uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
                     <option value="date">Data</option>
                     <option value="value">Valor</option>
                     <option value="category">Categ</option>
@@ -1308,7 +1308,7 @@ const FinancasApp: React.FC = () => {
                   {entradas.map(t => (
                     <li key={t.id} className="group flex items-center justify-between p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/55 transition-colors border border-transparent hover:border-zinc-100 dark:hover:border-zinc-800">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-[10px]">
+                        <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-2xs">
                           {t.dayOnly ? t.date.split('-')[2] : new Date(`${t.date}T12:00:00`).getDate()}
                         </div>
                         <div>
@@ -1317,17 +1317,17 @@ const FinancasApp: React.FC = () => {
                               {t.name.replace(/^\[IR\]\s*/, '').replace(/^\[AC\]\s*/, '')}
                             </p>
                             {t.name.startsWith('[IR]') && (
-                              <span className="text-[8px] font-black uppercase tracking-wider px-1 bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded leading-none px-1.5 py-0.5">
+                              <span className="text-2xs font-black uppercase tracking-wider px-1 bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded leading-none px-1.5 py-0.5">
                                 IR
                               </span>
                             )}
                             {t.name.startsWith('[AC]') && (
-                              <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 leading-none">
+                              <span className="text-2xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 leading-none">
                                 Fixo
                               </span>
                             )}
                           </div>
-                          <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">{t.category}</p>
+                          <p className="text-2xs font-bold uppercase tracking-wider text-zinc-400">{t.category}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1351,20 +1351,20 @@ const FinancasApp: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black uppercase tracking-tight text-rose-600 dark:text-rose-400 flex items-center gap-2"><TrendingDown size={16} /> Saídas</h3>
                 <div className="flex items-center gap-2">
-                  <select value={outStatusFilter} onChange={e => setOutStatusFilter(e.target.value as any)} className="text-[9px] uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
+                  <select value={outStatusFilter} onChange={e => setOutStatusFilter(e.target.value as any)} className="text-2xs uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
                     <option value="all">Status: Todos</option>
                     <option value="pending">Status: Pendente</option>
                     <option value="paid">Status: Pago</option>
                   </select>
-                  <span className="text-zinc-300 dark:text-zinc-700 text-[10px]">•</span>
-                  <select value={outMethodFilter} onChange={e => setOutMethodFilter(e.target.value)} className="text-[9px] uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer max-w-[110px] truncate">
+                  <span className="text-zinc-300 dark:text-zinc-700 text-2xs">•</span>
+                  <select value={outMethodFilter} onChange={e => setOutMethodFilter(e.target.value)} className="text-2xs uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer max-w-[110px] truncate">
                     <option value="all">Forma: Todas</option>
                     {availableOutMethods.map(m => (
                       <option key={m} value={m}>{m}</option>
                     ))}
                   </select>
-                  <span className="text-zinc-300 dark:text-zinc-700 text-[10px]">•</span>
-                  <select value={outSort} onChange={e => setOutSort(e.target.value as any)} className="text-[9px] uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
+                  <span className="text-zinc-300 dark:text-zinc-700 text-2xs">•</span>
+                  <select value={outSort} onChange={e => setOutSort(e.target.value as any)} className="text-2xs uppercase font-bold tracking-wider bg-transparent text-zinc-400 outline-none cursor-pointer">
                     <option value="date">Data</option>
                     <option value="value">Valor</option>
                     <option value="category">Categ</option>
@@ -1389,7 +1389,7 @@ const FinancasApp: React.FC = () => {
                     // Detect last recurrence: same name/amount/category, no future occurrences
                     const isPixOrDinheiro = t.paymentMethod?.toLowerCase().includes('pix') || t.paymentMethod?.toLowerCase().includes('dinheiro');
                     const isLastRecurring = !installMatch && isPixOrDinheiro && (() => {
-                      const sameGroup = transactions.filter(tx => 
+                      const sameGroup = transactions.filter(tx =>
                         tx.name === t.name && tx.amount === t.amount && tx.category === t.category && tx.type === t.type
                       );
                       if (sameGroup.length < 2) return false;
@@ -1400,7 +1400,7 @@ const FinancasApp: React.FC = () => {
                     return (
                     <li key={t.id} className={`group flex items-center justify-between p-2 rounded-xl transition-colors border ${isLastPayment ? 'bg-amber-50/70 dark:bg-amber-900/15 border-amber-300/50 dark:border-amber-600/40 hover:bg-amber-50 dark:hover:bg-amber-900/25' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/55 border-transparent hover:border-zinc-100 dark:hover:border-zinc-800'}`}>
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[10px] ${isLastPayment ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-rose-100 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'}`}>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-2xs ${isLastPayment ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-rose-100 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'}`}>
                           {t.dayOnly ? t.date.split('-')[2] : new Date(`${t.date}T12:00:00`).getDate()}
                         </div>
                         <div>
@@ -1409,22 +1409,22 @@ const FinancasApp: React.FC = () => {
                               {t.name.replace(/^\[IR\]\s*/, '').replace(/^\[AC\]\s*/, '')}
                             </p>
                             {t.name.includes('[IR]') && (
-                              <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-455 border border-rose-200/50 dark:border-rose-800/40 leading-none">
+                              <span className="text-2xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-455 border border-rose-200/50 dark:border-rose-800/40 leading-none">
                                 IR
                               </span>
                             )}
                             {t.name.includes('[AC]') && (
-                              <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 text-blue-650 dark:text-blue-455 border border-blue-200/50 dark:border-blue-800/40 leading-none">
+                              <span className="text-2xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 text-blue-650 dark:text-blue-455 border border-blue-200/50 dark:border-blue-800/40 leading-none">
                                 Fixo
                               </span>
                             )}
                             {isLastPayment && (
-                              <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-400/20 dark:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-300/50 dark:border-amber-500/40 leading-none">
+                              <span className="text-2xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-400/20 dark:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-300/50 dark:border-amber-500/40 leading-none">
                                 {isLastInstallment ? 'Última Parcela' : 'Última Recorrência'}
                               </span>
                             )}
                           </div>
-                          <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 flex gap-1.5">
+                          <p className="text-2xs font-bold uppercase tracking-wider text-zinc-400 flex gap-1.5">
                             <span>{t.category}</span>
                             <span className="text-zinc-300 dark:text-zinc-700">•</span>
                             <span>{t.paymentMethod}</span>
@@ -1432,9 +1432,9 @@ const FinancasApp: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button 
-                          onClick={() => toggleImpostoRenda(t.id)} 
-                          className={`p-1 rounded-lg transition-colors ${t.name.startsWith('[IR]') ? 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 opacity-100' : 'text-zinc-450 hover:text-rose-500 hover:bg-zinc-50 dark:hover:bg-zinc-800 opacity-0 group-hover:opacity-100'}`} 
+                        <button
+                          onClick={() => toggleImpostoRenda(t.id)}
+                          className={`p-1 rounded-lg transition-colors ${t.name.startsWith('[IR]') ? 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 opacity-100' : 'text-zinc-450 hover:text-rose-500 hover:bg-zinc-50 dark:hover:bg-zinc-800 opacity-0 group-hover:opacity-100'}`}
                           title={t.name.startsWith('[IR]') ? 'Remover do Imposto de Renda' : 'Enviar para Imposto de Renda'}
                         >
                           <FileText size={14}/>
@@ -1464,7 +1464,7 @@ const FinancasApp: React.FC = () => {
             <h3 className="text-base font-black text-zinc-950 dark:text-white mb-2 uppercase tracking-wider">
               Excluir Lançamento
             </h3>
-            
+
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 leading-relaxed font-semibold">
               {deleteModalConfig.isInstallment ? (
                 <>Este lançamento faz parte de um parcelamento no cartão de crédito (<strong>{deleteModalConfig.baseName}</strong>). Deseja excluir apenas esta parcela ou todas as parcelas geradas?</>
@@ -1472,23 +1472,23 @@ const FinancasApp: React.FC = () => {
                 <>Este lançamento é um pagamento recorrente (<strong>{deleteModalConfig.baseName}</strong>). Deseja excluir apenas esta transação ou todas as recorrentes com mesmo nome e valor?</>
               )}
             </p>
-            
+
             <div className="flex flex-col gap-2">
-              <button 
+              <button
                 type="button"
                 onClick={() => executeDeleteSingle(deleteModalConfig.txId)}
                 className="w-full py-3 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors border border-zinc-200 dark:border-zinc-700"
               >
                 Excluir Apenas Selecionado
               </button>
-              <button 
+              <button
                 type="button"
                 onClick={() => executeDeleteAll(deleteModalConfig.txId)}
                 className="w-full py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-rose-500/10"
               >
                 Excluir Todos os Gerados
               </button>
-              <button 
+              <button
                 type="button"
                 onClick={() => setDeleteModalConfig(null)}
                 className="w-full py-3 bg-transparent hover:bg-zinc-50 dark:hover:bg-zinc-950 text-zinc-500 dark:text-zinc-400 rounded-xl font-bold text-xs transition-colors"

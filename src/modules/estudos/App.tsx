@@ -445,7 +445,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase mb-2 block">Tipo de Atividade (Selecione uma ou mais)</label>
+                  <label className="text-2xs font-bold text-zinc-400 uppercase mb-2 block">Tipo de Atividade (Selecione uma ou mais)</label>
                   <div className="flex flex-wrap gap-2">
                     {['Leitura', 'Questões', 'Flashcards', 'Aula', 'Simulado', 'Revisão', 'Aulão de Revisão'].map(type => {
                       const isSelected = activityFormData.activityTypes.includes(type);
@@ -462,7 +462,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
                               setActivityFormData({ ...activityFormData, activityTypes: next });
                             }
                           }}
-                          className={`px-4 py-2 rounded-2xl text-[10px] font-bold uppercase transition-all border ${
+                          className={`px-4 py-2 rounded-2xl text-2xs font-bold uppercase transition-all border ${
                             isSelected
                               ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent shadow-sm scale-95'
                               : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:bg-zinc-55 dark:hover:bg-zinc-800/60'
@@ -476,13 +476,13 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Data</label>
+                  <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Data</label>
                   <input type="date" value={activityFormData.date} onChange={(e) => setActivityFormData({ ...activityFormData, date: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border-none rounded-2xl outline-none text-sm font-bold dark:text-white ring-1 ring-zinc-100 dark:ring-zinc-800 focus:ring-zinc-500" />
                 </div>
 
                 {activityFormData.activityTypes.includes('Aulão de Revisão') ? (
                   <div>
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Disciplinas (Selecione uma ou mais)</label>
+                    <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Disciplinas (Selecione uma ou mais)</label>
                     <div className="max-h-40 overflow-y-auto space-y-2 p-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/50 dark:border-zinc-800/80 rounded-2xl ring-1 ring-zinc-100 dark:ring-zinc-800 custom-scrollbar">
                       {filteredSubjects.map(s => {
                         const isChecked = (activityFormData.subjectIds || []).includes(s.id);
@@ -508,7 +508,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
                   </div>
                 ) : (
                   <div>
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Disciplina</label>
+                    <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Disciplina</label>
                     <select value={activityFormData.subjectId} onChange={(e) => setActivityFormData({ ...activityFormData, subjectId: e.target.value, subjectIds: e.target.value ? [e.target.value] : [], topicIds: [] })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border-none rounded-2xl outline-none text-sm font-bold dark:text-white ring-1 ring-zinc-100 dark:ring-zinc-800 focus:ring-zinc-500">
                       <option value="">Selecione a matéria...</option>
                       {filteredSubjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -518,7 +518,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
 
                 {!activityFormData.activityTypes.includes('Aulão de Revisão') && activityFormData.subjectId && (
                   <div className="animate-in fade-in slide-in-from-top-2">
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block font-mono">Assunto / Tópico (Selecione vários)</label>
+                    <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block font-mono">Assunto / Tópico (Selecione vários)</label>
                     <div className="max-h-40 overflow-y-auto space-y-2 p-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/50 dark:border-zinc-800/80 rounded-2xl ring-1 ring-zinc-100 dark:ring-zinc-800 focus:ring-zinc-500 custom-scrollbar">
                       <label className="flex items-center gap-2.5 text-xs font-bold dark:text-white cursor-pointer select-none hover:opacity-85 py-0.5">
                         <input
@@ -539,8 +539,8 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
                               checked={isChecked}
                               onChange={() => {
                                 const current = activityFormData.topicIds;
-                                const next = isChecked 
-                                  ? current.filter(id => id !== t.id) 
+                                const next = isChecked
+                                  ? current.filter(id => id !== t.id)
                                   : [...current, t.id];
                                 setActivityFormData({ ...activityFormData, topicIds: next });
                               }}
@@ -555,18 +555,18 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
                 )}
 
                 <div>
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Tempo Dedicado (min)</label>
+                  <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Tempo Dedicado (min)</label>
                   <input type="number" placeholder="Ex: 45" value={activityFormData.duration} onChange={(e) => setActivityFormData({ ...activityFormData, duration: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border-none rounded-2xl outline-none text-sm font-bold dark:text-white ring-1 ring-zinc-100 dark:ring-zinc-800 focus:ring-zinc-500" />
                 </div>
 
                 {(activityFormData.activityTypes.includes('Questões') || activityFormData.activityTypes.includes('Flashcards') || activityFormData.activityTypes.includes('Revisão')) && (
                   <div className="grid grid-cols-2 gap-4 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 animate-in fade-in slide-in-from-top-2">
                     <div>
-                      <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Resolvidas</label>
+                      <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Resolvidas</label>
                       <input type="number" placeholder="0" value={activityFormData.questionsDone} onChange={(e) => setActivityFormData({ ...activityFormData, questionsDone: e.target.value })} className="w-full p-3 bg-white dark:bg-zinc-900 border-none rounded-xl outline-none text-sm font-bold dark:text-white shadow-sm" />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block">Acertos</label>
+                      <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block">Acertos</label>
                       <input
                         type="number"
                         placeholder="0"
@@ -590,7 +590,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
               <button
                 onClick={handleSaveActivity}
                 disabled={activityFormData.activityTypes.includes('Aulão de Revisão') ? (activityFormData.subjectIds || []).length === 0 : !activityFormData.subjectId}
-                className="w-full py-4 bg-zinc-900 dark:bg-zinc-700 hover:bg-zinc-800 dark:hover:bg-zinc-600 text-white rounded-2xl text-[10px] font-bold uppercase shadow-lg shadow-zinc-900/10 dark:shadow-zinc-900/50 disabled:opacity-50 disabled:shadow-none active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
+                className="w-full py-4 bg-zinc-900 dark:bg-zinc-700 hover:bg-zinc-800 dark:hover:bg-zinc-600 text-white rounded-2xl text-2xs font-bold uppercase shadow-lg shadow-zinc-900/10 dark:shadow-zinc-900/50 disabled:opacity-50 disabled:shadow-none active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
               >
                 <Save size={16} /> Salvar Registro
               </button>

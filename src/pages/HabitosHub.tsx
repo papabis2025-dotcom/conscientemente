@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Flame, Plus, Trash2, Check, ClipboardList, 
-  BarChart3, Calendar, Award, TrendingUp, 
+import {
+  Flame, Plus, Trash2, Check, ClipboardList,
+  BarChart3, Calendar, Award, TrendingUp,
   ChevronLeft, ChevronRight, Moon, Sun, LayoutGrid, CheckCircle2,
   LayoutTemplate, Menu, CalendarDays, CalendarRange,
   X, Filter, Sparkles, CheckCheck
@@ -37,7 +37,7 @@ interface HabitosHubProps {
 
 export default function HabitosHub({ onBack, theme, toggleTheme, userName }: HabitosHubProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
-  
+
   // Estado para recolhimento da barra lateral
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('isSidebarCollapsed_habitos') === 'true';
@@ -238,7 +238,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
     };
     setHabitHistory(updated);
     localStorage.setItem('cn_habit_history', JSON.stringify(updated));
-    
+
     // Sync to cloud
     api.habits.toggleLog(habitId, dateStr, completed).catch(err => {
       console.error('Error toggling habit log in cloud:', err);
@@ -500,12 +500,12 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-transparent text-zinc-800 dark:text-zinc-100 transition-colors duration-300">
-      
+
       {/* Backdrop para mobile */}
       {!isSidebarCollapsed && (
-        <div 
+        <div
           onClick={() => setIsSidebarCollapsed(true)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -544,7 +544,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
         <div className="mb-5 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-750">
           {!isSidebarCollapsed ? (
             <div className="space-y-2">
-              <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-zinc-400">
+              <div className="flex justify-between items-center text-2xs font-black uppercase tracking-widest text-zinc-400">
                 <span>Hoje</span>
                 <span className="text-orange-500 font-extrabold">{progressPercentToday}%</span>
               </div>
@@ -553,7 +553,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                 <span>{completedTodayCount}/{totalHabitsCount}</span>
               </div>
               <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
                   style={{ width: `${progressPercentToday}%` }}
                 />
@@ -562,7 +562,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
           ) : (
             <div className="flex flex-col items-center gap-1">
               <Flame size={16} className="text-orange-500" />
-              <span className="text-[9px] font-black text-zinc-500">{progressPercentToday}%</span>
+              <span className="text-2xs font-black text-zinc-500">{progressPercentToday}%</span>
             </div>
           )}
         </div>
@@ -570,11 +570,11 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
         {/* Navegação por Abas */}
         <nav className="flex-1 space-y-1.5 overflow-y-auto pr-1">
           {/* Aba 1: Painel Diário */}
-          <button 
+          <button
             onClick={() => setActiveTab('painel')}
             className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all font-semibold ${
-              activeTab === 'painel' 
-                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' 
+              activeTab === 'painel'
+                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
                 : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 font-medium'
             }`}
             title={isSidebarCollapsed ? 'Painel Diário' : ''}
@@ -584,11 +584,11 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
           </button>
 
           {/* Aba 2: Mapa por Hábito */}
-          <button 
+          <button
             onClick={() => setActiveTab('mapa')}
             className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all font-semibold ${
-              activeTab === 'mapa' 
-                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' 
+              activeTab === 'mapa'
+                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
                 : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 font-medium'
             }`}
             title={isSidebarCollapsed ? 'Mapa por Hábito' : ''}
@@ -600,7 +600,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
 
         {/* Rodapé da Sidebar */}
         <div className="mt-auto pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
-          <button 
+          <button
             onClick={toggleTheme}
             className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all text-zinc-550 dark:text-zinc-400 hover:text-zinc-850 dark:hover:text-white font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800/50`}
             title={theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}
@@ -608,10 +608,10 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             {!isSidebarCollapsed && <span className="text-sm">{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>}
           </button>
-          
-          <button 
+
+          <button
             onClick={onBack}
-            className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-[11px] uppercase tracking-wider"
+            className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider"
             title="Voltar ao Hub"
           >
             <LayoutTemplate size={17} className={isSidebarCollapsed ? '' : 'shrink-0'} />
@@ -634,9 +634,9 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                     <TrendingUp size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Consistência</p>
+                    <p className="text-2xs font-black uppercase tracking-widest text-zinc-400">Consistência</p>
                     <p className="text-xl font-black text-zinc-900 dark:text-white leading-tight">{last7DaysRate}%</p>
-                    <p className="text-[9.5px] font-semibold text-zinc-400">Últimos 7 dias</p>
+                    <p className="text-2xs font-semibold text-zinc-400">Últimos 7 dias</p>
                   </div>
                 </div>
               </div>
@@ -648,9 +648,9 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                     <Flame size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Sequência</p>
+                    <p className="text-2xs font-black uppercase tracking-widest text-zinc-400">Sequência</p>
                     <p className="text-xl font-black text-zinc-900 dark:text-white leading-tight">{overallStreak} {overallStreak === 1 ? 'dia' : 'dias'}</p>
-                    <p className="text-[9.5px] font-semibold text-zinc-400">Recorde ativo</p>
+                    <p className="text-2xs font-semibold text-zinc-400">Recorde ativo</p>
                   </div>
                 </div>
               </div>
@@ -662,9 +662,9 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                     <ClipboardList size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Hábitos</p>
+                    <p className="text-2xs font-black uppercase tracking-widest text-zinc-400">Hábitos</p>
                     <p className="text-xl font-black text-zinc-900 dark:text-white leading-tight">{totalHabitsCount}</p>
-                    <p className="text-[9.5px] font-semibold text-zinc-400">Ativos na rotina</p>
+                    <p className="text-2xs font-semibold text-zinc-400">Ativos na rotina</p>
                   </div>
                 </div>
               </div>
@@ -676,9 +676,9 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                     <CheckCircle2 size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Conclusões</p>
+                    <p className="text-2xs font-black uppercase tracking-widest text-zinc-400">Conclusões</p>
                     <p className="text-xl font-black text-zinc-900 dark:text-white leading-tight">{totalCompletions}</p>
-                    <p className="text-[9.5px] font-semibold text-zinc-400">Total histórico</p>
+                    <p className="text-2xs font-semibold text-zinc-400">Total histórico</p>
                   </div>
                 </div>
               </div>
@@ -689,10 +689,10 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
             {/* ABA 1: PAINEL DIÁRIO (VISUALIZAÇÃO MENSAL DOS HÁBITOS) */}
             {activeTab === 'painel' && (
               <section className="flex flex-col gap-5 animate-in fade-in duration-300">
-                
+
                 {/* Header do Mês & Controles */}
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 md:p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  
+
                   {/* Navegação do Mês */}
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
@@ -708,7 +708,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                         onClick={handleCurrentMonth}
                         className={`px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
                           panelMonthDate.getMonth() === currentTime.getMonth() && panelMonthDate.getFullYear() === currentTime.getFullYear()
-                            ? 'bg-orange-500 text-white shadow-xs' 
+                            ? 'bg-orange-500 text-white shadow-xs'
                             : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                         }`}
                       >
@@ -733,17 +733,17 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                   <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
                     {/* Barra de Progresso Sofisticada de Hoje */}
                     <div className="flex flex-col gap-1 min-w-[170px]">
-                      <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider">
+                      <div className="flex justify-between items-center text-2xs font-black uppercase tracking-wider">
                         <span className="text-zinc-400">Hoje</span>
                         <span className="text-orange-500 font-extrabold">{progressPercentToday}%</span>
                       </div>
                       <div className="w-full h-2 bg-zinc-150 dark:bg-zinc-800 rounded-full overflow-hidden p-[1px]">
-                        <div 
+                        <div
                           className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
                           style={{ width: `${progressPercentToday}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-zinc-400 font-bold">
+                      <span className="text-2xs text-zinc-400 font-bold">
                         {completedTodayCount} de {totalHabitsCount} concluídos hoje
                       </span>
                     </div>
@@ -836,13 +836,13 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                         <div
                           key={h.id}
                           className={`group relative rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col justify-between p-5 bg-white dark:bg-zinc-900 shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
-                            isTodayDone 
+                            isTodayDone
                               ? 'border-zinc-200/90 dark:border-zinc-800/80 bg-gradient-to-br from-white to-zinc-50 dark:from-zinc-900 dark:to-zinc-950/60'
                               : 'border-zinc-200 dark:border-zinc-800'
                           }`}
                         >
                           {/* Faixa lateral indicadora da cor */}
-                          <div 
+                          <div
                             className="absolute top-0 left-0 w-2 h-full transition-all"
                             style={{ backgroundColor: habitColor }}
                           />
@@ -851,9 +851,9 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                           <div className="flex items-start justify-between gap-3 pl-1.5">
                             <div className="flex flex-col gap-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <span 
-                                  className="w-3 h-3 rounded-full shrink-0 shadow-xs" 
-                                  style={{ backgroundColor: habitColor }} 
+                                <span
+                                  className="w-3 h-3 rounded-full shrink-0 shadow-xs"
+                                  style={{ backgroundColor: habitColor }}
                                 />
                                 <h3 className="text-base font-black truncate text-zinc-900 dark:text-white">
                                   {h.name}
@@ -861,11 +861,11 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                               </div>
 
                               <div className="flex items-center gap-3 mt-0.5">
-                                <span className="flex items-center gap-1 text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
+                                <span className="flex items-center gap-1 text-xs font-bold text-zinc-400 dark:text-zinc-500">
                                   <Flame size={13} style={{ color: habitColor }} />
                                   <strong className="text-zinc-700 dark:text-zinc-300">{streak}</strong> {streak === 1 ? 'dia seguido' : 'dias seguidos'}
                                 </span>
-                                <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
+                                <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500">
                                   • <strong className="text-zinc-700 dark:text-zinc-300">{doneInMonth}</strong>/{monthTotalDays} no mês ({monthRate}%)
                                 </span>
                               </div>
@@ -885,7 +885,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                               {/* Popover Seletor de Cores */}
                               {colorPickerHabitId === h.id && (
                                 <div className="absolute right-0 top-10 z-30 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-3 shadow-xl flex flex-col gap-2 animate-in zoom-in-95 duration-150 w-48">
-                                  <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Escolha a cor</span>
+                                  <span className="text-2xs font-black uppercase tracking-wider text-zinc-400">Escolha a cor</span>
                                   <div className="grid grid-cols-5 gap-1.5">
                                     {HABIT_PALETTE.map(c => (
                                       <button
@@ -918,10 +918,10 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                           {/* Visualização Mensal dos Hábitos (Calendário Completo do Mês) */}
                           <div className="my-3.5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 pl-1.5 flex flex-col gap-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                              <span className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                                 Visão Mensal ({panelMonthDate.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}/{panelMonthDate.getFullYear()})
                               </span>
-                              <div className="flex items-center gap-2 text-[9.5px] font-semibold text-zinc-400 dark:text-zinc-500">
+                              <div className="flex items-center gap-2 text-2xs font-semibold text-zinc-400 dark:text-zinc-500">
                                 <span className="flex items-center gap-1">
                                   <span className="w-2 h-2 rounded-xs border border-orange-500" /> Hoje
                                 </span>
@@ -932,7 +932,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                             </div>
 
                             {/* Cabeçalho dos dias da semana */}
-                            <div className="grid grid-cols-7 gap-1 text-center text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                            <div className="grid grid-cols-7 gap-1 text-center text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                               <span>Dom</span>
                               <span>Seg</span>
                               <span>Ter</span>
@@ -964,7 +964,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                                     }`}
                                     style={isDone ? { backgroundColor: habitColor, borderColor: habitColor } : {}}
                                   >
-                                    <span className="text-[10px] leading-none">{day.dayNum}</span>
+                                    <span className="text-2xs leading-none">{day.dayNum}</span>
                                     {isDone && <Check size={10} strokeWidth={3.5} className="mt-0.5" />}
                                   </button>
                                 );
@@ -977,8 +977,8 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                             <button
                               type="button"
                               onClick={() => toggleHabit(h.id, todayStr)}
-                              style={isTodayDone ? { 
-                                backgroundColor: habitColor, 
+                              style={isTodayDone ? {
+                                backgroundColor: habitColor,
                                 borderColor: habitColor,
                                 boxShadow: `0 4px 14px ${habitColor}35`
                               } : {}}
@@ -1012,7 +1012,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
             {/* ABA 2: MAPA POR HÁBITO (APENAS ANUAL) */}
             {activeTab === 'mapa' && (
               <section className="flex flex-col gap-6 animate-in fade-in duration-300">
-                
+
                 {/* Cabeçalho do Mapa Anual */}
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div>
@@ -1042,7 +1042,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                     {referenceYear !== currentTime.getFullYear() && (
                       <button
                         onClick={handleCurrentYear}
-                        className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors cursor-pointer"
+                        className="text-2xs font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors cursor-pointer"
                       >
                         Ano Atual
                       </button>
@@ -1090,7 +1090,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                           className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xs flex flex-col gap-4 relative overflow-hidden"
                         >
                           {/* Faixa superior com a cor do hábito */}
-                          <div 
+                          <div
                             className="absolute top-0 left-0 right-0 h-1.5"
                             style={{ backgroundColor: habitColor }}
                           />
@@ -1098,15 +1098,15 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                           {/* Cabeçalho do Card do Hábito */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800/80 pb-3 mt-1">
                             <div className="flex items-center gap-3">
-                              <span 
-                                className="w-3.5 h-3.5 rounded-full shadow-xs shrink-0" 
-                                style={{ backgroundColor: habitColor }} 
+                              <span
+                                className="w-3.5 h-3.5 rounded-full shadow-xs shrink-0"
+                                style={{ backgroundColor: habitColor }}
                               />
                               <div>
                                 <h3 className="text-base font-black text-zinc-900 dark:text-white uppercase tracking-wide">
                                   {h.name}
                                 </h3>
-                                <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
+                                <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">
                                   Sequência atual: <strong className="text-zinc-700 dark:text-zinc-300">{streak} dias</strong>
                                 </p>
                               </div>
@@ -1117,7 +1117,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                               <span className="text-xs font-black text-zinc-500 dark:text-zinc-400">
                                 <strong className="text-zinc-900 dark:text-white font-extrabold">{periodCompleted}</strong> de {periodTotal} dias
                               </span>
-                              <span 
+                              <span
                                 className="px-2.5 py-1 rounded-xl text-xs font-black text-white shadow-xs"
                                 style={{ backgroundColor: habitColor }}
                               >
@@ -1138,7 +1138,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                                 >
                                   <div className="flex justify-between items-center">
                                     <span className="text-xs font-black uppercase text-zinc-800 dark:text-zinc-200">{m.monthName}</span>
-                                    <span className="text-[10px] font-black" style={{ color: habitColor }}>{monthRate}%</span>
+                                    <span className="text-2xs font-black" style={{ color: habitColor }}>{monthRate}%</span>
                                   </div>
 
                                   {/* Mini dots do mês */}
@@ -1158,7 +1158,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                                     })}
                                   </div>
 
-                                  <span className="text-[9px] font-bold text-zinc-400 mt-1">
+                                  <span className="text-2xs font-bold text-zinc-400 mt-1">
                                     {doneInMonth}/{m.daysInMonth} dias feitos
                                   </span>
                                 </div>
@@ -1182,7 +1182,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl max-w-md w-full flex flex-col gap-5 animate-in zoom-in-95 duration-200">
-            
+
             {/* Header do Modal */}
             <div className="flex items-center justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2 text-zinc-900 dark:text-white font-black text-base">
@@ -1227,8 +1227,8 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                       onClick={() => setSelectedNewColor(c.hex)}
                       style={{ backgroundColor: c.hex }}
                       className={`h-9 rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-xs ${
-                        selectedNewColor === c.hex 
-                          ? 'ring-2 ring-zinc-900 dark:ring-white ring-offset-2 dark:ring-offset-zinc-900 scale-105' 
+                        selectedNewColor === c.hex
+                          ? 'ring-2 ring-zinc-900 dark:ring-white ring-offset-2 dark:ring-offset-zinc-900 scale-105'
                           : 'hover:scale-105 opacity-85 hover:opacity-100'
                       }`}
                       title={c.name}

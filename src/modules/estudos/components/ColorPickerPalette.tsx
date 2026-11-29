@@ -25,7 +25,7 @@ export const ColorPickerPalette: React.FC<ColorPickerPaletteProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block">
+        <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">
           {title}
         </label>
         <div className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export const ColorPickerPalette: React.FC<ColorPickerPaletteProps> = ({
             className="w-4 h-4 rounded-full border border-zinc-200 dark:border-zinc-700 shadow-inner"
             style={{ backgroundColor: currentHex }}
           />
-          <span className="text-[10px] font-mono font-bold text-zinc-500 uppercase">
+          <span className="text-2xs font-mono font-bold text-zinc-500 uppercase">
             {currentHex}
           </span>
         </div>
@@ -80,7 +80,7 @@ export const ColorPickerPalette: React.FC<ColorPickerPaletteProps> = ({
 
         {/* Linha de cor personalizada */}
         <div className="mt-3 pt-2.5 border-t border-zinc-200/60 dark:border-zinc-700/60 flex items-center justify-between gap-3">
-          <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+          <span className="text-2xs font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
             Personalizar cor:
           </span>
           <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export const ColorPickerPalette: React.FC<ColorPickerPaletteProps> = ({
                 }
               }}
               placeholder="#3b82f6"
-              className="w-20 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-[10px] font-mono font-bold uppercase text-zinc-800 dark:text-white"
+              className="w-20 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-2xs font-mono font-bold uppercase text-zinc-800 dark:text-white"
             />
           </div>
         </div>

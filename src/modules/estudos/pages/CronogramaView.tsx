@@ -248,7 +248,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   // Indexação otimizada de links das sessões (PERF-1)
   const sessionLinksIndex = useMemo(() => {
     const map = new Map<string, string[]>();
-    
+
     const parseLinks = (linkData: string | undefined): string[] => {
       if (!linkData) return [];
       try {
@@ -326,7 +326,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
     if (selectedConcursoId === 'all') {
       return scheduledStudies || [];
     }
-    return (scheduledStudies || []).filter(s => 
+    return (scheduledStudies || []).filter(s =>
       activeConcursoSubjectIds.has(s.subjectId) ||
       s.concursoId === selectedConcursoId ||
       (s.generatedByCronograma && s.activityType === 'Simulado')
@@ -369,7 +369,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   const currentWeekDays = useMemo(() => {
     const selectedDate = new Date(`${selectedDateStr}T12:00:00`);
     const dayOfWeek = selectedDate.getDay(); // 0 is Sunday, 1 is Monday...
-    
+
     // We want Monday as the first day of the week
     const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const monday = new Date(selectedDate);
@@ -879,7 +879,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
     setActualDuration(String(task.durationInMinutes || ''));
     setActualDone(String(task.questionsDone || ''));
     setActualCorrect(String(task.questionsCorrect || ''));
-    
+
     let linkList: string[] = [''];
     if (task.questionsLink) {
       try {
@@ -959,7 +959,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
     const daysInMonth = lastDay.getDate();
     const startingDayOfWeek = firstDay.getDay(); // 0 = Sunday, 1 = Monday...
-    
+
     // Adjusted starting offset to make Monday first
     const startingOffset = startingDayOfWeek === 0 ? 6 : startingDayOfWeek - 1;
 
@@ -1088,7 +1088,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 {/* Duration (Only show if targetDate is not set) */}
                 {!activeConcurso?.targetDate && (
                   <div>
-                    <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Duração do Planejamento</label>
+                    <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Duração do Planejamento</label>
                     <select
                       value={durWeeks}
                       onChange={(e) => setDurWeeks(parseInt(e.target.value))}
@@ -1104,7 +1104,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Daily hours */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Meta de Horas Diárias</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Meta de Horas Diárias</label>
                   <input
                     type="number"
                     min={1}
@@ -1117,7 +1117,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Subjects Per Day */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Disciplinas por Dia</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Disciplinas por Dia</label>
                   <select
                     value={subjectsPerDay}
                     onChange={(e) => setSubjectsPerDay(parseInt(e.target.value))}
@@ -1132,7 +1132,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Topics Per Subject Per Day */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Assuntos por Disciplina por Dia</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Assuntos por Disciplina por Dia</label>
                   <select
                     value={topicsPerSubjectPerDay}
                     onChange={(e) => setTopicsPerSubjectPerDay(parseInt(e.target.value))}
@@ -1146,7 +1146,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Start Date */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Data de Início</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Data de Início</label>
                   <input
                     type="date"
                     value={startDateStr}
@@ -1157,7 +1157,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Frequência dos Simulados */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Frequência dos Simulados</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Frequência dos Simulados</label>
                   <select
                     value={simuladoIntervalDays}
                     onChange={(e) => setSimuladoIntervalDays(parseInt(e.target.value))}
@@ -1172,7 +1172,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Limite de Questões por Simulado */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Limite de Questões por Simulado</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Limite de Questões por Simulado</label>
                   <input
                     type="number"
                     min={10}
@@ -1187,7 +1187,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 <div className="md:col-span-2 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-4 rounded-2xl flex items-start gap-3 text-indigo-900 dark:text-indigo-200 text-xs shadow-xs">
                   <Info size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-black uppercase tracking-wider block text-[10px] text-indigo-500 dark:text-indigo-400">Critérios de Priorização do Cronograma</span>
+                    <span className="font-black uppercase tracking-wider block text-2xs text-indigo-500 dark:text-indigo-400">Critérios de Priorização do Cronograma</span>
                     <p className="mt-0.5 leading-relaxed font-medium">
                       A priorização dos assuntos e disciplinas no cronograma segue os critérios definidos na guia <strong className="font-bold underline">Análise Estatística</strong> e as revisões definidas na guia <strong className="font-bold underline">Disciplinas</strong>.
                     </p>
@@ -1196,7 +1196,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Weekdays */}
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-3">Dias Disponíveis para Estudo</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-3">Dias Disponíveis para Estudo</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {WEEKDAYS.map(day => {
                       const isActive = activeDays.includes(day.id);
@@ -1222,7 +1222,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                       );
                     })}
                   </div>
-                  <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold mt-2 flex items-center gap-1.5">
+                  <p className="text-2xs text-zinc-400 dark:text-zinc-500 font-bold mt-2 flex items-center gap-1.5">
                     <Info size={12} /> Os dias não selecionados serão dedicados a Simulados.
                   </p>
                 </div>
@@ -1238,7 +1238,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                   <Settings size={14} />
                   Salvar Preferências
                 </button>
-                
+
                 <button
                   type="button"
                   onClick={async () => {
@@ -1264,8 +1264,8 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       {/* 2.3.2 Aviso de Priorização */}
       <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 p-3.5 rounded-2xl flex items-center gap-3 text-indigo-900 dark:text-indigo-200 text-xs shadow-xs">
         <Info size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-        <p className="leading-relaxed font-medium text-[11px]">
-          <strong className="font-black uppercase tracking-wider text-[10px] text-indigo-600 dark:text-indigo-400 mr-2">Aviso de Priorização:</strong>
+        <p className="leading-relaxed font-medium text-xs">
+          <strong className="font-black uppercase tracking-wider text-2xs text-indigo-600 dark:text-indigo-400 mr-2">Aviso de Priorização:</strong>
           A priorização dos assuntos e disciplinas no cronograma segue os critérios da guia <strong className="font-bold underline">Análise Estatística</strong> e as revisões definidas na guia <strong className="font-bold underline">Disciplinas</strong>.
         </p>
       </div>
@@ -1301,9 +1301,9 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
           >
             <ChevronLeft size={16} />
           </button>
-          
+
           <div className="text-center">
-            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 block">Semana {currentWeekNumber}</span>
+            <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 block">Semana {currentWeekNumber}</span>
             <span className="text-sm font-black text-zinc-800 dark:text-white">
               {currentWeekDays[0].toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a {currentWeekDays[6].toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}
             </span>
@@ -1363,7 +1363,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
         <div className="space-y-6 lg:col-span-1">
           {/* Progress Card */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-[2.5rem] shadow-sm text-center">
-            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 leading-none">Progresso Geral</p>
+            <p className="text-2xs font-black uppercase tracking-widest text-zinc-400 leading-none">Progresso Geral</p>
             <div className="relative w-28 h-28 mx-auto my-5 flex items-center justify-center">
               {/* Circular progress SVG */}
               <svg className="w-full h-full transform -rotate-95" viewBox="0 0 36 36">
@@ -1386,7 +1386,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               </svg>
               <div className="absolute text-center">
                 <span className="text-2xl font-black text-zinc-800 dark:text-white leading-none">{progressStats.pct}%</span>
-                <span className="text-[8px] font-bold text-zinc-400 block uppercase tracking-wider mt-1">Concluído</span>
+                <span className="text-2xs font-bold text-zinc-400 block uppercase tracking-wider mt-1">Concluído</span>
               </div>
             </div>
             <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
@@ -1397,7 +1397,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
           {/* Mini Calendar Card */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-[2.5rem] shadow-sm">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] font-black uppercase text-zinc-400 tracking-widest">
+              <span className="text-2xs font-black uppercase text-zinc-400 tracking-widest">
                 {currentMonthDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
               </span>
               <div className="flex gap-1">
@@ -1412,7 +1412,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
             <div className="grid grid-cols-7 gap-1 text-center mb-1">
               {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((day, i) => (
-                <span key={i} className="text-[9px] font-black text-zinc-450 uppercase">{day}</span>
+                <span key={i} className="text-2xs font-black text-zinc-450 uppercase">{day}</span>
               ))}
             </div>
 
@@ -1483,13 +1483,13 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                     <header className="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800 mb-4 shrink-0">
                       <div>
                         <h4 className="text-xs font-black text-zinc-800 dark:text-white tracking-wide">{labelFormat}</h4>
-                        <p className="text-[10px] text-zinc-400 mt-0.5 font-bold font-mono">
-                          {durationTotal >= 60 
-                            ? `${Math.floor(durationTotal / 60)}h ${durationTotal % 60}m` 
+                        <p className="text-2xs text-zinc-400 mt-0.5 font-bold font-mono">
+                          {durationTotal >= 60
+                            ? `${Math.floor(durationTotal / 60)}h ${durationTotal % 60}m`
                             : `${durationTotal} min`}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-lg bg-zinc-50 dark:bg-zinc-850 text-[9px] font-bold text-zinc-500 dark:text-zinc-400 border border-zinc-200/40 dark:border-zinc-700/40">
+                      <span className="px-2 py-0.5 rounded-lg bg-zinc-50 dark:bg-zinc-850 text-2xs font-bold text-zinc-500 dark:text-zinc-400 border border-zinc-200/40 dark:border-zinc-700/40">
                         {doneTotal}/{totalCount} feito
                       </span>
                     </header>
@@ -1500,7 +1500,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                         const isDone = act.status === 'realizado';
                         const sub = subjects.find(s => s.id === act.subjectId);
                         const topic = sub?.topics?.find(t => t.id === act.topicId);
-                        
+
                         const taskLinks = getTaskAllLinks(act);
                         const isExpanded = expandedTaskId === act.id;
 
@@ -1517,7 +1517,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                             >
                               <div className="min-w-0 flex-1 pr-3">
                                 <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                                  <span className={`inline-block px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider ${
+                                  <span className={`inline-block px-1.5 py-0.5 rounded text-2xs font-black uppercase tracking-wider ${
                                     act.activityType === 'Simulado'
                                       ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/20 dark:text-purple-400'
                                       : act.activityType === 'Leitura'
@@ -1529,11 +1529,11 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                     {act.activityType}
                                   </span>
                                   {sub && (
-                                    <span className="text-[8px] font-black uppercase tracking-widest text-zinc-400 truncate max-w-[100px]">{sub.name}</span>
+                                    <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 truncate max-w-[100px]">{sub.name}</span>
                                   )}
                                   {taskLinks.length > 0 && (
-                                    <span className={`text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border ${
-                                      isExpanded 
+                                    <span className={`text-2xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md flex items-center gap-0.5 border ${
+                                      isExpanded
                                         ? 'bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-400 dark:border-amber-700'
                                         : 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-300/60 dark:border-amber-800/40'
                                     }`}>
@@ -1544,7 +1544,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                 <h5 className={`text-xs font-black text-zinc-755 dark:text-white leading-tight ${isDone ? 'line-through' : ''}`}>
                                   {topic ? topic.title : act.notes}
                                 </h5>
-                                <p className="text-[9px] text-zinc-400 font-bold mt-1.5 flex items-center gap-1 font-mono">
+                                <p className="text-2xs text-zinc-400 font-bold mt-1.5 flex items-center gap-1 font-mono">
                                   <Clock size={9} /> {act.durationInMinutes} min
                                 </p>
                               </div>
@@ -1575,7 +1575,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                 style={{ borderLeftColor: getColorHex(sub?.color || 'bg-amber-500') }}
                                 className="border-l-4 border border-t-0 border-amber-300/70 dark:border-amber-800/50 bg-amber-50/90 dark:bg-amber-950/30 rounded-b-2xl px-3 pb-3 pt-2.5 space-y-1.5 animate-in fade-in duration-150"
                               >
-                                <p className="text-[8px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                                <p className="text-2xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300 flex items-center gap-1">
                                   <BookMarked size={9} /> Caderno de Questões / Links ({taskLinks.length})
                                 </p>
                                 {taskLinks.length > 0 ? (
@@ -1587,7 +1587,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={(e) => e.stopPropagation()}
-                                        className="px-2.5 py-1 rounded-lg text-[9px] font-bold bg-white dark:bg-zinc-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all flex items-center gap-1 cursor-pointer border border-amber-300/60 dark:border-amber-700/50 shadow-xs hover:shadow-sm"
+                                        className="px-2.5 py-1 rounded-lg text-2xs font-bold bg-white dark:bg-zinc-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all flex items-center gap-1 cursor-pointer border border-amber-300/60 dark:border-amber-700/50 shadow-xs hover:shadow-sm"
                                         title={link}
                                       >
                                         <ExternalLink size={9} /> Link {idx + 1}
@@ -1595,7 +1595,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                     ))}
                                   </div>
                                 ) : (
-                                  <p className="text-[9px] font-medium text-amber-700/70 dark:text-amber-400/80 italic">
+                                  <p className="text-2xs font-medium text-amber-700/70 dark:text-amber-400/80 italic">
                                     Nenhum link cadastrado ainda no Caderno de Questões para esta disciplina.
                                   </p>
                                 )}
@@ -1608,7 +1608,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                       {activities.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-10 opacity-30 text-center">
                           <BookOpen size={24} className="text-zinc-400 mb-1" />
-                          <p className="text-[10px] font-black uppercase tracking-widest">Sem estudos hoje</p>
+                          <p className="text-2xs font-black uppercase tracking-widest">Sem estudos hoje</p>
                         </div>
                       )}
                     </div>
@@ -1660,7 +1660,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-2 flex-wrap">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs font-black uppercase tracking-wider ${
                               act.activityType === 'Simulado'
                                 ? 'border border-black dark:border-white text-zinc-950 dark:text-white font-black'
                                 : isRevisao
@@ -1674,10 +1674,10 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                               {act.activityType}
                             </span>
                             {sub && (
-                              <span className="text-[9px] font-black uppercase tracking-wider text-zinc-400">{sub.name}</span>
+                              <span className="text-2xs font-black uppercase tracking-wider text-zinc-400">{sub.name}</span>
                             )}
                             {taskLinks.length > 0 && (
-                              <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg flex items-center gap-1 border transition-colors ${
+                              <span className={`text-2xs font-black uppercase tracking-wider px-2 py-0.5 rounded-lg flex items-center gap-1 border transition-colors ${
                                 isExpanded
                                   ? 'bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-400 dark:border-amber-700'
                                   : 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/40'
@@ -1726,7 +1726,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                           style={{ borderLeftColor: getColorHex(sub?.color || 'bg-amber-500') }}
                           className="border-l-4 border border-t-0 border-amber-300/70 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-950/20 rounded-b-3xl px-5 pb-4 pt-3 space-y-2 animate-in fade-in duration-150"
                         >
-                          <p className="text-[9px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                          <p className="text-2xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                             <BookMarked size={10} /> Caderno de Questões / Links ({taskLinks.length})
                           </p>
                           {taskLinks.length > 0 ? (
@@ -1794,12 +1794,12 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                       }`}
                     >
                       <span className="text-xs font-bold text-zinc-400">{day.getDate()}</span>
-                      
+
                       <div className="space-y-0.5 w-full">
                         {dayAct.slice(0, 2).map(act => (
                           <div
                             key={act.id}
-                            className={`text-[8px] font-black uppercase tracking-wider truncate px-1 rounded-md max-w-full ${
+                            className={`text-2xs font-black uppercase tracking-wider truncate px-1 rounded-md max-w-full ${
                               act.status === 'realizado'
                                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 line-through opacity-60'
                                 : act.activityType === 'Simulado'
@@ -1811,7 +1811,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                           </div>
                         ))}
                         {dayAct.length > 2 && (
-                          <div className="text-[7px] font-bold text-zinc-400 text-right">+ {dayAct.length - 2}</div>
+                          <div className="text-2xs font-bold text-zinc-400 text-right">+ {dayAct.length - 2}</div>
                         )}
                       </div>
                     </button>
@@ -1834,7 +1834,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
             <div className="space-y-4 mb-8">
               <div>
-                <label className="text-[9px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Tempo Gasto (minutos)</label>
+                <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Tempo Gasto (minutos)</label>
                 <input
                   type="number"
                   placeholder={`${completingTask.durationInMinutes || 30}`}
@@ -1847,7 +1847,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               {(completingTask.activityType === 'Questões' || completingTask.activityType === 'Simulado') && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[9px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Questões Resolvidas</label>
+                    <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Questões Resolvidas</label>
                     <input
                       type="number"
                       placeholder="10"
@@ -1857,7 +1857,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Respostas Corretas</label>
+                    <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Respostas Corretas</label>
                     <input
                       type="number"
                       placeholder="7"
@@ -1872,11 +1872,11 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               {completingTask.activityType && completingTask.activityType.includes('Questões') && (
                 <div className="space-y-2 p-4 bg-zinc-50 dark:bg-zinc-800/30 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 mt-4">
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Links do Caderno de Questões</label>
+                    <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest">Links do Caderno de Questões</label>
                     <button
                       type="button"
                       onClick={() => setActualLinks([...actualLinks, ''])}
-                      className="text-[9px] font-bold text-indigo-500 hover:text-indigo-650 transition-colors flex items-center gap-1 uppercase cursor-pointer"
+                      className="text-2xs font-bold text-indigo-500 hover:text-indigo-650 transition-colors flex items-center gap-1 uppercase cursor-pointer"
                     >
                       <Plus size={10} /> Adicionar
                     </button>
@@ -1918,7 +1918,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                     </div>
                   ))}
                   {actualLinks.length === 0 && (
-                    <p className="text-[10px] text-zinc-400 italic">Nenhum link adicionado.</p>
+                    <p className="text-2xs text-zinc-400 italic">Nenhum link adicionado.</p>
                   )}
                 </div>
               )}
@@ -1958,14 +1958,14 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 <X size={16} />
               </button>
             </div>
-            
+
             <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
               {activeConcurso?.targetDate ? (
                 <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30 p-4 rounded-xl flex gap-3 items-center">
                   <CalendarIcon className="text-emerald-500 shrink-0" size={20} />
                   <div>
                     <h5 className="font-bold text-emerald-800 dark:text-emerald-300 text-xs">Data Limite Definida Pela Prova</h5>
-                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">
+                    <p className="text-2xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">
                       O cronograma terminará exatamente no dia anterior à prova do seu concurso ({new Date(`${activeConcurso.targetDate.split('T')[0]}T12:00:00`).toLocaleDateString('pt-BR')}).
                     </p>
                   </div>
@@ -1975,7 +1975,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                   <Info className="text-amber-500 shrink-0" size={20} />
                   <div>
                     <h5 className="font-bold text-amber-800 dark:text-amber-300 text-xs">Nenhuma Data de Prova Cadastrada</h5>
-                    <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
+                    <p className="text-2xs text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
                       O cronograma usará a duração padrão abaixo. Você pode cadastrar uma data de prova editando este curso na aba Cursos.
                     </p>
                   </div>
@@ -1985,7 +1985,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {!activeConcurso?.targetDate && (
                   <div>
-                    <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Duração do Planejamento</label>
+                    <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Duração do Planejamento</label>
                     <select
                       value={durWeeks}
                       onChange={(e) => setDurWeeks(parseInt(e.target.value))}
@@ -2000,7 +2000,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 )}
 
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Meta de Horas Diárias</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Meta de Horas Diárias</label>
                   <input
                     type="number"
                     min={1}
@@ -2012,7 +2012,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Disciplinas por Dia</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Disciplinas por Dia</label>
                   <select
                     value={subjectsPerDay}
                     onChange={(e) => setSubjectsPerDay(parseInt(e.target.value))}
@@ -2026,7 +2026,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Assuntos por Disciplina por Dia</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Assuntos por Disciplina por Dia</label>
                   <select
                     value={topicsPerSubjectPerDay}
                     onChange={(e) => setTopicsPerSubjectPerDay(parseInt(e.target.value))}
@@ -2039,7 +2039,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Data de Início</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Data de Início</label>
                   <input
                     type="date"
                     value={startDateStr}
@@ -2050,7 +2050,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Frequência dos Simulados */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Frequência dos Simulados</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Frequência dos Simulados</label>
                   <select
                     value={simuladoIntervalDays}
                     onChange={(e) => setSimuladoIntervalDays(parseInt(e.target.value))}
@@ -2065,7 +2065,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
                 {/* Limite de Questões por Simulado */}
                 <div>
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Limite de Questões por Simulado</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-1.5">Limite de Questões por Simulado</label>
                   <input
                     type="number"
                     min={10}
@@ -2080,15 +2080,15 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 <div className="sm:col-span-2 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-3.5 rounded-xl flex items-start gap-2.5 text-indigo-900 dark:text-indigo-200 text-xs shadow-xs">
                   <Info size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-black uppercase tracking-wider block text-[9px] text-indigo-500 dark:text-indigo-400">Critérios de Priorização do Cronograma</span>
-                    <p className="mt-0.5 leading-relaxed font-medium text-[11px]">
+                    <span className="font-black uppercase tracking-wider block text-2xs text-indigo-500 dark:text-indigo-400">Critérios de Priorização do Cronograma</span>
+                    <p className="mt-0.5 leading-relaxed font-medium text-xs">
                       A priorização dos assuntos e disciplinas no cronograma segue os critérios definidos na guia <strong className="font-bold underline">Análise Estatística</strong> e as revisões definidas na guia <strong className="font-bold underline">Disciplinas</strong>.
                     </p>
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest block mb-2">Dias Disponíveis para Estudo</label>
+                  <label className="text-2xs font-black uppercase text-zinc-400 tracking-widest block mb-2">Dias Disponíveis para Estudo</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {WEEKDAYS.map(day => {
                       const isActive = activeDays.includes(day.id);
@@ -2103,7 +2103,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                               setActiveDays([...activeDays, day.id]);
                             }
                           }}
-                          className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-all text-center ${
+                          className={`px-3 py-2 rounded-lg text-2xs font-black uppercase tracking-wider border transition-all text-center ${
                             isActive
                               ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
                               : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-850'

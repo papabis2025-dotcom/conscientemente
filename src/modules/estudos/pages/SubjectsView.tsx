@@ -51,7 +51,7 @@ const isTopicCompletedHelper = (subjectId: string, topicId: string, isCompletedF
     sched.subjectId === subjectId &&
     sched.topicId === topicId &&
     sched.activityType && (
-      sched.activityType.toLowerCase().includes('revisão') || 
+      sched.activityType.toLowerCase().includes('revisão') ||
       sched.activityType.toLowerCase().includes('revisao')
     )
   );
@@ -254,7 +254,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
         } else if (localWeightStr === undefined) {
           newWeight = topic.weight;
         }
-        
+
         const { weight, ...restTopic } = topic;
         if (newWeight !== undefined && !isNaN(newWeight)) {
           return { ...restTopic, weight: newWeight };
@@ -310,8 +310,8 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
     const simuladoSessions = scheduledStudies.filter(s => s.activityType === 'Simulado');
     const isSimuladoSession = (session: any) => {
       if (session.isSimulado || session.activityType === 'Simulado') return true;
-      return simuladoSessions.some(st => 
-        st.id === session.id || 
+      return simuladoSessions.some(st =>
+        st.id === session.id ||
         (st.subjectId === session.subjectId && st.date === session.date?.split('T')[0] && st.durationInMinutes === session.durationInMinutes)
       );
     };
@@ -332,26 +332,26 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
   const getTopicStats = (subjectId: string, topicId: string | null) => {
     const isRevisaoSession = (s: any) => {
       const isRevType = s.activityType && (
-        s.activityType.toLowerCase().includes('revisão') || 
+        s.activityType.toLowerCase().includes('revisão') ||
         s.activityType.toLowerCase().includes('revisao')
       );
       const isRevNotes = s.notes && (
-        s.notes.toLowerCase().includes('revisão') || 
+        s.notes.toLowerCase().includes('revisão') ||
         s.notes.toLowerCase().includes('revisao')
       );
       const matchingSched = (scheduledStudies || []).find(sched => sched.id === s.id);
       const isRevId = matchingSched && matchingSched.activityType && (
-        matchingSched.activityType.toLowerCase().includes('revisão') || 
+        matchingSched.activityType.toLowerCase().includes('revisão') ||
         matchingSched.activityType.toLowerCase().includes('revisao')
       );
       const isDeterministic = s.id && s.id.toLowerCase().split('-')[3]?.startsWith('400');
       return !!(isRevType || isRevNotes || isRevId || isDeterministic);
     };
 
-    const topicSessions = sessions.filter(s => 
-      (topicId ? s.topicId === topicId : !s.topicId) && 
-      s.subjectId === subjectId && 
-      s.activityType !== 'Simulado' && 
+    const topicSessions = sessions.filter(s =>
+      (topicId ? s.topicId === topicId : !s.topicId) &&
+      s.subjectId === subjectId &&
+      s.activityType !== 'Simulado' &&
       !s.isSimulado &&
       !isRevisaoSession(s)
     );
@@ -696,7 +696,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
       sched.subjectId === subjectId &&
       sched.topicId === topicId &&
       sched.activityType && (
-        sched.activityType.toLowerCase().includes('revisão') || 
+        sched.activityType.toLowerCase().includes('revisão') ||
         sched.activityType.toLowerCase().includes('revisao')
       )
     );
@@ -837,7 +837,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
           <Clock size={16} className="text-zinc-500 dark:text-zinc-400" />
           <div>
             <h3 className="text-xs font-bold text-zinc-700 dark:text-zinc-300">Revisões Personalizadas (Dias)</h3>
-            <p className="text-[10px] text-zinc-400">Defina o intervalo de dias para as revisões de todos os assuntos.</p>
+            <p className="text-2xs text-zinc-400">Defina o intervalo de dias para as revisões de todos os assuntos.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-4 items-center">
@@ -981,13 +981,13 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
           <table className="w-full text-left border-collapse table-fixed">
             <thead>
               <tr className="border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/50">
-                <th className="w-8 px-2 py-4 text-[10px] font-bold uppercase text-zinc-400 tracking-wider">
+                <th className="w-8 px-2 py-4 text-2xs font-bold uppercase text-zinc-400 tracking-wider">
                   {sortBy === 'default' && <GripVertical size={13} className="text-zinc-300 mx-auto" />}
                 </th>
-                <th className="px-4 py-4 text-[10px] font-bold uppercase text-zinc-400 tracking-wider cursor-pointer hover:text-zinc-900 dark:text-zinc-300" onClick={() => { setSortBy('name'); setSortOrder(o => o === 'asc' ? 'desc' : 'asc'); }}>
+                <th className="px-4 py-4 text-2xs font-bold uppercase text-zinc-400 tracking-wider cursor-pointer hover:text-zinc-900 dark:text-zinc-300" onClick={() => { setSortBy('name'); setSortOrder(o => o === 'asc' ? 'desc' : 'asc'); }}>
                   Disciplina {sortBy === 'name' && (sortOrder === 'asc' ? '↓' : '↑')}
                 </th>
-                <th className="w-32 px-4 py-4 text-[10px] font-bold uppercase text-zinc-400 tracking-wider text-right">Ações</th>
+                <th className="w-32 px-4 py-4 text-2xs font-bold uppercase text-zinc-400 tracking-wider text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -1093,8 +1093,8 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                           ) : (
                             <div>
                               <p className="text-sm font-bold text-zinc-800 dark:text-white">{subject.name}</p>
-                              {phaseWeights.has(subject.id) && <p className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-300">Peso por fases {phaseWeights.get(subject.id)!.percentage.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</p>}
-                              <p className="text-[10px] text-zinc-400 font-medium mt-0.5">{(subject.topics || []).length} tópico{(subject.topics || []).length !== 1 ? 's' : ''}</p>
+                              {phaseWeights.has(subject.id) && <p className="text-2xs font-semibold text-zinc-600 dark:text-zinc-300">Peso por fases {phaseWeights.get(subject.id)!.percentage.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</p>}
+                              <p className="text-2xs text-zinc-400 font-medium mt-0.5">{(subject.topics || []).length} tópico{(subject.topics || []).length !== 1 ? 's' : ''}</p>
                             </div>
                           )}
                         </div>
@@ -1109,7 +1109,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                 e.stopPropagation();
                                 onNavigateToFlashcards(subject.id);
                               }}
-                              className="px-2 py-1 bg-zinc-100 hover:bg-indigo-50 dark:bg-zinc-800 dark:hover:bg-indigo-900/30 text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-300 rounded-lg transition-colors flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider"
+                              className="px-2 py-1 bg-zinc-100 hover:bg-indigo-50 dark:bg-zinc-800 dark:hover:bg-indigo-900/30 text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-300 rounded-lg transition-colors flex items-center gap-1 text-2xs font-bold uppercase tracking-wider"
                               title={`Ver flashcards de ${subject.name}`}
                             >
                               <Layers size={12} />
@@ -1146,8 +1146,8 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                              <table className="w-full text-left text-sm">
                               <thead>
                                 <tr className="text-zinc-400 border-b border-zinc-100 dark:border-zinc-800">
-                                  <th className="w-16 py-1.5 pl-3 pr-1 text-[10px] uppercase font-bold text-zinc-400 text-center">#</th>
-                                  <th className="py-1.5 pl-2 text-[10px] uppercase font-bold cursor-pointer hover:text-zinc-900 dark:text-zinc-300 flex items-center gap-3" onClick={() => { setTopicSortBy('name'); setTopicSortOrder(o => o === 'asc' ? 'desc' : 'asc'); }}>
+                                  <th className="w-16 py-1.5 pl-3 pr-1 text-2xs uppercase font-bold text-zinc-400 text-center">#</th>
+                                  <th className="py-1.5 pl-2 text-2xs uppercase font-bold cursor-pointer hover:text-zinc-900 dark:text-zinc-300 flex items-center gap-3" onClick={() => { setTopicSortBy('name'); setTopicSortOrder(o => o === 'asc' ? 'desc' : 'asc'); }}>
                                     <span>Assunto {topicSortBy === 'name' && (topicSortOrder === 'asc' ? '↑' : '↓')}</span>
                                     <span className="flex-1" />
                                     {addingTopicToId === subject.id ? (
@@ -1166,16 +1166,16 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                     ) : (
                                       <button
                                         onClick={e => { e.stopPropagation(); setAddingTopicToId(subject.id); }}
-                                        className="text-[10px] font-black text-zinc-500 hover:text-zinc-900 dark:hover:text-white uppercase tracking-widest normal-case flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                                        className="text-2xs font-black text-zinc-500 hover:text-zinc-900 dark:hover:text-white uppercase tracking-widest normal-case flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                                       >
                                         <Plus size={11} /> Tópico
                                       </button>
                                     )}
                                   </th>
-                                  <th className="py-1.5 px-2 text-[10px] uppercase font-bold text-center w-28 whitespace-nowrap">
+                                  <th className="py-1.5 px-2 text-2xs uppercase font-bold text-center w-28 whitespace-nowrap">
                                     <div className="flex flex-col items-center">
                                       <span>Peso (%)</span>
-                                      <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-black ${
+                                      <span className={`text-2xs font-mono px-1.5 py-0.5 rounded font-black ${
                                         totalTopicWeightSum > 100.005 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' :
                                         Math.abs(totalTopicWeightSum - 100) < 0.01 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
                                         'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
@@ -1184,7 +1184,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                       </span>
                                     </div>
                                   </th>
-                                  <th className="py-1.5 text-[10px] uppercase font-bold cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 rounded-t-xl" onClick={() => { setTopicSortBy('firstStudy'); setTopicSortOrder(o => o === 'desc' ? 'asc' : 'desc'); }}>
+                                  <th className="py-1.5 text-2xs uppercase font-bold cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 rounded-t-xl" onClick={() => { setTopicSortBy('firstStudy'); setTopicSortOrder(o => o === 'desc' ? 'asc' : 'desc'); }}>
                                     Primeira {topicSortBy === 'firstStudy' && (topicSortOrder === 'desc' ? '↓' : '↑')}
                                   </th>
                                   {sortedReviewIndices.map((origIdx, displayIdx) => {
@@ -1192,7 +1192,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                     return (
                                       <th
                                         key={origIdx}
-                                        className={`py-1.5 text-[10px] uppercase font-bold cursor-pointer hover:text-zinc-900 dark:text-zinc-300 whitespace-nowrap ${topicSortBy === `review${origIdx + 1}` ? 'text-zinc-900 dark:text-zinc-100 font-black' : 'text-zinc-400'}`}
+                                        className={`py-1.5 text-2xs uppercase font-bold cursor-pointer hover:text-zinc-900 dark:text-zinc-300 whitespace-nowrap ${topicSortBy === `review${origIdx + 1}` ? 'text-zinc-900 dark:text-zinc-100 font-black' : 'text-zinc-400'}`}
                                         onClick={() => {
                                           setTopicSortBy(`review${origIdx + 1}` as any);
                                           setTopicSortOrder(o => o === 'desc' ? 'asc' : 'desc');
@@ -1202,11 +1202,11 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                       </th>
                                     );
                                   })}
-                                  <th className="py-1.5 text-[10px] uppercase font-bold cursor-pointer text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 bg-red-50 dark:bg-red-950/20 px-2.5 rounded-t-xl" onClick={() => { setTopicSortBy('lastStudy'); setTopicSortOrder(o => o === 'desc' ? 'asc' : 'desc'); }}>
+                                  <th className="py-1.5 text-2xs uppercase font-bold cursor-pointer text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 bg-red-50 dark:bg-red-950/20 px-2.5 rounded-t-xl" onClick={() => { setTopicSortBy('lastStudy'); setTopicSortOrder(o => o === 'desc' ? 'asc' : 'desc'); }}>
                                     Último {topicSortBy === 'lastStudy' && (topicSortOrder === 'desc' ? '↓' : '↑')}
                                   </th>
 
-                                  <th className="py-1.5 text-[10px] uppercase font-bold text-right w-16"></th>
+                                  <th className="py-1.5 text-2xs uppercase font-bold text-right w-16"></th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -1216,7 +1216,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                     <tr className="border-b border-zinc-50 dark:border-zinc-800/30">
                                       <td className="py-1.5 pl-3 pr-1" />
                                       <td className="py-1.5 font-semibold pl-2 text-xs" style={{ color: getColorHex(subject.color) }}>
-                                        Geral / Outros <span className="text-[10px] font-normal opacity-60 ml-1 text-zinc-500">revisão geral</span>
+                                        Geral / Outros <span className="text-2xs font-normal opacity-60 ml-1 text-zinc-500">revisão geral</span>
                                       </td>
                                       <td className="py-1.5 px-2" />
                                       <td className="py-1.5 text-emerald-700/80 dark:text-emerald-300/80 text-xs bg-emerald-50/30 dark:bg-emerald-950/10 px-2.5 font-medium">{stats.firstStudyDate || '—'}</td>
@@ -1353,7 +1353,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                                   <span
                                                     title="Clique para alterar o número"
                                                     onClick={() => { setEditingTopicOrderId(topic.id); setEditTopicOrder(topicOrder); }}
-                                                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-black text-zinc-500 dark:text-zinc-400 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors select-none shrink-0"
+                                                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 text-2xs font-black text-zinc-500 dark:text-zinc-400 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors select-none shrink-0"
                                                   >
                                                     {topicOrder}
                                                   </span>
@@ -1392,7 +1392,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                                     {topic.title}
                                                   </span>
                                                   {cycles.length > 1 && (
-                                                    <span className="text-[8px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-200/50 dark:border-blue-800/40">
+                                                    <span className="text-2xs font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-200/50 dark:border-blue-800/40">
                                                       {cycles.length} estudos
                                                     </span>
                                                   )}

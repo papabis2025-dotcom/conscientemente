@@ -39,7 +39,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
   // Calculate general stats for simulados
   const stats = useMemo(() => {
     if (!simulados || simulados.length === 0) return null;
-    
+
     let totalQuestionsDone = 0;
     let totalQuestionsCorrect = 0;
     let totalTime = 0;
@@ -142,7 +142,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
 
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    
+
     const studiedSubjectIds = new Set(
       sessions
         .filter(s => new Date(s.date) >= sevenDaysAgo)
@@ -246,34 +246,34 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Nome do Simulado</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Nome do Simulado</label>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Simulado CEISC 45" className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data</label>
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Tempo de Realização (minutos)</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Tempo de Realização (minutos)</label>
               <input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="Ex: 180" className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
             </div>
           </div>
 
           <div className="bg-zinc-50 dark:bg-zinc-800/50 p-6 rounded-3xl border border-zinc-200 dark:border-zinc-700 mb-8">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-4">
-              <h4 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Detalhamento por Disciplina</h4>
+              <h4 className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Detalhamento por Disciplina</h4>
               <div className="flex flex-wrap gap-2">
-                <button 
+                <button
                   type="button"
                   onClick={handlePrepopulateWithMySubjects}
-                  className="text-[9px] font-black uppercase tracking-wider px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-900/30 hover:bg-indigo-600 hover:text-white transition-all rounded-xl shadow-sm cursor-pointer"
+                  className="text-2xs font-black uppercase tracking-wider px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-900/30 hover:bg-indigo-600 hover:text-white transition-all rounded-xl shadow-sm cursor-pointer"
                 >
                   Preencher com todas as matérias
                 </button>
-                <button 
+                <button
                   type="button"
                   onClick={handlePrepopulateWithWeeklySubjects}
-                  className="text-[9px] font-black uppercase tracking-wider px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/30 hover:bg-emerald-600 hover:text-white transition-all rounded-xl shadow-sm cursor-pointer"
+                  className="text-2xs font-black uppercase tracking-wider px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/30 hover:bg-emerald-600 hover:text-white transition-all rounded-xl shadow-sm cursor-pointer"
                 >
                   Preencher com as estudadas na semana
                 </button>
@@ -302,10 +302,10 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                       <div className={`w-2 h-8 rounded-full shrink-0 ${sub?.color || 'bg-zinc-500'}`} />
                       <span className="text-xs font-black dark:text-white truncate">{sub?.name || 'Matéria desconhecida'}</span>
                     </div>
-                    
+
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-zinc-450 uppercase font-mono">Questões</span>
+                        <span className="text-2xs font-bold text-zinc-450 uppercase font-mono">Questões</span>
                         <input
                           type="number"
                           value={res.done === 0 ? '' : res.done}
@@ -319,7 +319,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                         />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-zinc-450 uppercase font-mono">Acertos</span>
+                        <span className="text-2xs font-bold text-zinc-450 uppercase font-mono">Acertos</span>
                         <input
                           type="number"
                           value={res.correct === 0 ? '' : res.correct}
@@ -332,9 +332,9 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                           className="w-16 px-2 py-1 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg outline-none text-xs text-center text-zinc-800 dark:text-white font-mono"
                         />
                       </div>
-                      <button 
-                        type="button" 
-                        onClick={() => removeResultRow(i)} 
+                      <button
+                        type="button"
+                        onClick={() => removeResultRow(i)}
                         className="text-rose-500 hover:text-rose-600 p-1 font-bold text-xs cursor-pointer"
                         title="Remover matéria"
                       >
@@ -364,7 +364,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               <Activity size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none">Total Realizados</p>
+              <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest leading-none">Total Realizados</p>
               <p className="text-xl font-black text-zinc-800 dark:text-white mt-1">{stats.totalSimulados}</p>
             </div>
           </div>
@@ -374,7 +374,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               <Award size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none">Média Aproveitamento</p>
+              <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest leading-none">Média Aproveitamento</p>
               <p className="text-xl font-black text-emerald-500 mt-1">{stats.averageAccuracy}%</p>
             </div>
           </div>
@@ -384,7 +384,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               <HelpCircle size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none">Questões Respondidas</p>
+              <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest leading-none">Questões Respondidas</p>
               <p className="text-xl font-black text-zinc-800 dark:text-white mt-1">{stats.totalQuestionsCorrect}/{stats.totalQuestionsDone}</p>
             </div>
           </div>
@@ -394,10 +394,10 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               <Clock size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none">Tempo Dedicado</p>
+              <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest leading-none">Tempo Dedicado</p>
               <p className="text-xl font-black text-zinc-800 dark:text-white mt-1">
-                {stats.totalTime >= 60 
-                  ? `${Math.floor(stats.totalTime / 60)}h ${stats.totalTime % 60}m` 
+                {stats.totalTime >= 60
+                  ? `${Math.floor(stats.totalTime / 60)}h ${stats.totalTime % 60}m`
                   : `${stats.totalTime}m`}
               </p>
             </div>
@@ -408,7 +408,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               <Trophy size={20} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none">Melhor Simulado</p>
+              <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest leading-none">Melhor Simulado</p>
               <p className="text-sm font-black text-zinc-800 dark:text-white mt-1 truncate" title={`${stats.bestName} (${stats.bestAccuracy}%)`}>
                 {stats.bestName ? `${stats.bestName} (${stats.bestAccuracy}%)` : '—'}
               </p>
@@ -427,10 +427,10 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
               </div>
               <div>
                 <h3 className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-wider">Evolução do Desempenho nos Simulados</h3>
-                <p className="text-[10px] text-zinc-400 font-medium">Aproveitamento percentual por simulado ao longo do tempo</p>
+                <p className="text-2xs text-zinc-400 font-medium">Aproveitamento percentual por simulado ao longo do tempo</p>
               </div>
             </div>
-            <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-500/20">
+            <span className="text-2xs font-black text-emerald-500 uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-500/20">
               {chartData.length} {chartData.length === 1 ? 'Simulado' : 'Simulados'}
             </span>
           </div>
@@ -445,32 +445,32 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f4625" />
-                <XAxis 
-                  dataKey="dateShort" 
+                <XAxis
+                  dataKey="dateShort"
                   tick={{ fontSize: 10, fill: '#71717a', fontWeight: 700 }}
                   axisLine={{ stroke: '#3f3f4625' }}
                   tickLine={false}
                 />
-                <YAxis 
-                  domain={[0, 100]} 
+                <YAxis
+                  domain={[0, 100]}
                   tick={{ fontSize: 10, fill: '#71717a', fontWeight: 700 }}
-                  unit="%" 
+                  unit="%"
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip 
+                <Tooltip
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       return (
                         <div className="bg-zinc-900/95 text-white p-3 rounded-2xl border border-zinc-700 shadow-xl backdrop-blur-md text-xs">
                           <p className="font-black text-emerald-400 uppercase tracking-wider">{data.name}</p>
-                          <p className="text-[10px] text-zinc-400 mb-2">{data.fullDate}</p>
+                          <p className="text-2xs text-zinc-400 mb-2">{data.fullDate}</p>
                           <div className="flex justify-between gap-4 font-bold">
                             <span>Aproveitamento:</span>
                             <span className="text-emerald-400 font-mono text-sm">{data.accuracy}%</span>
                           </div>
-                          <div className="flex justify-between gap-4 text-[10px] text-zinc-300">
+                          <div className="flex justify-between gap-4 text-2xs text-zinc-300">
                             <span>Acertos:</span>
                             <span className="font-mono">{data.totalCorrect} de {data.totalDone} q.</span>
                           </div>
@@ -480,12 +480,12 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                     return null;
                   }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="accuracy" 
-                  stroke="#10b981" 
-                  strokeWidth={3} 
-                  fillOpacity={1} 
+                <Area
+                  type="monotone"
+                  dataKey="accuracy"
+                  stroke="#10b981"
+                  strokeWidth={3}
+                  fillOpacity={1}
                   fill="url(#simuladoGrad)"
                   dot={{ r: 5, fill: '#10b981', strokeWidth: 2, stroke: '#ffffff' }}
                   activeDot={{ r: 8, strokeWidth: 0 }}
@@ -511,7 +511,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h4 className="text-lg font-black text-zinc-800 dark:text-white leading-tight">{sim.name}</h4>
-                    <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mt-1">{formattedDate}</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest mt-1">{formattedDate}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => handleEditClick(sim)} className="text-zinc-450 hover:text-blue-500 transition-colors p-1 cursor-pointer" title="Editar Simulado">
@@ -526,31 +526,31 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                 <div className="flex items-end justify-between mb-4">
                   <div>
                     <p className="text-3xl font-black text-emerald-500">{accuracy}%</p>
-                    <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">Aproveitamento Total</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Aproveitamento Total</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-black text-zinc-700 dark:text-zinc-300">{totalCorrect}/{totalDone}</p>
-                    <p className="text-[9px] font-black text-zinc-400 uppercase tracking-widest mt-1 flex items-center justify-end gap-1 font-mono">
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest mt-1 flex items-center justify-end gap-1 font-mono">
                       <Clock size={10} /> {sim.durationInMinutes ? `${sim.durationInMinutes} min` : '—'}
                     </p>
-                    <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest mt-1">Acertos/Questões</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest mt-1">Acertos/Questões</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 border-t border-b border-zinc-100 dark:border-zinc-800 py-3 my-4 text-center">
                   <div>
-                    <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">Acertos</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Acertos</p>
                     <p className="text-sm font-black text-emerald-500">{totalCorrect}</p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">Erros</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Erros</p>
                     <p className="text-sm font-black text-rose-500">{totalDone - totalCorrect}</p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">Tempo/Q</p>
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Tempo/Q</p>
                     <p className="text-sm font-black text-zinc-700 dark:text-zinc-300">
-                      {sim.durationInMinutes && totalDone > 0 
-                        ? `${Math.round((sim.durationInMinutes * 60) / totalDone)}s` 
+                      {sim.durationInMinutes && totalDone > 0
+                        ? `${Math.round((sim.durationInMinutes * 60) / totalDone)}s`
                         : '—'}
                     </p>
                   </div>
@@ -562,11 +562,11 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                 <button
                   type="button"
                   onClick={() => toggleExpand(sim.id)}
-                  className="w-full flex items-center justify-between px-3 py-2 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-[10px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 transition-all cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 transition-all cursor-pointer"
                 >
                   <span>Disciplinas ({sim.results?.length || 0})</span>
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] font-bold lowercase opacity-70">
+                    <span className="text-2xs font-bold lowercase opacity-70">
                       {isExpanded ? 'ocultar' : 'ver acertos'}
                     </span>
                     {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -580,13 +580,13 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                       const sub = subjects.find(s => s.id === res.subjectId);
                       const subAcc = res.done > 0 ? Math.round((res.correct / res.done) * 100) : 0;
                       return (
-                        <div key={i} className="flex justify-between items-center text-[10px] p-2 bg-zinc-50/70 dark:bg-zinc-800/40 rounded-xl">
+                        <div key={i} className="flex justify-between items-center text-2xs p-2 bg-zinc-50/70 dark:bg-zinc-800/40 rounded-xl">
                           <div className="flex items-center gap-2 min-w-0">
                             <div className={`w-1.5 h-3 rounded-full ${sub?.color || 'bg-zinc-400'}`} />
                             <span className="text-zinc-700 dark:text-zinc-300 font-bold truncate max-w-[130px]">{sub?.name || 'Disciplina'}</span>
                           </div>
                           <span className="font-mono font-black text-zinc-800 dark:text-white shrink-0">
-                            {res.correct}/{res.done} <span className="text-[9px] font-normal text-emerald-500">({subAcc}%)</span>
+                            {res.correct}/{res.done} <span className="text-2xs font-normal text-emerald-500">({subAcc}%)</span>
                           </span>
                         </div>
                       );

@@ -1,13 +1,12 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Subject, ScheduledStudy, ActivityType, Topic, StudySession, Simulado, Concurso } from '../types';
 import { getColorHex, getBadgeStyle } from '../utils/colors';
-import { FileText, Layers, Video, BookOpen, Clipboard, Book, Clock, RefreshCw, Sparkles, Plus, Trash2, ExternalLink, Printer, Pin, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FileText, Layers, Video, BookOpen, Clipboard, Book, Clock, RefreshCw, Sparkles, Plus, Trash2, ExternalLink, Printer, Pin } from 'lucide-react';
 import { exportToPdf } from '../utils/exportUtils';
 import type { AgendaTarget } from '../../../hooks/useAgendaTarget';
 import { getLocalDateString, parseLocalDate } from '../../../utils/dateUtils';
 import { parseNotesGroup } from '../utils/studyNotes';
 import { useFlashcardsDueToday } from '../hooks/useFlashcardsDueToday';
-import { workspaceAction, workspaceHeading, workspacePanel, workspaceSecondary, workspaceSegment, workspaceSegmentItem } from '../../../components/workspaceStyles';
 
 interface CalendarViewProps {
   agendaTarget?: AgendaTarget | null;
@@ -29,16 +28,16 @@ interface CalendarViewProps {
 type ViewMode = 'semanal' | 'mensal' | 'anual' | 'lista';
 type ListGroupBy = 'dia' | 'semana' | 'mes' | 'ano';
 
-const CalendarView: React.FC<CalendarViewProps> = ({ 
-  subjects, 
-  allSubjects, 
-  scheduledStudies, 
+const CalendarView: React.FC<CalendarViewProps> = ({
+  subjects,
+  allSubjects,
+  scheduledStudies,
   simulados,
   sessions,
   concursos,
   selectedConcursoId,
-  onSaveActivity, 
-  onDelete, 
+  onSaveActivity,
+  onDelete,
   onToggleStatus,
   onUpdateScheduledStudy,
   onSyncReviews,
@@ -68,7 +67,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     const concursoSubjectIds = new Set(
       concursos?.find(c => c.id === selectedConcursoId)?.subjects?.map(s => s.id) || []
     );
-    return scheduledStudies.filter(s => 
+    return scheduledStudies.filter(s =>
       s.concursoId === selectedConcursoId || concursoSubjectIds.has(s.subjectId)
     );
   }, [scheduledStudies, selectedConcursoId, concursos]);
@@ -250,7 +249,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       alert('Selecione uma disciplina para continuar.');
       return;
     }
-    
+
     if (formData.duration && parseInt(formData.duration) <= 0) {
       alert('A duração deve ser maior que 0 minutos.');
       return;
@@ -345,7 +344,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       const { cleanNotes } = parseNotesGroup(firstTask.notes || '');
       const topicIds = tasks.map(t => t.topicId).filter(Boolean) as string[];
       const subjectIds = Array.from(new Set(tasks.map(t => t.subjectId).filter(Boolean)));
-      
+
       const totalDuration = tasks.reduce((acc, t) => acc + (t.durationInMinutes || 0), 0);
       const totalDone = tasks.some(t => t.questionsDone !== undefined)
         ? tasks.reduce((acc, t) => acc + (t.questionsDone || 0), 0)
@@ -360,7 +359,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         subjectId: firstTask.subjectId,
         subjectIds: subjectIds,
         topicIds: topicIds,
-        topicId: firstTask.topicId, 
+        topicId: firstTask.topicId,
         activityType: firstTask.activityType,
         notes: cleanNotes,
         durationInMinutes: totalDuration || undefined,
@@ -548,18 +547,18 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               const tasks = getDailyTasks(key);
               const isToday = new Date().toDateString() === date.toDateString();
               return (
-                <div 
-                  key={key} 
-                  onClick={() => handleDayClick(key)} 
+                <div
+                  key={key}
+                  onClick={() => handleDayClick(key)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => handleDrop(e, key)}
-                  className={`${workspacePanel} flex flex-col overflow-hidden p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 ${isToday ? 'ring-1 ring-inset ring-zinc-400 dark:ring-zinc-500' : ''}`}
+                  className={`p-3 rounded-3xl border ${isToday ? 'bg-zinc-500/20 dark:bg-zinc-600/30 border-2 border-zinc-400 dark:border-zinc-500 ring-2 ring-zinc-400/20 shadow-md' : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800'} flex flex-col cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-all overflow-hidden`}
                 >
                   <div className="mb-2">
                     <div className="flex items-center justify-between mb-0.5">
-                      <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][date.getDay()]}</p>
+                      <p className="text-2xs font-black uppercase text-zinc-400 leading-tight">{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][date.getDay()]}</p>
                       {isToday && (
-                        <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+                        <span className="text-2xs font-black px-1.5 py-0.5 rounded bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 uppercase tracking-widest">
                           Hoje
                         </span>
                       )}
@@ -572,21 +571,21 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
                       if (task.isSimuladoVirtual || task.activityType === 'Simulado') {
                         return (
-                          <div 
-                            key={task.id} 
+                          <div
+                            key={task.id}
                             onClick={(e) => handleTaskClick(e, task)}
-                            className="rounded-lg border border-zinc-200 border-l-2 border-l-violet-500 p-2.5 text-xs text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:border-l-violet-400 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                            className="p-3.5 rounded-2xl text-xs font-bold border-2 border-black dark:border-white animate-pulse bg-transparent shadow-[0_0_12px_rgba(0,0,0,0.25)] dark:shadow-[0_0_14px_rgba(255,255,255,0.45)] text-zinc-950 dark:text-white cursor-pointer transition-all hover:scale-[1.02] active:scale-95"
                           >
                             {concursoName && (
-                              <span className="mb-1 block truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                              <span className="text-2xs font-extrabold uppercase tracking-wider opacity-75 truncate block mb-1">
                                 {concursoName}
                               </span>
                             )}
-                            <span className="block text-xs font-medium text-violet-700 dark:text-violet-300">
-                              Simulado
+                            <span className="font-black text-zinc-950 dark:text-white text-2xs uppercase tracking-wider block">
+                              SIMULADO
                             </span>
                             <p className="font-black truncate mt-1 text-sm text-zinc-950 dark:text-white">{task.name || task.notes || 'Simulado'}</p>
-                            <p className="text-[10px] text-zinc-950 dark:text-white mt-1 font-bold flex items-center gap-1 font-mono">
+                            <p className="text-2xs text-zinc-950 dark:text-white mt-1 font-bold flex items-center gap-1 font-mono">
                               <Clock size={10} /> {task.durationInMinutes} min
                               {task.questionsDone !== undefined && task.questionsDone > 0 && (
                                 <> | <FileText size={10} /> {task.questionsCorrect}/{task.questionsDone} Qs</>
@@ -597,7 +596,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                 {(task.results || []).map((r: any, idx: number) => {
                                   const sub = lookupSubjects.find(s => s.id === r.subjectId);
                                   return (
-                                    <span key={idx} className="px-1.5 py-0.5 rounded-full text-[8px] border border-black/30 dark:border-white/40 text-zinc-950 dark:text-white font-bold">
+                                    <span key={idx} className="px-1.5 py-0.5 rounded-full text-2xs border border-black/30 dark:border-white/40 text-zinc-950 dark:text-white font-bold">
                                       {sub?.name || 'Matéria'}
                                     </span>
                                   );
@@ -616,34 +615,34 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         const borderColor = getColorHex(sub?.color || 'bg-amber-500');
                         const topicTitle = sub?.topics?.find(t => t.id === task.topicId)?.title;
                         return (
-                          <div 
-                            key={task.id} 
+                          <div
+                            key={task.id}
                             id={`task-card-${task.id}`}
-                            style={{ borderLeftColor: borderColor, opacity: task.status === 'realizado' ? 0.45 : 1 }}
+                            style={{ borderColor: borderColor, opacity: task.status === 'realizado' ? 0.45 : 1 }}
                             draggable={true}
                             onDragStart={(e) => handleDragStart(e, task.isGroupedVirtual ? task.taskIds.join(',') : task.id)}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (onToggleStatus) onToggleStatus(task.isGroupedVirtual ? task.taskIds : task.id);
                             }}
-                            className="rounded-lg border border-zinc-200 border-l-2 p-2.5 text-xs text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                            className="p-4 rounded-2xl text-xs font-bold bg-transparent border-2 text-zinc-950 dark:text-white cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shadow-sm"
                           >
                             {concursoName && (
-                              <span className="mb-1 block truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                              <span className="text-2xs font-extrabold uppercase tracking-wider opacity-75 truncate block mb-1">
                                 {concursoName}
                               </span>
                             )}
-                            <span className="block text-xs font-medium text-amber-700 dark:text-amber-300">
-                              Revisão
+                            <span className="font-black text-2xs uppercase tracking-wider text-zinc-950 dark:text-white opacity-80 block">
+                              REVISÃO
                             </span>
                             <p className="truncate font-black text-sm mt-0.5 text-zinc-950 dark:text-white">{sub ? sub.name : 'Disciplina Removida'}</p>
                             {task.isGroupedVirtual && sub && task.topicIds && task.topicIds.length > 0 && (
-                              <p className="text-[10px] text-zinc-700 dark:text-zinc-300 mt-0.5 line-clamp-1 font-medium italic">
+                              <p className="text-2xs text-zinc-700 dark:text-zinc-300 mt-0.5 line-clamp-1 font-medium italic">
                                 {task.topicIds.map((id: string) => sub.topics.find(t => t.id === id)?.title).filter(Boolean).join(', ')}
                               </p>
                             )}
                             {!task.isGroupedVirtual && topicTitle && (
-                              <p className="text-[10px] text-zinc-700 dark:text-zinc-300 mt-0.5 line-clamp-1 font-medium italic">
+                              <p className="text-2xs text-zinc-700 dark:text-zinc-300 mt-0.5 line-clamp-1 font-medium italic">
                                 {topicTitle}
                               </p>
                             )}
@@ -659,7 +658,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       onClick={(e) => e.stopPropagation()}
-                                      className="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[8px] font-black tracking-tight text-inherit transition-colors flex items-center gap-0.5 cursor-pointer"
+                                      className="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/35 text-2xs font-black tracking-tight text-inherit transition-colors flex items-center gap-0.5 cursor-pointer"
                                       title={link}
                                     >
                                       <ExternalLink size={7} /> Q{idx + 1}
@@ -675,8 +674,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       if (isAulao) {
                         const targetSubIds = task.subjectIds && task.subjectIds.length > 0 ? task.subjectIds : (task.subjectId ? [task.subjectId] : []);
                         return (
-                          <div 
-                            key={task.id} 
+                          <div
+                            key={task.id}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (onToggleStatus) onToggleStatus(task.isGroupedVirtual ? task.taskIds : task.id);
@@ -684,15 +683,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                             style={{ opacity: task.status === 'realizado' ? 0.45 : 1 }}
                             draggable={true}
                             onDragStart={(e) => handleDragStart(e, task.isGroupedVirtual ? task.taskIds.join(',') : task.id)}
-                            className="rounded-lg border border-zinc-200 border-l-2 border-l-amber-500 p-2.5 text-xs text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:border-l-amber-400 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                            className="p-3.5 rounded-2xl text-xs font-bold border-2 border-fuchsia-500 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10 text-fuchsia-950 dark:text-fuchsia-200 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shadow-sm"
                           >
                             {concursoName && (
-                              <span className="mb-1 block truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                              <span className="text-2xs font-extrabold uppercase tracking-wider opacity-75 truncate block mb-1">
                                 {concursoName}
                               </span>
                             )}
-                            <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300">
-                              Aulão de revisão
+                            <span className="flex items-center gap-1 font-black text-fuchsia-600 dark:text-fuchsia-400">
+                              AULÃO DE REVISÃO
                             </span>
                             {targetSubIds.length > 0 ? (
                               <div className="flex flex-wrap gap-1 mt-1">
@@ -700,7 +699,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                   const subObj = lookupSubjects.find(s => s.id === subId);
                                   const badgeStyle = subObj ? getBadgeStyle(subObj.color) : { style: {}, className: 'bg-zinc-200 text-zinc-700' };
                                   return (
-                                    <span key={idx} className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${badgeStyle.className}`} style={badgeStyle.style}>
+                                    <span key={idx} className={`px-2 py-0.5 rounded-full text-2xs font-bold ${badgeStyle.className}`} style={badgeStyle.style}>
                                       {subObj?.name || 'Matéria'}
                                     </span>
                                   );
@@ -709,44 +708,44 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                             ) : (
                               <p className="font-black truncate mt-1 text-sm">{sub ? sub.name : 'Disciplina'}</p>
                             )}
-                            <p className="text-[10px] opacity-90 mt-1 font-bold flex items-center gap-1">
+                            <p className="text-2xs opacity-90 mt-1 font-bold flex items-center gap-1">
                               <Clock size={10} /> {task.durationInMinutes} min
                               {task.questionsDone !== undefined && task.questionsDone > 0 && (
                                 <> | <FileText size={10} /> {task.questionsCorrect}/{task.questionsDone} Qs</>
                               )}
                             </p>
-                            {task.notes && <p className="text-[10px] opacity-75 font-normal mt-1 truncate">{task.notes}</p>}
+                            {task.notes && <p className="text-2xs opacity-75 font-normal mt-1 truncate">{task.notes}</p>}
                           </div>
                         );
                       }
 
-                      const borderLeftColor = sub ? getColorHex(sub.color) : undefined;
+                      const { style, className } = sub ? getBadgeStyle(sub.color) : { style: {}, className: 'bg-zinc-400 text-white' };
                       return (
-                        <div 
-                          key={task.id} 
-                          style={{ borderLeftColor, opacity: task.status === 'realizado' ? 0.45 : 1 }}
+                        <div
+                          key={task.id}
+                          style={{ ...style, opacity: task.status === 'realizado' ? 0.45 : 1 }}
                           draggable={true}
                           onDragStart={(e) => handleDragStart(e, task.isGroupedVirtual ? task.taskIds.join(',') : task.id)}
                           onClick={(e) => {
                             e.stopPropagation();
                             if (onToggleStatus) onToggleStatus(task.isGroupedVirtual ? task.taskIds : task.id);
                           }}
-                          className="cursor-pointer rounded-lg border border-zinc-200 border-l-2 p-2.5 text-xs text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                          className={`p-4 rounded-2xl text-xs font-bold border border-white/10 ${className} cursor-pointer transition-all hover:scale-[1.02] active:scale-95`}
                         >
                           {concursoName && (
-                            <span className="mb-1 block truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                            <span className="text-2xs font-extrabold uppercase tracking-wider opacity-75 truncate block mb-1">
                               {concursoName}
                             </span>
                           )}
                           <span className="opacity-70 flex items-center gap-1">{getActivityIcon(task.activityType)} {task.activityType}</span>
                           <p className="truncate font-black">{sub ? sub.name : 'Disciplina Removida'}</p>
                           {task.isGroupedVirtual && sub && task.topicIds && task.topicIds.length > 0 && (
-                            <p className="text-[10px] opacity-80 mt-0.5 line-clamp-1 font-medium italic">
+                            <p className="text-2xs opacity-80 mt-0.5 line-clamp-1 font-medium italic">
                               {task.topicIds.map((id: string) => sub.topics.find(t => t.id === id)?.title).filter(Boolean).join(', ')}
                             </p>
                           )}
                           {!task.isGroupedVirtual && task.topicId && sub && (
-                            <p className="text-[10px] opacity-80 mt-0.5 line-clamp-1 font-medium italic">
+                            <p className="text-2xs opacity-80 mt-0.5 line-clamp-1 font-medium italic">
                               {sub.topics.find(t => t.id === task.topicId)?.title || 'Assunto não encontrado'}
                             </p>
                           )}
@@ -762,7 +761,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[8px] font-black tracking-tight text-inherit transition-colors flex items-center gap-0.5 cursor-pointer"
+                                    className="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/35 text-2xs font-black tracking-tight text-inherit transition-colors flex items-center gap-0.5 cursor-pointer"
                                     title={link}
                                   >
                                     <ExternalLink size={7} /> Q{idx + 1}
@@ -786,10 +785,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         const numDays = daysInMonth(year, month);
         const startDay = firstDayOfMonth(year, month);
         return (
-          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="bg-white dark:bg-zinc-900 rounded-[2rem] border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm flex flex-col flex-1 min-h-0">
             <div className="grid grid-cols-7 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30 shrink-0">
-              {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
-                <div key={day} className="py-2.5 text-center text-xs font-medium text-zinc-600 dark:text-zinc-400">{day}</div>
+              {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'].map(day => (
+                <div key={day} className="py-4 text-center text-2xs font-black text-zinc-400 uppercase tracking-widest">{day}</div>
               ))}
             </div>
             <div className="grid grid-cols-7 flex-1">
@@ -803,23 +802,23 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 const tasks = getDailyTasks(key);
                 const isToday = new Date().toDateString() === date.toDateString();
                 return (
-                  <div 
-                    key={day} 
-                    onClick={() => handleDayClick(key)} 
+                  <div
+                    key={day}
+                    onClick={() => handleDayClick(key)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => handleDrop(e, key)}
                     className={`p-1.5 border-r border-b cursor-pointer transition-all flex flex-col min-h-0 overflow-hidden ${
                       agendaTarget?.date === key
-                        ? 'bg-zinc-50 ring-1 ring-inset ring-indigo-500 dark:bg-zinc-800/60'
+                        ? 'bg-indigo-50 dark:bg-indigo-950/50 ring-2 ring-inset ring-indigo-400'
                         : isToday
-                        ? 'bg-zinc-50 ring-1 ring-inset ring-zinc-400 dark:bg-zinc-800/60 dark:ring-zinc-500'
-                        : 'border-zinc-100 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50'
+                        ? 'bg-zinc-500/20 dark:bg-zinc-600/30 border-2 border-zinc-400 dark:border-zinc-500 shadow-sm'
+                        : 'border-zinc-100 dark:border-zinc-800 hover:bg-zinc-100 dark:bg-zinc-800/30 dark:hover:bg-blue-900/10'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className={`flex size-5 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${isToday ? 'text-zinc-950 dark:text-zinc-100' : 'text-zinc-600 dark:text-zinc-400'}`}>{day}</span>
+                      <span className={`text-2xs font-black w-5 h-5 flex items-center justify-center rounded-full ${isToday ? 'bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 ring-1 ring-zinc-400' : 'text-zinc-400'}`}>{day}</span>
                       {isToday && (
-                        <span className="text-[10px] font-medium leading-none text-zinc-600 dark:text-zinc-400">
+                        <span className="text-2xs font-black px-1 py-0.5 rounded bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 uppercase tracking-widest leading-none">
                           Hoje
                         </span>
                       )}
@@ -833,14 +832,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
                         if (isSimulado) {
                           return (
-                            <div 
+                            <div
                               key={t.id}
                               onClick={(e) => handleTaskClick(e, t)}
-                              className="cursor-pointer truncate rounded-md border border-zinc-200 border-l-2 border-l-violet-500 px-1.5 py-1 text-[11px] leading-snug hover:bg-zinc-50 dark:border-zinc-700 dark:border-l-violet-400 dark:hover:bg-zinc-800"
+                              className="px-2 py-1.5 rounded-lg text-2xs leading-tight font-black border-2 border-black dark:border-white animate-pulse bg-transparent shadow-[0_0_10px_rgba(0,0,0,0.25)] dark:shadow-[0_0_12px_rgba(255,255,255,0.45)] text-zinc-950 dark:text-white cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shadow-xs truncate"
                             >
                               <div className="flex flex-col gap-0.5">
                                 {concursoName && (
-                                  <span className="block truncate text-[10px] leading-tight text-zinc-600 dark:text-zinc-400">
+                                  <span className="text-2xs font-extrabold uppercase tracking-wider opacity-70 truncate block leading-tight">
                                     {concursoName}
                                   </span>
                                 )}
@@ -855,25 +854,25 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                           const borderColor = getColorHex(subObj?.color || 'bg-amber-500');
                           const topicTitle = subObj?.topics?.find(top => top.id === t.topicId)?.title;
                           return (
-                            <div 
-                              key={t.id} 
+                            <div
+                              key={t.id}
                               id={`task-card-${t.id}`}
-                              style={{ borderLeftColor: borderColor, opacity: t.status === 'realizado' ? 0.45 : 1 }}
+                              style={{ borderColor: borderColor, opacity: t.status === 'realizado' ? 0.45 : 1 }}
                               draggable={true}
                               onDragStart={(e) => handleDragStart(e, t.isGroupedVirtual ? t.taskIds.join(',') : t.id)}
                               onClick={(e) => handleTaskClick(e, t)}
-                              className="cursor-pointer truncate rounded-md border border-zinc-200 border-l-2 px-1.5 py-1 text-[11px] leading-snug hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                              className="px-2 py-1.5 rounded-lg text-2xs leading-tight font-black bg-transparent border-2 text-zinc-950 dark:text-white cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shadow-xs truncate"
                             >
                               <div className="flex flex-col gap-0.5">
                                 {concursoName && (
-                                  <span className="block truncate text-[10px] leading-tight text-zinc-600 dark:text-zinc-400">
+                                  <span className="text-2xs font-extrabold uppercase tracking-wider opacity-70 truncate block leading-tight">
                                     {concursoName}
                                   </span>
                                 )}
                                 <span className="truncate font-black text-zinc-950 dark:text-white">
                                   {subObj ? subObj.name : 'Revisão'}
                                 </span>
-                                {topicTitle && <span className="text-[8px] text-zinc-700 dark:text-zinc-300 truncate font-medium italic">{topicTitle}</span>}
+                                {topicTitle && <span className="text-2xs text-zinc-700 dark:text-zinc-300 truncate font-medium italic">{topicTitle}</span>}
                               </div>
                             </div>
                           );
@@ -882,26 +881,26 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                           const targetSubIds = t.subjectIds && t.subjectIds.length > 0 ? t.subjectIds : (t.subjectId ? [t.subjectId] : []);
                           const subNames = targetSubIds.map((subId: string) => lookupSubjects.find(s => s.id === subId)?.name).filter(Boolean).join(', ');
                           return (
-                            <div 
-                              key={t.id} 
-                              style={{ opacity: t.status === 'realizado' ? 0.45 : 1 }} 
+                            <div
+                              key={t.id}
+                              style={{ opacity: t.status === 'realizado' ? 0.45 : 1 }}
                               draggable={true}
                               onDragStart={(e) => handleDragStart(e, t.isGroupedVirtual ? t.taskIds.join(',') : t.id)}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (onToggleStatus) onToggleStatus(t.isGroupedVirtual ? t.taskIds : t.id);
                               }}
-                              className="line-clamp-2 cursor-pointer rounded-md border border-zinc-200 border-l-2 border-l-amber-500 px-1.5 py-1 text-[11px] leading-snug hover:bg-zinc-50 dark:border-zinc-700 dark:border-l-amber-400 dark:hover:bg-zinc-800"
+                              className="px-2 py-1.5 rounded-lg text-2xs leading-tight font-black border-2 border-fuchsia-500 bg-fuchsia-500/10 text-fuchsia-900 dark:text-fuchsia-200 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 shadow-sm line-clamp-2"
                             >
                               <div className="flex flex-col gap-0.5">
                                 {concursoName && (
-                                  <span className="block truncate text-[10px] leading-tight text-zinc-600 dark:text-zinc-400">
+                                  <span className="text-2xs font-extrabold uppercase tracking-wider opacity-70 truncate block leading-tight">
                                     {concursoName}
                                   </span>
                                 )}
                                 <span className="truncate">Aulão de Revisão</span>
                                 {subNames && (
-                                  <span className="text-[8px] opacity-80 font-bold truncate">
+                                  <span className="text-2xs opacity-80 font-bold truncate">
                                     {subNames}
                                   </span>
                                 )}
@@ -911,33 +910,33 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         }
 
                         const sub = lookupSubjects.find(s => s.id === t.subjectId);
-                        const borderLeftColor = sub ? getColorHex(sub.color) : undefined;
+                        const { style, className } = sub ? getBadgeStyle(sub.color) : { style: {}, className: 'bg-zinc-400 text-white' };
                         return (
-                          <div 
-                            key={t.id} 
-                            style={{ borderLeftColor, opacity: t.status === 'realizado' ? 0.45 : 1 }}
+                          <div
+                            key={t.id}
+                            style={{ ...style, opacity: t.status === 'realizado' ? 0.45 : 1 }}
                             draggable={true}
                             onDragStart={(e) => handleDragStart(e, t.isGroupedVirtual ? t.taskIds.join(',') : t.id)}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (onToggleStatus) onToggleStatus(t.isGroupedVirtual ? t.taskIds : t.id);
                             }}
-                            className="cursor-pointer rounded-md border border-zinc-200 border-l-2 px-1.5 py-1 text-[11px] leading-snug hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                            className={`px-2 py-1.5 rounded-lg text-2xs leading-tight font-bold line-clamp-2 ${className} cursor-pointer transition-all hover:scale-[1.02] active:scale-95`}
                           >
                             <div className="flex flex-col gap-0.5">
                               {concursoName && (
-                                <span className="text-[7.5px] font-extrabold uppercase tracking-wider opacity-75 truncate block leading-tight">
+                                <span className="text-2xs font-extrabold uppercase tracking-wider opacity-75 truncate block leading-tight">
                                   {concursoName}
                                 </span>
                               )}
                               <span className="truncate">{sub ? sub.name : 'Disciplina Removida'}</span>
                               {t.isGroupedVirtual && sub && t.topicIds && t.topicIds.length > 0 && (
-                                <span className="text-[8px] opacity-80 font-medium line-clamp-1 italic">
+                                <span className="text-2xs opacity-80 font-medium line-clamp-1 italic">
                                   {t.topicIds.map((id: string) => sub.topics.find(top => top.id === id)?.title).filter(Boolean).join(', ')}
                                 </span>
                               )}
                               {!t.isGroupedVirtual && t.topicId && sub && (
-                                <span className="text-[8px] opacity-80 font-medium line-clamp-1 italic">
+                                <span className="text-2xs opacity-80 font-medium line-clamp-1 italic">
                                   {sub.topics.find(top => top.id === t.topicId)?.title}
                                 </span>
                               )}
@@ -959,9 +958,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             {monthNames.map((monthName, monthIndex) => {
               const numDays = daysInMonth(currentYear, monthIndex);
               const startDay = firstDayOfMonth(currentYear, monthIndex);
-              
+
               return (
-                <div 
+                <div
                   key={monthIndex}
                   className="bg-white dark:bg-zinc-900 p-4 rounded-3xl border border-zinc-150 dark:border-zinc-800 shadow-sm flex flex-col hover:shadow-md transition-all duration-200"
                 >
@@ -978,7 +977,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   </button>
                   <div className="grid grid-cols-7 gap-1">
                     {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, idx) => (
-                      <div key={idx} className="text-center text-[8px] font-black text-zinc-400 dark:text-zinc-650 uppercase py-0.5">{d}</div>
+                      <div key={idx} className="text-center text-2xs font-black text-zinc-400 dark:text-zinc-650 uppercase py-0.5">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                       <div key={`empty-${i}`} className="py-1" />
@@ -989,12 +988,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       const key = getDayKey(date);
                       const tasks = getDailyTasks(key);
                       const isToday = new Date().toDateString() === date.toDateString();
-                      
+
                       let cellClass = 'text-zinc-450 dark:text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/40';
                       if (isToday) {
                         cellClass = 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700';
                       }
-                      
+
                       if (tasks.length > 0) {
                         const allRealized = tasks.every(t => t.status === 'realizado');
                         if (allRealized) {
@@ -1003,8 +1002,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                           cellClass = 'bg-blue-500/25 text-blue-700 dark:text-blue-350 border border-blue-500/20 hover:bg-blue-500/35';
                         }
                       }
-                      
-                      const titleAttr = tasks.length > 0 
+
+                      const titleAttr = tasks.length > 0
                         ? `${day} de ${monthName}: ${tasks.filter(t => t.status === 'planejado').length} planejados, ${tasks.filter(t => t.status === 'realizado').length} realizados`
                         : `${day} de ${monthName}`;
 
@@ -1013,7 +1012,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                           key={day}
                           onClick={() => handleDayClick(key)}
                           title={titleAttr}
-                          className={`w-6 h-6 flex items-center justify-center text-[9px] font-black rounded-lg transition-all ${cellClass}`}
+                          className={`w-6 h-6 flex items-center justify-center text-2xs font-black rounded-lg transition-all ${cellClass}`}
                         >
                           {day}
                         </button>
@@ -1086,8 +1085,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
     if (groups.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center py-16">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Nenhuma atividade encontrada</p>
+        <div className="flex flex-col items-center justify-center py-24 opacity-40">
+          <p className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Nenhuma atividade encontrada</p>
         </div>
       );
     }
@@ -1098,11 +1097,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           <div key={group.firstDate} className="space-y-2">
             {/* Group header */}
             <div className="flex items-center gap-3">
-              <h3 className="text-xs font-semibold capitalize text-zinc-700 dark:text-zinc-300">
+              <h3 className="text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400 capitalize">
                 {group.label}
               </h3>
               <div className="flex-1 h-px bg-zinc-100 dark:bg-zinc-800" />
-              <span className="text-[10px] font-bold text-zinc-400">
+              <span className="text-2xs font-bold text-zinc-400">
                 {group.tasks.filter(t => t.status === 'planejado').length} pendente{group.tasks.filter(t => t.status === 'planejado').length !== 1 ? 's' : ''}
               </span>
             </div>
@@ -1119,10 +1118,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 return (
                   <div
                     key={task.id}
-                    className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-2xl border transition-all hover:shadow-sm ${
                       task.status === 'realizado'
                         ? 'bg-zinc-50/80 dark:bg-zinc-800/30 border-zinc-100 dark:border-zinc-800/50 opacity-60'
-                        : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'
+                        : isPast
+                          ? 'bg-rose-50/60 dark:bg-rose-950/10 border-rose-200/60 dark:border-rose-900/30'
+                          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'
                     }`}
                   >
                     {/* Toggle button */}
@@ -1145,13 +1146,13 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     {/* Color pill */}
                     <div
                       style={style}
-                      className={`max-w-32 shrink-0 truncate rounded-md px-2 py-0.5 text-[10px] font-medium ${badgeClass}`}
+                      className={`flex-shrink-0 px-2 py-0.5 rounded-full text-2xs font-black uppercase tracking-wide ${badgeClass}`}
                     >
-                      {sub?.name || 'Disciplina'}
+                      {sub?.name ? sub.name.substring(0, 12) : 'Disciplina'}
                     </div>
 
                     {concursoName && (
-                      <span className="max-w-28 shrink-0 truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                      <span className="flex-shrink-0 px-2 py-0.5 rounded-full text-2xs font-extrabold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
                         {concursoName}
                       </span>
                     )}
@@ -1167,22 +1168,22 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         )}
                       </p>
                       {task.durationInMinutes && task.durationInMinutes > 0 && (
-                        <p className="text-[10px] text-zinc-400 font-medium">{task.durationInMinutes} min</p>
+                        <p className="text-2xs text-zinc-400 font-medium">{task.durationInMinutes} min</p>
                       )}
                     </div>
 
                     {/* Date badge (only shown when grouping by week/month/year) */}
                     {listGroupBy !== 'dia' && (
-                      <span className="flex-shrink-0 text-[10px] text-zinc-400 font-bold whitespace-nowrap">{taskDate}</span>
+                      <span className="flex-shrink-0 text-2xs text-zinc-400 font-bold whitespace-nowrap">{taskDate}</span>
                     )}
 
                     {/* Status badge */}
-                    <span className={`shrink-0 text-[11px] font-medium ${
+                    <span className={`flex-shrink-0 text-2xs font-black px-2 py-0.5 rounded-full uppercase tracking-wide ${
                       task.status === 'realizado'
-                        ? 'text-emerald-700 dark:text-emerald-400'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                         : isPast
-                          ? 'text-rose-700 dark:text-rose-400'
-                          : 'text-zinc-600 dark:text-zinc-400'
+                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
+                          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                     }`}>
                       {task.status === 'realizado' ? 'Realizado' : isPast ? 'Atrasado' : 'Planejado'}
                     </span>
@@ -1216,76 +1217,106 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-10">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className={workspaceHeading}>Planner</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            {flashcardsDue && (
-              <button type="button" onClick={onOpenFlashcards} className={workspaceSecondary}>
-                <Layers size={14} aria-hidden="true" />
-                Flashcards para revisar hoje
-                <span className="font-bold tabular-nums">{flashcardsDue.count.toLocaleString('pt-BR')}</span>
-              </button>
-            )}
-            {onSyncReviews && (
-              <button type="button" disabled={isSyncing} className={workspaceSecondary} onClick={async () => {
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-1">
+        {flashcardsDue && (
+          <button type="button" onClick={onOpenFlashcards}
+            className="flex shrink-0 items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 dark:hover:bg-indigo-900/60">
+            <Layers size={15} aria-hidden="true" />
+            <span>Flashcards para revisar hoje</span>
+            <span className="rounded-lg bg-white px-2 py-0.5 font-black tabular-nums dark:bg-zinc-900">
+              {flashcardsDue.count.toLocaleString('pt-BR')}
+            </span>
+          </button>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {onSyncReviews && (
+            <button
+              onClick={async () => {
                 setIsSyncing(true);
                 try {
                   await onSyncReviews(true);
-                  alert('Revisões atualizadas.');
+                  alert('Revisões recalculadas e atualizadas com sucesso!');
                 } catch (e) {
                   console.error('Error syncing reviews:', e);
-                  alert('Não foi possível atualizar as revisões.');
+                  alert('Erro ao atualizar revisões.');
                 } finally {
                   setIsSyncing(false);
                 }
-              }}>
-                <RefreshCw size={14} aria-hidden="true" className={isSyncing ? 'animate-spin' : undefined} />
-                {isSyncing ? 'Atualizando…' : 'Atualizar revisões'}
-              </button>
-            )}
-            <button type="button" onClick={() => exportToPdf('Planner_Estudos')} className={workspaceSecondary}>
-              <Printer size={14} aria-hidden="true" /> Exportar PDF
+              }}
+              disabled={isSyncing}
+              className="flex items-center gap-1.5 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl text-2xs font-black uppercase tracking-widest shadow-sm transition-all disabled:opacity-50"
+            >
+              <RefreshCw size={11} className={isSyncing ? 'animate-spin' : ''} />
+              {isSyncing ? 'Atualizando...' : 'Atualizar Revisões'}
             </button>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div role="group" aria-label="Visualização do Planner" className={workspaceSegment}>
-            {([['semanal', 'Semanal'], ['mensal', 'Mensal'], ['anual', 'Anual'], ['lista', 'Lista']] as const).map(([mode, label]) => (
-              <button key={mode} type="button" aria-pressed={viewMode === mode} className={workspaceSegmentItem(viewMode === mode)}
+          )}
+
+
+          <button
+            type="button"
+            onClick={() => exportToPdf('Planner_Estudos')}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-2xl text-2xs font-black uppercase tracking-widest shadow-sm transition-all"
+            title="Exportar visualização do Planner para PDF"
+          >
+            <Printer size={12} />
+            Exportar PDF
+          </button>
+
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1 shadow-sm flex">
+            {(['semanal', 'mensal', 'anual', 'lista'] as ViewMode[]).map((mode) => (
+              <button
+                key={mode}
                 onClick={() => {
                   setViewMode(mode);
-                  if (mode === 'lista') setCurrentDate(new Date());
-                }}>
-                {label}
+                  if (mode === 'lista') {
+                    setCurrentDate(new Date());
+                  }
+                }}
+                className={`px-4 py-1.5 rounded-xl text-2xs font-black uppercase tracking-widest transition-all ${viewMode === mode ? 'bg-zinc-950 dark:bg-zinc-700 text-white shadow-md' : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'}`}
+              >
+                {mode}
               </button>
             ))}
           </div>
-          {viewMode === 'lista' ? (
-            <div className="flex flex-wrap gap-2">
-              <div role="group" aria-label="Agrupar por" className={workspaceSegment}>
-                {([['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']] as const).map(([mode, label]) => (
-                  <button key={mode} type="button" aria-pressed={listGroupBy === mode}
-                    className={workspaceSegmentItem(listGroupBy === mode)} onClick={() => setListGroupBy(mode)}>{label}</button>
+
+          {/* List view controls: only when lista is active */}
+          {viewMode === 'lista' && (
+            <>
+              <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1 shadow-sm flex gap-0.5">
+                {(['dia', 'semana', 'mes', 'ano'] as ListGroupBy[]).map(g => (
+                  <button
+                    key={g}
+                    onClick={() => setListGroupBy(g)}
+                    className={`px-3 py-1.5 rounded-xl text-2xs font-black uppercase tracking-widest transition-all ${
+                      listGroupBy === g ? 'bg-zinc-800 dark:bg-zinc-600 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    {g === 'mes' ? 'mês' : g}
+                  </button>
                 ))}
               </div>
-              <div role="group" aria-label="Status das atividades" className={workspaceSegment}>
-                {([['todos', 'Todas'], ['planejado', 'Planejadas'], ['realizado', 'Realizadas']] as const).map(([status, label]) => (
-                  <button key={status} type="button" aria-pressed={listStatusFilter === status}
-                    className={workspaceSegmentItem(listStatusFilter === status)} onClick={() => setListStatusFilter(status)}>{label}</button>
+              <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1 shadow-sm flex gap-0.5">
+                {(['todos', 'planejado', 'realizado'] as const).map(f => (
+                  <button
+                    key={f}
+                    onClick={() => setListStatusFilter(f)}
+                    className={`px-3 py-1.5 rounded-xl text-2xs font-black uppercase tracking-widest transition-all ${
+                      listStatusFilter === f ? 'bg-zinc-800 dark:bg-zinc-600 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    {f}
+                  </button>
                 ))}
               </div>
-            </div>
-          ) : (
-            <div className={`${workspacePanel} flex items-center gap-1 px-1`}>
-              <button type="button" aria-label="Período anterior" onClick={() => handleNavigate(-1)} className={workspaceAction}>
-                <ChevronLeft size={15} aria-hidden="true" />
-              </button>
-              <span className="min-w-24 text-center text-xs font-semibold tabular-nums">{getTitle()}</span>
-              <button type="button" aria-label="Próximo período" onClick={() => handleNavigate(1)} className={workspaceAction}>
-                <ChevronRight size={15} aria-hidden="true" />
-              </button>
-            </div>
+            </>
+          )}
+
+          {viewMode !== 'lista' && (
+          <div className="flex items-center gap-3 bg-white dark:bg-zinc-900 px-4 py-2 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <button onClick={() => handleNavigate(-1)} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-bold transition-colors">◀</button>
+            <span className="font-black text-2xs uppercase tracking-widest min-w-[120px] text-center dark:text-white">{getTitle()}</span>
+            <button onClick={() => handleNavigate(1)} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-bold transition-colors">▶</button>
+          </div>
           )}
         </div>
       </header>
@@ -1296,11 +1327,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col md:flex-row">
             <div className="w-full md:w-5/12 bg-zinc-50 dark:bg-zinc-800/50 p-8 border-r border-zinc-200 dark:border-zinc-700 overflow-y-auto max-h-[80vh]">
-              <h4 className="text-[10px] font-black text-zinc-400 uppercase mb-6 tracking-widest">Logs do Dia</h4>
+              <h4 className="text-2xs font-black text-zinc-400 uppercase mb-6 tracking-widest">Logs do Dia</h4>
               <div className="space-y-3">
                 {tasksForSelectedDay.map(task => (
-                  <div 
-                    key={task.id} 
+                  <div
+                    key={task.id}
                     onClick={() => {
                       if (task.isSimuladoVirtual) {
                         alert(`Simulado: ${task.name}\nDuração: ${task.durationInMinutes} min\nQuestões: ${task.questionsCorrect}/${task.questionsDone} acertos`);
@@ -1358,18 +1389,18 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     className={`p-4 rounded-[1.5rem] border cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group relative ${
                       task.isSimuladoVirtual
                         ? 'border-amber-400 bg-amber-500/10 text-amber-900 dark:text-amber-250 shadow-sm'
-                        : editingTask?.id === task.id 
-                          ? 'bg-blue-50 border-blue-300 dark:bg-blue-950/20 dark:border-blue-800' 
+                        : editingTask?.id === task.id
+                          ? 'bg-blue-50 border-blue-300 dark:bg-blue-950/20 dark:border-blue-800'
                           : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700'
                     }`}
                   >
                     {!task.isSimuladoVirtual && (
-                      <button 
-                        onClick={(e) => { 
-                          e.stopPropagation(); 
-                          handleDelete(task.id); 
-                          if (editingTask?.id === task.id) setEditingTask(null); 
-                        }} 
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(task.id);
+                          if (editingTask?.id === task.id) setEditingTask(null);
+                        }}
                         className="absolute top-2 right-2 text-zinc-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all"
                       >
                         ✕
@@ -1378,18 +1409,18 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     {(() => {
                       const modalConcursoName = getTaskConcursoName(task);
                       return modalConcursoName ? (
-                        <span className="text-[8px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 truncate block mb-0.5">
+                        <span className="text-2xs font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 truncate block mb-0.5">
                           {modalConcursoName}
                         </span>
                       ) : null;
                     })()}
-                    <p className="text-[8px] font-black uppercase text-zinc-900 dark:text-zinc-100 mb-1 flex justify-between items-center">
+                    <p className="text-2xs font-black uppercase text-zinc-900 dark:text-zinc-100 mb-1 flex justify-between items-center">
                       <span>{task.isSimuladoVirtual ? 'SIMULADO' : task.activityType}</span>
-                      <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full ${
+                      <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
                         task.isSimuladoVirtual
                           ? 'bg-amber-150 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400 font-black'
-                          : task.status === 'realizado' 
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400' 
+                          : task.status === 'realizado'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400'
                             : 'bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400'
                       }`}>
                         {task.isSimuladoVirtual ? 'Realizado' : (task.status === 'realizado' ? 'Realizado' : 'Planejado')}
@@ -1399,10 +1430,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       {task.isSimuladoVirtual ? task.name : (lookupSubjects.find(s => s.id === task.subjectId)?.name || <span className="text-rose-400 italic">Desconhecida</span>)}
                     </h5>
                     {task.questionsDone !== undefined && (
-                      <p className="text-[9px] text-zinc-400 mt-1 font-bold">{task.questionsCorrect}/{task.questionsDone} Questões</p>
+                      <p className="text-2xs text-zinc-400 mt-1 font-bold">{task.questionsCorrect}/{task.questionsDone} Questões</p>
                     )}
                     {task.durationInMinutes !== undefined && task.durationInMinutes > 0 && (
-                      <p className="text-[9px] text-zinc-400 font-bold">{task.durationInMinutes} min</p>
+                      <p className="text-2xs text-zinc-400 font-bold">{task.durationInMinutes} min</p>
                     )}
                       {(() => {
                         const links = getTaskAllLinks(task);
@@ -1416,7 +1447,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="px-2 py-0.5 rounded-md text-[8px] font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-150 dark:hover:bg-indigo-900/40 transition-colors flex items-center gap-1 cursor-pointer"
+                                className="px-2 py-0.5 rounded-md text-2xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-150 dark:hover:bg-indigo-900/40 transition-colors flex items-center gap-1 cursor-pointer"
                                 title={link}
                               >
                                 <ExternalLink size={8} /> Caderno {idx + 1}
@@ -1439,8 +1470,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               </div>
 
               {editingTask && (
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => {
                     setEditingTask(null);
                     setFormData({
@@ -1462,7 +1493,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 </button>
               )}
 
-              <form 
+              <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSave();
@@ -1483,7 +1514,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 className="space-y-4"
               >
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase mb-2 block">Tipo de Atividade (Selecione uma ou mais)</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase mb-2 block">Tipo de Atividade (Selecione uma ou mais)</label>
                   <div className="flex flex-wrap gap-2">
                     {['Leitura', 'Questões', 'Flashcards', 'Aula', 'Simulado', 'Revisão', 'Aulão de Revisão'].map(type => {
                       const isSelected = formData.activityTypes.includes(type);
@@ -1500,7 +1531,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                               setFormData({ ...formData, activityTypes: next });
                             }
                           }}
-                          className={`px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase transition-all border ${
+                          className={`px-3 py-1.5 rounded-xl text-2xs font-bold uppercase transition-all border ${
                             isSelected
                               ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent shadow-sm'
                               : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800'
@@ -1514,7 +1545,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 </div>
                 {formData.activityTypes.includes('Aulão de Revisão') ? (
                   <div>
-                    <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Disciplinas (Selecione uma ou mais)</label>
+                    <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Disciplinas (Selecione uma ou mais)</label>
                     <div className="max-h-40 overflow-y-auto space-y-2 p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none custom-scrollbar">
                       {subjects.map(s => {
                         const isChecked = (formData.subjectIds || []).includes(s.id);
@@ -1540,7 +1571,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   </div>
                 ) : (
                   <div>
-                    <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Disciplina</label>
+                    <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Disciplina</label>
                     <select value={formData.subjectId} onChange={(e) => setFormData({ ...formData, subjectId: e.target.value, subjectIds: e.target.value ? [e.target.value] : [], topicIds: [] })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none text-sm dark:text-white">
                       <option value="">Selecione...</option>
                       {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -1549,7 +1580,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 )}
                 {!formData.activityTypes.includes('Aulão de Revisão') && formData.subjectId && (
                   <div className="animate-in fade-in slide-in-from-top-2">
-                    <label className="text-[10px] font-bold text-zinc-400 uppercase mb-1.5 block font-mono">Assunto / Tópico (Selecione vários)</label>
+                    <label className="text-2xs font-bold text-zinc-400 uppercase mb-1.5 block font-mono">Assunto / Tópico (Selecione vários)</label>
                     <div className="max-h-40 overflow-y-auto space-y-2 p-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/50 dark:border-zinc-800/80 rounded-2xl outline-none focus:ring-zinc-500 custom-scrollbar">
                       <label className="flex items-center gap-2.5 text-xs font-bold dark:text-white cursor-pointer select-none hover:opacity-85 py-0.5">
                         <input
@@ -1578,8 +1609,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                               checked={isChecked}
                               onChange={() => {
                                 const current = formData.topicIds;
-                                const next = isChecked 
-                                  ? current.filter(id => id !== t.id) 
+                                const next = isChecked
+                                  ? current.filter(id => id !== t.id)
                                   : [...current, t.id];
                                 setFormData({ ...formData, topicIds: next });
                               }}
@@ -1587,7 +1618,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                             />
                             <span>
                               {t.order !== undefined && (
-                                <span className="text-[10px] text-zinc-400 mr-1 font-black">{t.order}.</span>
+                                <span className="text-2xs text-zinc-400 mr-1 font-black">{t.order}.</span>
                               )}
                               {t.title}
                             </span>
@@ -1597,14 +1628,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     </div>
                   </div>
                 )}
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Duração (min)</label>
+                    <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Duração (min)</label>
                     <input type="number" placeholder="Duração" value={formData.duration} onChange={(e) => setFormData({ ...formData, duration: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none text-sm dark:text-white" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Status</label>
+                    <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Status</label>
                     <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value as any })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none text-sm dark:text-white">
                       <option value="planejado">Planejado</option>
                       <option value="realizado">Realizado</option>
@@ -1615,11 +1646,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 {(formData.activityTypes.includes('Questões') || formData.activityTypes.includes('Flashcards') || formData.activityTypes.includes('Revisão')) && (
                   <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-2">
                     <div>
-                      <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Total Questões</label>
+                      <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Total Questões</label>
                       <input type="number" placeholder="Ex: 20" value={formData.questionsDone} onChange={(e) => setFormData({ ...formData, questionsDone: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none text-sm dark:text-white" />
                     </div>
                     <div>
-                      <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Acertos</label>
+                      <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Acertos</label>
                       <input
                         type="number"
                         placeholder="Ex: 18"
@@ -1641,14 +1672,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
 
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase mb-1 block">Anotações</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase mb-1 block">Anotações</label>
                   <textarea placeholder="Observações sobre o estudo..." value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border rounded-2xl outline-none text-sm dark:text-white h-20 resize-none" />
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={isSavingActivity || (formData.activityTypes.includes('Aulão de Revisão') ? (formData.subjectIds || []).length === 0 : !formData.subjectId)}
-                  className="w-full py-4 bg-zinc-900 dark:bg-zinc-700 text-white rounded-2xl text-[10px] font-black uppercase shadow-lg disabled:opacity-30 active:scale-95 transition-all mt-4"
+                  className="w-full py-4 bg-zinc-900 dark:bg-zinc-700 text-white rounded-2xl text-2xs font-black uppercase shadow-lg disabled:opacity-30 active:scale-95 transition-all mt-4"
                 >
                   {isSavingActivity ? 'Salvando…' : editingTask ? 'Salvar Alterações' : 'Salvar no Planner'}
                 </button>

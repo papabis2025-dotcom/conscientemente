@@ -386,11 +386,11 @@ const Dashboard: React.FC<DashboardProps> = ({
   const filteredSessions = useMemo(() => {
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    
+
     return relevantSessions.filter(s => {
       const sDateStr = getLocalSessionDate(s.date);
       if (!sDateStr) return false;
-      
+
       if (dashboardPeriod === 'semana') {
         const start = new Date(today);
         start.setDate(today.getDate() - 6);
@@ -414,7 +414,7 @@ const Dashboard: React.FC<DashboardProps> = ({
   const filteredSimulados = useMemo(() => {
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    
+
     return simulados.filter(s => {
       if (selectedConcursoId !== 'all') {
         const activeC = concursos.find(c => c.id === selectedConcursoId);
@@ -431,7 +431,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
       const sDateStr = getLocalSessionDate(s.date);
       if (!sDateStr) return false;
-      
+
       if (dashboardPeriod === 'semana') {
         const start = new Date(today);
         start.setDate(today.getDate() - 6);
@@ -591,7 +591,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           sched.subjectId === s.id &&
           sched.topicId === t.id &&
           sched.activityType && (
-            sched.activityType.toLowerCase().includes('revisão') || 
+            sched.activityType.toLowerCase().includes('revisão') ||
             sched.activityType.toLowerCase().includes('revisao')
           )
         );
@@ -606,8 +606,8 @@ const Dashboard: React.FC<DashboardProps> = ({
   }, [activeConcurso, sessions, scheduledStudies]);
 
   const progressGlobal = useMemo(() => {
-    const list = selectedEducationLevel === 'all' 
-      ? concursos 
+    const list = selectedEducationLevel === 'all'
+      ? concursos
       : concursos.filter(c => c.educationLevel === selectedEducationLevel);
 
     let completed = 0;
@@ -623,7 +623,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             sched.subjectId === s.id &&
             sched.topicId === t.id &&
             sched.activityType && (
-              sched.activityType.toLowerCase().includes('revisão') || 
+              sched.activityType.toLowerCase().includes('revisão') ||
               sched.activityType.toLowerCase().includes('revisao')
             )
           );
@@ -686,10 +686,10 @@ const Dashboard: React.FC<DashboardProps> = ({
         }
       });
 
-      const finalData = dataMap.map(d => ({ 
-        ...d, 
-        h: parseFloat(d.h.toFixed(2)), 
-        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0 
+      const finalData = dataMap.map(d => ({
+        ...d,
+        h: parseFloat(d.h.toFixed(2)),
+        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0
       }));
       return { weeklyData: finalData, weeklyQuestionsData: finalData, weeklyAccuracyData: finalData };
     }
@@ -717,7 +717,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         const sDateStr = getLocalSessionDate(s.date);
         if (!sDateStr) return;
         const [sYear, sMonth, sDay] = sDateStr.split('-').map(Number);
-        
+
         if (sYear === today.getFullYear() && sMonth - 1 === today.getMonth()) {
           const weekIndex = Math.floor((sDay - 1 + firstDayOfWeek) / 7);
           if (weekIndex < weeksInMonth) {
@@ -733,7 +733,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         const sDateStr = getLocalSessionDate(s.date);
         if (!sDateStr) return;
         const [sYear, sMonth, sDay] = sDateStr.split('-').map(Number);
-        
+
         if (sYear === today.getFullYear() && sMonth - 1 === today.getMonth()) {
           const weekIndex = Math.floor((sDay - 1 + firstDayOfWeek) / 7);
           if (weekIndex < weeksInMonth) {
@@ -747,10 +747,10 @@ const Dashboard: React.FC<DashboardProps> = ({
         }
       });
 
-      const finalData = dataMap.map(d => ({ 
-        ...d, 
-        h: parseFloat(d.h.toFixed(2)), 
-        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0 
+      const finalData = dataMap.map(d => ({
+        ...d,
+        h: parseFloat(d.h.toFixed(2)),
+        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0
       }));
       return { weeklyData: finalData, weeklyQuestionsData: finalData, weeklyAccuracyData: finalData };
     }
@@ -766,7 +766,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         const sDateStr = getLocalSessionDate(s.date);
         if (!sDateStr) return;
         const [sYear, sMonth] = sDateStr.split('-').map(Number);
-        
+
         if (sYear === currentYear) {
           const monthIdx = sMonth - 1;
           dataMap[monthIdx].h += (Number(s.durationInMinutes) || 0) / 60;
@@ -780,7 +780,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         const sDateStr = getLocalSessionDate(s.date);
         if (!sDateStr) return;
         const [sYear, sMonth] = sDateStr.split('-').map(Number);
-        
+
         if (sYear === currentYear) {
           const monthIdx = sMonth - 1;
           const simDone = (s.results || []).reduce((a, r) => a + r.done, 0);
@@ -792,10 +792,10 @@ const Dashboard: React.FC<DashboardProps> = ({
         }
       });
 
-      const finalData = dataMap.map(d => ({ 
-        ...d, 
-        h: parseFloat(d.h.toFixed(2)), 
-        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0 
+      const finalData = dataMap.map(d => ({
+        ...d,
+        h: parseFloat(d.h.toFixed(2)),
+        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0
       }));
       return { weeklyData: finalData, weeklyQuestionsData: finalData, weeklyAccuracyData: finalData };
     }
@@ -804,7 +804,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       // Sempre view: month-by-month from chartStartDate to today
       const dataMap: { n: string; h: number; q: number; correct: number; done: number; year: number; month: number }[] = [];
       const today = new Date();
-      
+
       let current = new Date(chartStartDate.getFullYear(), chartStartDate.getMonth(), 1);
       let loopLimit = 0;
       while (current <= today && loopLimit < 120) {
@@ -812,7 +812,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         const mIdx = current.getMonth();
         const yVal = current.getFullYear();
         const label = `${String(mIdx + 1).padStart(2, '0')}/${String(yVal).slice(-2)}`;
-        
+
         dataMap.push({
           n: label,
           h: 0,
@@ -822,7 +822,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           year: yVal,
           month: mIdx
         });
-        
+
         current.setMonth(current.getMonth() + 1);
       }
 
@@ -859,10 +859,10 @@ const Dashboard: React.FC<DashboardProps> = ({
         }
       });
 
-      const finalData = dataMap.map(d => ({ 
-        ...d, 
-        h: parseFloat(d.h.toFixed(2)), 
-        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0 
+      const finalData = dataMap.map(d => ({
+        ...d,
+        h: parseFloat(d.h.toFixed(2)),
+        acc: d.done > 0 ? Math.min(100, Math.round((d.correct / d.done) * 100)) : 0
       }));
       return { weeklyData: finalData, weeklyQuestionsData: finalData, weeklyAccuracyData: finalData };
     }
@@ -956,7 +956,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
               <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: sessionColorHex }} />
-                <span className="text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
                   Questões
                 </span>
               </div>
@@ -990,13 +990,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: sessionColorHex }}>
                     {sessionAccuracy}%
                   </span>
-                  <span className="text-[8px] sm:text-[8.5px] font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
+                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
                     {sessionsCorrect}/{sessionsDone}
                   </span>
                 </div>
               </div>
 
-              <span className="text-[8.5px] font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
+              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
                 {sessionsDone > 0 ? `${sessionsDone} resolvidas` : 'Sem dados'}
               </span>
             </div>
@@ -1005,7 +1005,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/70 shadow-2xs transition-all hover:border-indigo-300 dark:hover:border-indigo-700/80">
               <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-0.5 rounded-full bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: globalColorHex }} />
-                <span className="text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Geral
                 </span>
               </div>
@@ -1039,13 +1039,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: globalColorHex }}>
                     {globalAccuracy}%
                   </span>
-                  <span className="text-[8px] sm:text-[8.5px] font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
+                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
                     {generalCorrect}/{generalDone}
                   </span>
                 </div>
               </div>
 
-              <span className="text-[8.5px] font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
+              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
                 {generalDone > 0 ? `${generalDone} resolvidas` : 'Sem dados'}
               </span>
             </div>
@@ -1054,7 +1054,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
               <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: simColorHex }} />
-                <span className="text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
                   Simulados
                 </span>
               </div>
@@ -1088,13 +1088,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: simColorHex }}>
                     {simAccuracy}%
                   </span>
-                  <span className="text-[8px] sm:text-[8.5px] font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
+                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
                     {simCorrect}/{simDone}
                   </span>
                 </div>
               </div>
 
-              <span className="text-[8.5px] font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
+              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
                 {simDone > 0 ? `${simDone} questões` : 'Sem dados'}
               </span>
             </div>
@@ -1110,7 +1110,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           return (
             <div className="flex flex-col items-center justify-center h-full opacity-60 space-y-2 py-4">
               <div className="text-zinc-500 animate-pulse"><BookOpen className="w-6 h-6" /></div>
-              <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 text-center uppercase tracking-wide">
+              <p className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 text-center uppercase tracking-wide">
                 Nenhuma disciplina ou assunto estudado ainda.
               </p>
             </div>
@@ -1123,7 +1123,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex flex-col gap-1.5 min-h-0">
               <div className="flex items-center justify-center gap-1.5 py-1 px-2.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 shrink-0 mx-auto w-full text-center">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span className="text-[8.5px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 text-center">
+                <span className="text-2xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 text-center">
                   Melhor Desempenho
                 </span>
               </div>
@@ -1131,42 +1131,42 @@ const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex flex-col gap-1.5 flex-1 min-h-0 justify-between">
                 {bestSub ? (
                   <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-150/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
-                    <span className="text-[7.5px] font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
+                    <span className="text-2xs font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
                       Disciplina
                     </span>
-                    <h5 className="text-[10px] font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={bestSub.name}>
+                    <h5 className="text-2xs font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={bestSub.name}>
                       {bestSub.name}
                     </h5>
-                    <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
+                    <span className="text-2xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
                       {bestSub.accuracy}% acerto
                     </span>
                   </div>
                 ) : (
                   <div className="border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px]">
-                    <span className="text-[7.5px] font-bold uppercase tracking-wider text-zinc-400 text-center">Disciplina</span>
-                    <span className="text-[8.5px] text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
+                    <span className="text-2xs font-bold uppercase tracking-wider text-zinc-400 text-center">Disciplina</span>
+                    <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
                   </div>
                 )}
 
                 {bestTop ? (
                   <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-150/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
-                    <span className="text-[7.5px] font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
+                    <span className="text-2xs font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
                       Assunto
                     </span>
-                    <h5 className="text-[9.5px] font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={bestTop.title}>
+                    <h5 className="text-2xs font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={bestTop.title}>
                       {bestTop.title}
                     </h5>
-                    <p className="text-[7.5px] text-zinc-400 dark:text-zinc-500 truncate w-full leading-none mt-0.5 text-center px-1">
+                    <p className="text-2xs text-zinc-400 dark:text-zinc-500 truncate w-full leading-none mt-0.5 text-center px-1">
                       {bestTop.subjectName}
                     </p>
-                    <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
+                    <span className="text-2xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
                       {bestTop.accuracy}% acerto
                     </span>
                   </div>
                 ) : (
                   <div className="border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px]">
-                    <span className="text-[7.5px] font-bold uppercase tracking-wider text-zinc-400 text-center">Assunto</span>
-                    <span className="text-[8.5px] text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
+                    <span className="text-2xs font-bold uppercase tracking-wider text-zinc-400 text-center">Assunto</span>
+                    <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
                   </div>
                 )}
               </div>
@@ -1176,7 +1176,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex flex-col gap-1.5 min-h-0">
               <div className="flex items-center justify-center gap-1.5 py-1 px-2.5 rounded-full bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/25 shrink-0 mx-auto w-full text-center">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span className="text-[8.5px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 text-center">
+                <span className="text-2xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 text-center">
                   Requer Atenção (Pior)
                 </span>
               </div>
@@ -1184,42 +1184,42 @@ const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex flex-col gap-1.5 flex-1 min-h-0 justify-between">
                 {worstSub ? (
                   <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-150/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
-                    <span className="text-[7.5px] font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
+                    <span className="text-2xs font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
                       Disciplina
                     </span>
-                    <h5 className="text-[10px] font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={worstSub.name}>
+                    <h5 className="text-2xs font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={worstSub.name}>
                       {worstSub.name}
                     </h5>
-                    <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 dark:bg-rose-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
+                    <span className="text-2xs font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 dark:bg-rose-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
                       {worstSub.accuracy}% acerto
                     </span>
                   </div>
                 ) : (
                   <div className="border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px]">
-                    <span className="text-[7.5px] font-bold uppercase tracking-wider text-zinc-400 text-center">Disciplina</span>
-                    <span className="text-[8.5px] text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
+                    <span className="text-2xs font-bold uppercase tracking-wider text-zinc-400 text-center">Disciplina</span>
+                    <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
                   </div>
                 )}
 
                 {worstTop ? (
                   <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-150/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
-                    <span className="text-[7.5px] font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
+                    <span className="text-2xs font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
                       Assunto
                     </span>
-                    <h5 className="text-[9.5px] font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={worstTop.title}>
+                    <h5 className="text-2xs font-black text-zinc-800 dark:text-zinc-100 truncate w-full mt-1 leading-tight text-center px-1" title={worstTop.title}>
                       {worstTop.title}
                     </h5>
-                    <p className="text-[7.5px] text-zinc-400 dark:text-zinc-500 truncate w-full leading-none mt-0.5 text-center px-1">
+                    <p className="text-2xs text-zinc-400 dark:text-zinc-500 truncate w-full leading-none mt-0.5 text-center px-1">
                       {worstTop.subjectName}
                     </p>
-                    <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 dark:bg-rose-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
+                    <span className="text-2xs font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 dark:bg-rose-500/20 px-2 py-0.5 rounded-full mt-1 text-center">
                       {worstTop.accuracy}% acerto
                     </span>
                   </div>
                 ) : (
                   <div className="border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px]">
-                    <span className="text-[7.5px] font-bold uppercase tracking-wider text-zinc-400 text-center">Assunto</span>
-                    <span className="text-[8.5px] text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
+                    <span className="text-2xs font-bold uppercase tracking-wider text-zinc-400 text-center">Assunto</span>
+                    <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold mt-0.5 text-center">Sem dados</span>
                   </div>
                 )}
               </div>
@@ -1234,31 +1234,31 @@ const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex items-center gap-0.5 bg-zinc-50 dark:bg-zinc-800/50 p-0.5 rounded-lg">
                 <button
                   onClick={() => setActiveWeeklyTab('hours')}
-                  className={`py-0.5 px-2 rounded-md text-[9px] font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'hours' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'hours' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
                 >
                   Tempo
                 </button>
                 <button
                   onClick={() => setActiveWeeklyTab('questions')}
-                  className={`py-0.5 px-2 rounded-md text-[9px] font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
                 >
                   Questões
                 </button>
                 <button
                   onClick={() => setActiveWeeklyTab('desempenho')}
-                  className={`py-0.5 px-2 rounded-md text-[9px] font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'desempenho' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'desempenho' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
                 >
                   Desempenho
                 </button>
               </div>
               {/* Indicador de fonte de dados */}
               {activeWeeklyTab === 'hours' && (
-                <span className="text-[8px] font-bold text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800/60 px-1.5 py-0.5 rounded-md" title="Tempo de simulados não é computado nesta visão — apenas sessões de estudo">
+                <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800/60 px-1.5 py-0.5 rounded-md" title="Tempo de simulados não é computado nesta visão — apenas sessões de estudo">
                   apenas estudo
                 </span>
               )}
               {(activeWeeklyTab === 'questions' || activeWeeklyTab === 'desempenho') && (
-                <span className="text-[8px] font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-1.5 py-0.5 rounded-md border border-purple-200/50 dark:border-purple-800/50" title="Questões e acertos de simulados são incluídos nesta visão">
+                <span className="text-2xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-1.5 py-0.5 rounded-md border border-purple-200/50 dark:border-purple-800/50" title="Questões e acertos de simulados são incluídos nesta visão">
                   incl. simulados
                 </span>
               )}
@@ -1410,10 +1410,10 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <Target size={13} strokeWidth={2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
+                  <p className="text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
                     {isExamPast ? 'Prova Realizada' : 'Dias p/ Prova'}
                   </p>
-                  <p className="text-[9px] font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
+                  <p className="text-2xs font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
                     {activeConcurso?.targetDate ? new Date(activeConcurso.targetDate).toLocaleDateString('pt-BR') : 'Data não definida'}
                   </p>
                 </div>
@@ -1430,10 +1430,10 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <Calendar size={13} strokeWidth={2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
+                  <p className="text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
                     Dias de Curso
                   </p>
-                  <p className="text-[9px] font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
+                  <p className="text-2xs font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
                     {activeConcurso?.startDate ? `Desde ${new Date(activeConcurso.startDate).toLocaleDateString('pt-BR')}` : 'Início'}
                   </p>
                 </div>
@@ -1450,7 +1450,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <BookOpen size={12} strokeWidth={2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">Disciplinas</p>
+                  <p className="text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">Disciplinas</p>
                   <p className="text-xs font-black text-zinc-800 dark:text-zinc-100 mt-0.5 leading-none">{subjectsCount}</p>
                 </div>
               </div>
@@ -1460,7 +1460,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <FileText size={12} strokeWidth={2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">Assuntos</p>
+                  <p className="text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">Assuntos</p>
                   <p className="text-xs font-black text-zinc-800 dark:text-zinc-100 mt-0.5 leading-none">{topicsCount}</p>
                 </div>
               </div>
@@ -1473,10 +1473,10 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <Clock size={13} strokeWidth={2} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
+                  <p className="text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400 leading-none">
                     Tempo de Estudo
                   </p>
-                  <p className="text-[9px] font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
+                  <p className="text-2xs font-medium text-zinc-400 dark:text-zinc-500 truncate mt-0.5 leading-none">
                     {relevantSessions.length} sessões realizadas
                   </p>
                 </div>
@@ -1496,19 +1496,19 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center gap-1 mb-2 bg-zinc-50 dark:bg-zinc-800/50 p-1 rounded-lg shrink-0">
               <button
                 onClick={() => setActiveAnalysisTab('questions')}
-                className={`flex-1 py-1 px-2 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
               >
                 Questões
               </button>
               <button
                 onClick={() => setActiveAnalysisTab('time')}
-                className={`flex-1 py-1 px-2 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'time' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'time' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
               >
                 Tempo
               </button>
               <button
                 onClick={() => setActiveAnalysisTab('performance')}
-                className={`flex-1 py-1 px-2 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'performance' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'performance' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
               >
                 Desempenho
               </button>
@@ -1622,13 +1622,13 @@ const Dashboard: React.FC<DashboardProps> = ({
               <div>
                 <h4 className="text-xs font-black uppercase tracking-tight text-zinc-900 dark:text-white flex items-center gap-1.5">
                   Flashcards
-                  <span className="text-[9px] font-mono font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-200/50">
+                  <span className="text-2xs font-mono font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-200/50">
                     FSRS 4.5
                   </span>
                 </h4>
-                <p className="text-[10px] text-zinc-400">Repetição Espaçada</p>
+                <p className="text-2xs text-zinc-400">Repetição Espaçada</p>
               </div>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+              <span className={`text-2xs font-black uppercase px-2 py-0.5 rounded-full ${
                 totalDue > 0 ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400' : 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
               }`}>
                 {totalDue > 0 ? `${totalDue} pendentes` : 'Em dia'}
@@ -1638,20 +1638,20 @@ const Dashboard: React.FC<DashboardProps> = ({
             {/* 3 COLUNAS DO ANKI: NOVO, APRENDER, REVISAR */}
             <div className="grid grid-cols-3 gap-2">
               <div className="p-2.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 text-center">
-                <span className="text-[9px] font-bold uppercase text-blue-600 dark:text-blue-400 block mb-0.5">Novo</span>
+                <span className="text-2xs font-bold uppercase text-blue-600 dark:text-blue-400 block mb-0.5">Novo</span>
                 <span className="text-base font-black text-blue-600 dark:text-blue-400 font-mono">{newCount}</span>
               </div>
               <div className="p-2.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40 text-center">
-                <span className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400 block mb-0.5">Aprender</span>
+                <span className="text-2xs font-bold uppercase text-rose-600 dark:text-rose-400 block mb-0.5">Aprender</span>
                 <span className="text-base font-black text-rose-600 dark:text-rose-400 font-mono">{learningCount}</span>
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 text-center">
-                <span className="text-[9px] font-bold uppercase text-emerald-600 dark:text-emerald-400 block mb-0.5">Revisar</span>
+                <span className="text-2xs font-bold uppercase text-emerald-600 dark:text-emerald-400 block mb-0.5">Revisar</span>
                 <span className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">{dueCount}</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 px-1 font-medium">
+            <div className="flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400 px-1 font-medium">
               <span>Coleção: <strong className="text-zinc-700 dark:text-zinc-200 font-mono">{totalCount}</strong></span>
               <span>Revisados hoje: <strong className="text-zinc-700 dark:text-zinc-200 font-mono">{reviewedToday}</strong></span>
             </div>
@@ -1678,22 +1678,22 @@ const Dashboard: React.FC<DashboardProps> = ({
           {selectedConcursoId === 'all' ? (
             <>
               <Trophy size={14} className="text-amber-500 shrink-0" />
-              <span className="text-[10px] font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title="Visão Global">
+              <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title="Visão Global">
                 Visão Global
               </span>
               <VerticalTicksProgress percentage={progressGlobal} activeColorClass="bg-amber-500 dark:bg-amber-400" />
-              <span className="text-[10px] text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
+              <span className="text-2xs text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
                 {progressGlobal}%
               </span>
             </>
           ) : (
             <>
               <BookOpen size={14} className="text-zinc-400 shrink-0" />
-              <span className="text-[10px] font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title={activeConcurso?.name || ''}>
+              <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title={activeConcurso?.name || ''}>
                 {activeConcurso?.name || 'Curso'}
               </span>
               <VerticalTicksProgress percentage={progressEdital} activeColorClass="bg-indigo-600 dark:bg-indigo-400" />
-              <span className="text-[10px] text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
+              <span className="text-2xs text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
                 {progressEdital}%
               </span>
             </>
@@ -1727,7 +1727,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                     : 'text-zinc-400 dark:text-zinc-500 shrink-0'
                 }
               />
-              <span className="text-[11px] font-black uppercase tracking-wide truncate max-w-[100px] sm:max-w-[140px]">
+              <span className="text-xs font-black uppercase tracking-wide truncate max-w-[100px] sm:max-w-[140px]">
                 {EDUCATION_LEVEL_OPTIONS.find(o => o.value === selectedEducationLevel)?.label || 'Escolaridade'}
               </span>
               <ChevronDown
@@ -1739,7 +1739,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             {/* Menu Dropdown de Escolaridade com alta legibilidade e contraste impecável */}
             {showEducationDropdown && selectedConcursoId === 'all' && (
               <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3.5 py-2 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 mb-1 flex items-center justify-between">
+                <div className="px-3.5 py-2 text-2xs font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 mb-1 flex items-center justify-between">
                   <span>Nível de Escolaridade</span>
                   <GraduationCap size={13} className="text-indigo-500" />
                 </div>
@@ -1774,7 +1774,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         <div className="flex items-center gap-4">
           {/* Period selector */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-sm">
-            <span className="text-[10px] font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest">Período:</span>
+            <span className="text-2xs font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest">Período:</span>
             <select
               value={dashboardPeriod}
               onChange={(e) => setDashboardPeriod(e.target.value as any)}
@@ -1787,14 +1787,14 @@ const Dashboard: React.FC<DashboardProps> = ({
             </select>
           </div>
 
-          
-          <button onClick={() => setShowWidgetManager(true)} className="px-4 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 flex items-center gap-1.5 shadow-sm">
+
+          <button onClick={() => setShowWidgetManager(true)} className="px-4 py-2.5 rounded-2xl text-2xs font-black uppercase tracking-widest bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 flex items-center gap-1.5 shadow-sm">
             <Eye size={12} /> Gerenciar Widgets
           </button>
           <button onClick={() => {
             setIsEditMode(!isEditMode);
             onToggleReorderMode?.(!isEditMode);
-          }} className={`px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50'}`}>
+          }} className={`px-5 py-2.5 rounded-2xl text-2xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50'}`}>
             {isEditMode ? 'Salvar Painel' : 'Ajustar Layout'}
           </button>
         </div>
@@ -1826,7 +1826,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               className={`${sizeClass} ${heightClass} ${widget.isVisible ? 'opacity-100' : 'opacity-40'} bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm relative group hover:shadow-md transition-all duration-300 flex flex-col ${isEditMode ? 'cursor-move ring-2 ring-emerald-500/20' : ''} ${draggedWidgetIndex === index ? 'opacity-50 scale-95' : ''}`}
             >
               <div className="flex justify-between items-center mb-3 shrink-0">
-                <h4 className="text-[10px] font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-widest bg-zinc-50 dark:bg-zinc-800/50 px-2.5 py-1 rounded-full">{widget.id === 'flashcards_overview' ? 'Flashcards' : widget.id === 'study_frequency' ? 'Disciplina e Assunto' : widget.title}</h4>
+                <h4 className="text-2xs font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-widest bg-zinc-50 dark:bg-zinc-800/50 px-2.5 py-1 rounded-full">{widget.id === 'flashcards_overview' ? 'Flashcards' : widget.id === 'study_frequency' ? 'Disciplina e Assunto' : widget.title}</h4>
                 <div className="flex gap-2 items-center">
                   {!isEditMode && ['weekly_chart', 'unified_subject_analysis'].includes(widget.id) && (
                     <button
@@ -1849,7 +1849,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   {isEditMode && (
                     <div className="flex gap-2">
                       {widget.id !== 'general_summary' && (
-                        <button onClick={() => cycleSize(widget.id)} className="bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-tight text-zinc-500">Tam: {widget.size}</button>
+                        <button onClick={() => cycleSize(widget.id)} className="bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-lg text-2xs font-bold uppercase tracking-tight text-zinc-500">Tam: {widget.size}</button>
                       )}
                       <button onClick={() => setWidgets(prev => prev.map(w => w.id === widget.id ? { ...w, isVisible: !w.isVisible } : w))} className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-300">{widget.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}</button>
                     </div>
@@ -1880,7 +1880,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-xs font-bold text-zinc-700 dark:text-zinc-200">{w.title}</span>
                   <button
                     onClick={() => setWidgets(prev => prev.map(item => item.id === w.id ? { ...item, isVisible: !item.isVisible } : item))}
-                    className={`px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1 rounded-xl text-2xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                       w.isVisible
                         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
                         : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400'

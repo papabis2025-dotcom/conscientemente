@@ -16,12 +16,12 @@ export interface HealthActivity {
   date: string;
   timeInMinutes?: number | null;
   status?: 'realizado' | 'planejado';
-  
+
   // Cardio
   distanceKm?: number | null;
   pace?: string | null;
   level?: CardioLevel | null;
-  
+
   // Musculação
   muscles?: MuscleGroup[] | null;
 }
@@ -152,7 +152,7 @@ const SaudeApp: React.FC = () => {
         let parsed = JSON.parse(saved) as SaudeWidgetState[];
         // Ensure exercise_volume is 'wide'
         parsed = parsed.map(w => w.id === 'exercise_volume' ? { ...w, size: 'wide' } : w);
-        
+
         // If sleep_performance is not present, insert it right after exercise_volume
         if (!parsed.some((w: any) => w.id === 'sleep_performance')) {
           const volIndex = parsed.findIndex((w: any) => w.id === 'exercise_volume');
@@ -206,13 +206,13 @@ const SaudeApp: React.FC = () => {
           const parsed = JSON.parse(savedTypes);
           setActivityTypes(prev => JSON.stringify(prev) === savedTypes ? prev : parsed);
         }
-        
+
         const savedMuscles = localStorage.getItem('cn_saude_muscle_groups');
         if (savedMuscles) {
           const parsed = JSON.parse(savedMuscles);
           setMuscleGroups(prev => JSON.stringify(prev) === savedMuscles ? prev : parsed);
         }
-        
+
         const savedLayout = localStorage.getItem('cn_saude_dashboard_layout');
         if (savedLayout) {
           const parsed = JSON.parse(savedLayout);
@@ -245,7 +245,7 @@ const SaudeApp: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('cn_saude_dashboard_period', dashboardPeriod);
   }, [dashboardPeriod]);
-  
+
   const [newActivityTypeName, setNewActivityTypeName] = useState('');
   const [newActivityTypeColor, setNewActivityTypeColor] = useState('#06b6d4');
   const [newMuscleName, setNewMuscleName] = useState('');
@@ -408,7 +408,7 @@ const SaudeApp: React.FC = () => {
     }
     setActivities(prev => [newActivity, ...prev].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
     setShowAddForm(false);
-    
+
     setFormTime('');
     setFormDistance('');
     setFormMuscles([]);
@@ -482,10 +482,10 @@ const SaudeApp: React.FC = () => {
   const filteredRealizedActivities = useMemo(() => {
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
-    
+
     return activities.filter(a => {
       if (a.status === 'planejado') return false;
-      
+
       if (dashboardPeriod === 'semana') {
         const start = new Date(today);
         start.setDate(today.getDate() - 6);
@@ -502,7 +502,7 @@ const SaudeApp: React.FC = () => {
       return true; // sempre
     });
   }, [activities, dashboardPeriod]);
-  
+
   const totalTreinos = filteredRealizedActivities.length;
   const horasTotais = filteredRealizedActivities.reduce((acc, a) => acc + (a.timeInMinutes || 0), 0) / 60;
   const kmTotais = filteredRealizedActivities.filter(a => a.type !== 'Musculação').reduce((acc, a) => acc + (a.distanceKm || 0), 0);
@@ -601,7 +601,7 @@ const SaudeApp: React.FC = () => {
         const mIdx = d.getMonth();
         const yVal = d.getFullYear();
         const label = `${String(mIdx + 1).padStart(2, '0')}/${String(yVal).slice(-2)}`;
-        
+
         const monthActivities = filteredRealizedActivities.filter(a => {
           const actDate = new Date(a.date + 'T12:00:00');
           return actDate.getFullYear() === yVal && actDate.getMonth() === mIdx;
@@ -616,7 +616,7 @@ const SaudeApp: React.FC = () => {
   const handleAddActivityType = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newActivityTypeName.trim()) return;
-    
+
     const nameLower = newActivityTypeName.trim().toLowerCase();
     if (activityTypes.some(t => t.name.toLowerCase() === nameLower)) {
       alert('Esta atividade já existe.');
@@ -723,21 +723,21 @@ const SaudeApp: React.FC = () => {
                       const percentage = (item.count / total) * 100;
                       return (
                         <div key={item.name} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                          <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200">
                             <div className="flex items-center gap-1.5">
                               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.fill }}></span>
                               <span className="truncate max-w-[120px]">{item.name}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-extrabold text-[10px]">{item.count} {item.count === 1 ? 'treino' : 'treinos'}</span>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
+                              <span className="font-extrabold text-2xs">{item.count} {item.count === 1 ? 'treino' : 'treinos'}</span>
+                              <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
                                 {percentage.toFixed(1)}%
                               </span>
                             </div>
                           </div>
                           <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full rounded-full transition-all duration-500" 
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
                               style={{ width: `${percentage}%`, backgroundColor: item.fill }}
                             ></div>
                           </div>
@@ -748,7 +748,7 @@ const SaudeApp: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-zinc-400 text-[10px] font-medium">Nenhum treino.</div>
+              <div className="flex-1 flex items-center justify-center text-zinc-400 text-2xs font-medium">Nenhum treino.</div>
             )}
           </div>
         );
@@ -758,14 +758,14 @@ const SaudeApp: React.FC = () => {
           <div className="h-full flex flex-col">
             <div className="grid grid-cols-7 gap-1 flex-1 auto-rows-fr">
               {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
-                <div key={d} className="text-center text-[9px] font-bold text-zinc-400 uppercase flex items-end justify-center pb-1">{d}</div>
+                <div key={d} className="text-center text-2xs font-bold text-zinc-400 uppercase flex items-end justify-center pb-1">{d}</div>
               ))}
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
                 <div key={`empty-${i}`} className="p-1"></div>
               ))}
               {calendarDays.map(({ day, activities }) => (
                 <div key={day} className={`border rounded-lg p-1 flex flex-col justify-between overflow-hidden ${activities.length > 0 ? 'bg-cyan-50 dark:bg-cyan-900/10 border-cyan-200 dark:border-cyan-800' : 'bg-zinc-50 dark:bg-zinc-900/50 border-zinc-100 dark:border-zinc-800'}`}>
-                  <span className="text-[9px] font-bold text-zinc-500">{day}</span>
+                  <span className="text-2xs font-bold text-zinc-500">{day}</span>
                   <div className="flex flex-wrap gap-0.5 mt-0.5 justify-end">
                     {activities.map((a, i) => {
                       const typeColor = activityTypes.find(t => t.name === a.type)?.color || '#6b7280';
@@ -850,7 +850,7 @@ const SaudeApp: React.FC = () => {
               const mIdx = d.getMonth();
               const yVal = d.getFullYear();
               const label = `${String(mIdx + 1).padStart(2, '0')}/${String(yVal).slice(-2)}`;
-              
+
               const monthLogs = sleepLogs.filter(l => {
                 const logDate = new Date(l.date + 'T12:00:00');
                 return logDate.getFullYear() === yVal && logDate.getMonth() === mIdx;
@@ -913,21 +913,21 @@ const SaudeApp: React.FC = () => {
                       const color = levelColors[item.name] || '#06b6d4';
                       return (
                         <div key={item.name} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                          <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200">
                             <div className="flex items-center gap-1.5">
                               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
                               <span className="truncate max-w-[120px]">{item.name}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-extrabold text-[10px]">{item.count} {item.count === 1 ? 'treino' : 'treinos'}</span>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
+                              <span className="font-extrabold text-2xs">{item.count} {item.count === 1 ? 'treino' : 'treinos'}</span>
+                              <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-[36px] text-center font-bold">
                                 {percentage.toFixed(1)}%
                               </span>
                             </div>
                           </div>
                           <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full rounded-full transition-all duration-500" 
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
                               style={{ width: `${percentage}%`, backgroundColor: color }}
                             ></div>
                           </div>
@@ -938,7 +938,7 @@ const SaudeApp: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-zinc-400 text-[10px] font-medium">Nenhum treino com nível/ritmo registrado.</div>
+              <div className="flex-1 flex items-center justify-center text-zinc-400 text-2xs font-medium">Nenhum treino com nível/ritmo registrado.</div>
             )}
           </div>
         );
@@ -949,12 +949,12 @@ const SaudeApp: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-transparent text-zinc-900 dark:text-zinc-100 font-sans overflow-hidden selection:bg-cyan-200 dark:selection:bg-cyan-900/50 relative">
-      
+
       {/* Backdrop for mobile when sidebar is open */}
       {!isSidebarCollapsed && (
-        <div 
+        <div
           onClick={() => setIsSidebarCollapsed(true)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -994,8 +994,8 @@ const SaudeApp: React.FC = () => {
           </div>
 
           <nav className="space-y-2">
-            <button 
-              onClick={() => setActiveTab('dashboard')} 
+            <button
+              onClick={() => setActiveTab('dashboard')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Dashboard' : ''}
             >
@@ -1004,8 +1004,8 @@ const SaudeApp: React.FC = () => {
                 {!isSidebarCollapsed && <span>Dashboard</span>}
               </div>
             </button>
-            <button 
-              onClick={() => setActiveTab('atividades')} 
+            <button
+              onClick={() => setActiveTab('atividades')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'atividades' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Atividades' : ''}
             >
@@ -1019,8 +1019,8 @@ const SaudeApp: React.FC = () => {
                 </span>
               )}
             </button>
-            <button 
-              onClick={() => setActiveTab('sono')} 
+            <button
+              onClick={() => setActiveTab('sono')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'sono' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Monitoramento do Sono' : ''}
             >
@@ -1029,8 +1029,8 @@ const SaudeApp: React.FC = () => {
                 {!isSidebarCollapsed && <span>Sono</span>}
               </div>
             </button>
-            <button 
-              onClick={() => setActiveTab('planner')} 
+            <button
+              onClick={() => setActiveTab('planner')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'planner' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Planner' : ''}
             >
@@ -1039,8 +1039,8 @@ const SaudeApp: React.FC = () => {
                 {!isSidebarCollapsed && <span>Planner</span>}
               </div>
             </button>
-            <button 
-              onClick={() => setActiveTab('gerenciador')} 
+            <button
+              onClick={() => setActiveTab('gerenciador')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'gerenciador' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Gerenciador' : ''}
             >
@@ -1053,8 +1053,8 @@ const SaudeApp: React.FC = () => {
         </div>
 
         <div className="p-5 mt-auto">
-          <button 
-            onClick={() => window.location.hash = ''} 
+          <button
+            onClick={() => window.location.hash = ''}
             className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
             title="Voltar ao Hub"
           >
@@ -1070,7 +1070,7 @@ const SaudeApp: React.FC = () => {
           alignment === 'right' ? 'ml-auto mr-0' :
           'mx-auto'
         }`}>
-          
+
           {activeTab !== 'sono' && activeTab !== 'atividades' && (
             <header className="flex justify-between items-center bg-white dark:bg-zinc-900 p-6 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 shrink-0">
               <div>
@@ -1086,9 +1086,9 @@ const SaudeApp: React.FC = () => {
                         key={period}
                         type="button"
                         onClick={() => setDashboardPeriod(period)}
-                        className={`py-1.5 px-3 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-                          dashboardPeriod === period 
-                            ? 'bg-white dark:bg-zinc-700 text-zinc-950 dark:text-white shadow-sm border border-zinc-200/50 dark:border-zinc-650/50' 
+                        className={`py-1.5 px-3 rounded-lg text-2xs font-black uppercase tracking-wider transition-all ${
+                          dashboardPeriod === period
+                            ? 'bg-white dark:bg-zinc-700 text-zinc-950 dark:text-white shadow-sm border border-zinc-200/50 dark:border-zinc-650/50'
                             : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/30'
                         }`}
                       >
@@ -1098,16 +1098,16 @@ const SaudeApp: React.FC = () => {
                   </div>
                 )}
                 {activeTab === 'dashboard' && (
-                   <button 
+                   <button
                      type="button"
-                     onClick={() => setIsEditMode(!isEditMode)} 
+                     onClick={() => setIsEditMode(!isEditMode)}
                      className={`px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${isEditMode ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300'}`}
                    >
                      {isEditMode ? 'Salvar Painel' : 'Ajustar Layout'}
                    </button>
                 )}
                 {activeTab === 'dashboard' && (
-                  <button 
+                  <button
                     onClick={() => setShowAddForm(!showAddForm)}
                     className="bg-cyan-500 hover:bg-cyan-600 text-white px-5 py-3 rounded-xl font-bold uppercase tracking-wider text-xs transition-transform active:scale-95 shadow-lg shadow-cyan-500/20 flex items-center gap-2"
                   >
@@ -1123,7 +1123,7 @@ const SaudeApp: React.FC = () => {
               <form onSubmit={handleAddActivity} className="flex flex-col gap-5">
                 <div className="flex gap-4">
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Atividade</label>
+                    <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Atividade</label>
                     <select value={formType} onChange={e => { setFormType(e.target.value as ActivityType); setFormMuscles([]); setFormDistance(''); }} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500">
                       {activityTypes.map(t => (
                         <option key={t.name} value={t.name}>{t.name}</option>
@@ -1131,15 +1131,15 @@ const SaudeApp: React.FC = () => {
                     </select>
                   </div>
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Data</label>
+                    <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Data</label>
                     <input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} required className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Duração (min)</label>
+                    <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Duração (min)</label>
                     <input type="number" placeholder="Ex: 60" value={formTime} onChange={e => setFormTime(e.target.value)} required={formStatus === 'realizado'} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500" />
                   </div>
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Status</label>
+                    <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Status</label>
                     <select value={formStatus} onChange={e => setFormStatus(e.target.value as 'realizado' | 'planejado')} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500">
                       <option value="realizado">Realizado</option>
                       <option value="planejado">Planejado</option>
@@ -1150,11 +1150,11 @@ const SaudeApp: React.FC = () => {
                 {formType !== 'Musculação' ? (
                   <div className="flex gap-4 animate-in fade-in">
                     <div className="flex-1">
-                      <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Distância (km)</label>
+                      <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Distância (km)</label>
                       <input type="number" step="0.01" placeholder="Ex: 5.5" value={formDistance} onChange={e => setFormDistance(e.target.value)} required={formStatus === 'realizado'} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500" />
                     </div>
                     <div className="flex-1">
-                      <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Nível / Ritmo</label>
+                      <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Nível / Ritmo</label>
                       <select value={formLevel} onChange={e => setFormLevel(e.target.value as CardioLevel)} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500">
                         {CARDIO_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                       </select>
@@ -1162,7 +1162,7 @@ const SaudeApp: React.FC = () => {
                   </div>
                 ) : (
                   <div className="animate-in fade-in">
-                    <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-2">Grupos Musculares Trabalhados</label>
+                    <label className="text-2xs font-bold uppercase text-zinc-400 block mb-2">Grupos Musculares Trabalhados</label>
                     <div className="flex flex-wrap gap-2">
                       {muscleGroups.map(m => (
                         <button
@@ -1190,15 +1190,15 @@ const SaudeApp: React.FC = () => {
             <div className="flex-1 flex flex-col gap-4 lg:h-[calc(100vh-170px)] lg:overflow-hidden">
               <div className="grid grid-cols-3 gap-4 shrink-0">
                 <div className="bg-cyan-500 text-white p-5 rounded-2xl shadow-lg shadow-cyan-500/20">
-                  <div className="flex items-center gap-3 mb-1.5 opacity-80"><Activity size={18} /><span className="text-[10px] font-black uppercase tracking-widest">Treinos Totais</span></div>
+                  <div className="flex items-center gap-3 mb-1.5 opacity-80"><Activity size={18} /><span className="text-2xs font-black uppercase tracking-widest">Treinos Totais</span></div>
                   <h2 className="text-3xl font-black">{totalTreinos}</h2>
                 </div>
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center gap-3 mb-1.5 text-zinc-500"><Dumbbell size={18} /><span className="text-[10px] font-black uppercase tracking-widest">Horas Dedicadas</span></div>
+                  <div className="flex items-center gap-3 mb-1.5 text-zinc-500"><Dumbbell size={18} /><span className="text-2xs font-black uppercase tracking-widest">Horas Dedicadas</span></div>
                   <h2 className="text-3xl font-black text-zinc-900 dark:text-white">{horasTotais.toFixed(1)} <span className="text-sm">h</span></h2>
                 </div>
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center gap-3 mb-1.5 text-zinc-500"><Footprints size={18} /><span className="text-[10px] font-black uppercase tracking-widest">Distância Cardio</span></div>
+                  <div className="flex items-center gap-3 mb-1.5 text-zinc-500"><Footprints size={18} /><span className="text-2xs font-black uppercase tracking-widest">Distância Cardio</span></div>
                   <h2 className="text-3xl font-black text-zinc-900 dark:text-white">{kmTotais.toFixed(1)} <span className="text-sm">km</span></h2>
                 </div>
               </div>
@@ -1207,7 +1207,7 @@ const SaudeApp: React.FC = () => {
                 {widgets.map((widget, index) => {
                   if (!widget.isVisible && !isEditMode) return null;
                   const sizeClass = widget.size === 'full' ? 'md:col-span-3' : widget.size === 'wide' ? 'md:col-span-2' : 'md:col-span-1';
-                  
+
                   return (
                     <div
                       key={widget.id}
@@ -1218,21 +1218,21 @@ const SaudeApp: React.FC = () => {
                       className={`${sizeClass} lg:h-full h-[280px] ${widget.isVisible ? 'opacity-100' : 'opacity-40'} bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm relative group hover:shadow-md transition-all duration-300 flex flex-col ${isEditMode ? 'cursor-move ring-2 ring-emerald-500/20' : ''} ${draggedWidgetIndex === index ? 'opacity-50 scale-95' : ''}`}
                     >
                       <div className="flex justify-between items-center mb-3 shrink-0">
-                        <h4 className="text-[10px] font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-widest bg-zinc-50 dark:bg-zinc-800/50 px-2.5 py-1 rounded-full">
+                        <h4 className="text-2xs font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-widest bg-zinc-50 dark:bg-zinc-800/50 px-2.5 py-1 rounded-full">
                           {widget.title}
                         </h4>
                         {isEditMode && (
                           <div className="flex gap-2">
-                            <button 
+                            <button
                               type="button"
-                              onClick={() => cycleSize(widget.id)} 
-                              className="bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-tight text-zinc-500"
+                              onClick={() => cycleSize(widget.id)}
+                              className="bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-lg text-2xs font-bold uppercase tracking-tight text-zinc-500"
                             >
                               Tam: {widget.size}
                             </button>
-                            <button 
+                            <button
                               type="button"
-                              onClick={() => setWidgets(prev => prev.map(w => w.id === widget.id ? { ...w, isVisible: !w.isVisible } : w))} 
+                              onClick={() => setWidgets(prev => prev.map(w => w.id === widget.id ? { ...w, isVisible: !w.isVisible } : w))}
                               className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-300"
                             >
                               {widget.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -1270,10 +1270,10 @@ const SaudeApp: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-zinc-50 dark:bg-zinc-800/50 sticky top-0">
                       <tr>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Data</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Tipo</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Duração</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Detalhes (Dist / Pace / Nível)</th>
+                        <th className="px-6 py-4 text-2xs font-black uppercase text-zinc-400 tracking-wider">Data</th>
+                        <th className="px-6 py-4 text-2xs font-black uppercase text-zinc-400 tracking-wider">Tipo</th>
+                        <th className="px-6 py-4 text-2xs font-black uppercase text-zinc-400 tracking-wider">Duração</th>
+                        <th className="px-6 py-4 text-2xs font-black uppercase text-zinc-400 tracking-wider">Detalhes (Dist / Pace / Nível)</th>
                         <th className="px-6 py-4 w-10"></th>
                       </tr>
                     </thead>
@@ -1287,11 +1287,11 @@ const SaudeApp: React.FC = () => {
                             {(() => {
                               const typeColor = activityTypes.find(t => t.name === a.type)?.color || '#6b7280';
                               return (
-                                <span 
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider"
-                                  style={{ 
-                                    backgroundColor: hexToRgba(typeColor, 0.15), 
-                                    color: typeColor 
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-bold uppercase tracking-wider"
+                                  style={{
+                                    backgroundColor: hexToRgba(typeColor, 0.15),
+                                    color: typeColor
                                   }}
                                 >
                                   {a.type}
@@ -1306,14 +1306,14 @@ const SaudeApp: React.FC = () => {
                             {a.type === 'Musculação' ? (
                               <div className="flex flex-wrap gap-1">
                                 {a.muscles?.map(m => (
-                                  <span key={m} className="px-2 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 rounded text-[9px] uppercase font-bold tracking-wider">{m}</span>
+                                  <span key={m} className="px-2 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 rounded text-2xs uppercase font-bold tracking-wider">{m}</span>
                                 ))}
                               </div>
                             ) : (
                               <div className="flex items-center gap-3 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 {a.distanceKm && <span className="text-zinc-800 dark:text-zinc-200 font-bold">{a.distanceKm} km</span>}
                                 {a.pace && <span>Pace: {a.pace}</span>}
-                                {a.level && <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[9px] uppercase tracking-wider">{a.level}</span>}
+                                {a.level && <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-2xs uppercase tracking-wider">{a.level}</span>}
                               </div>
                             )}
                           </td>
@@ -1334,13 +1334,13 @@ const SaudeApp: React.FC = () => {
           {/* PLANNER TAB */}
           {activeTab === 'planner' && (
             <div className="flex-1 min-h-[500px]">
-              <SaudePlannerView 
-                activities={activities} 
+              <SaudePlannerView
+                activities={activities}
                 activityTypes={activityTypes}
                 muscleGroups={muscleGroups}
-                onAddActivity={handleAddPlannerActivity} 
-                onToggleStatus={toggleStatus} 
-                onDelete={deleteActivity} 
+                onAddActivity={handleAddPlannerActivity}
+                onToggleStatus={toggleStatus}
+                onDelete={deleteActivity}
                 onUpdateActivity={handleUpdateActivity}
               />
             </div>
@@ -1355,7 +1355,7 @@ const SaudeApp: React.FC = () => {
                   <h2 className="text-sm font-black uppercase tracking-widest text-zinc-800 dark:text-zinc-200 mb-4">Adicionar Atividade</h2>
                   <form onSubmit={handleAddActivityType} className="space-y-4">
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Nome da Atividade</label>
+                      <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Nome da Atividade</label>
                       <input
                         type="text"
                         placeholder="Ex: Pilates, Crossfit"
@@ -1366,7 +1366,7 @@ const SaudeApp: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Cor de Referência</label>
+                      <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Cor de Referência</label>
                       <div className="flex items-center gap-3">
                         <input
                           type="color"
@@ -1377,8 +1377,8 @@ const SaudeApp: React.FC = () => {
                         <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{newActivityTypeColor}</span>
                       </div>
                     </div>
-                    <button 
-                      type="submit" 
+                    <button
+                      type="submit"
                       className="w-full bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl py-2.5 font-bold uppercase tracking-widest text-xs transition-colors shadow-lg shadow-cyan-500/20"
                     >
                       Adicionar Atividade
@@ -1392,15 +1392,15 @@ const SaudeApp: React.FC = () => {
                     {activityTypes.map(type => (
                       <div key={type.name} className="py-4 flex items-center justify-between group">
                         <div className="flex items-center gap-3">
-                          <span 
-                            className="w-4 h-4 rounded-full border border-zinc-200 dark:border-zinc-700" 
+                          <span
+                            className="w-4 h-4 rounded-full border border-zinc-200 dark:border-zinc-700"
                             style={{ backgroundColor: type.color }}
                           />
                           <span className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{type.name}</span>
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="flex items-center gap-2">
-                            <label className="text-[9px] font-bold uppercase text-zinc-400">Alterar Cor:</label>
+                            <label className="text-2xs font-bold uppercase text-zinc-400">Alterar Cor:</label>
                             <input
                               type="color"
                               value={type.color}
@@ -1432,7 +1432,7 @@ const SaudeApp: React.FC = () => {
                   <h2 className="text-sm font-black uppercase tracking-widest text-zinc-800 dark:text-zinc-200 mb-4">Adicionar Grupo Muscular</h2>
                   <form onSubmit={handleAddMuscle} className="space-y-4">
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-400 block mb-1.5">Nome do Grupo Muscular</label>
+                      <label className="text-2xs font-bold uppercase text-zinc-400 block mb-1.5">Nome do Grupo Muscular</label>
                       <input
                         type="text"
                         placeholder="Ex: Panturrilha, Antebraço"
@@ -1442,8 +1442,8 @@ const SaudeApp: React.FC = () => {
                         className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-cyan-500"
                       />
                     </div>
-                    <button 
-                      type="submit" 
+                    <button
+                      type="submit"
                       className="w-full bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl py-2.5 font-bold uppercase tracking-widest text-xs transition-colors shadow-lg shadow-cyan-500/20"
                     >
                       Adicionar Músculo
@@ -1457,7 +1457,7 @@ const SaudeApp: React.FC = () => {
                     {muscleGroups.map(muscle => (
                       <div key={muscle} className="py-4 flex items-center justify-between group">
                         <div className="flex items-center gap-3">
-                          <span className="w-4 h-4 rounded-full border border-zinc-200 dark:border-zinc-700 bg-cyan-500/10 flex items-center justify-center text-[10px] text-cyan-600 font-bold shrink-0">M</span>
+                          <span className="w-4 h-4 rounded-full border border-zinc-200 dark:border-zinc-700 bg-cyan-500/10 flex items-center justify-center text-2xs text-cyan-600 font-bold shrink-0">M</span>
                           <input
                             type="text"
                             defaultValue={muscle}

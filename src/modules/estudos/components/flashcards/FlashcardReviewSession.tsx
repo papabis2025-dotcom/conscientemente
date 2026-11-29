@@ -189,13 +189,13 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
       {/* HEADER DA SESSÃO */}
       <div className="flex items-center justify-between pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="flex items-center gap-3">
-          <span className="px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/50">
+          <span className="px-3 py-1 rounded-xl text-2xs font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/50">
             {deckName || 'Revisão Geral'}
           </span>
           {currentItem.card.tags.length > 0 && (
             <div className="flex items-center gap-1.5 hidden sm:flex">
               {currentItem.card.tags.slice(0, 2).map(tag => (
-                <span key={tag} className="text-[10px] font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800/70 px-2 py-0.5 rounded-md">
+                <span key={tag} className="text-2xs font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800/70 px-2 py-0.5 rounded-md">
                   #{tag}
                 </span>
               ))}
@@ -237,7 +237,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] shadow-xl p-8 sm:p-12 relative flex flex-col min-h-[380px] transition-all">
           {/* LADO DA FRENTE (PERGUNTA / TEXTO COM CLOZE) */}
           <div className="flex-1 flex flex-col justify-center text-center">
-            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 block">
+            <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 block">
               {isCloze ? 'Complete a Lacuna' : 'Pergunta'}
             </span>
 
@@ -259,7 +259,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
           {/* DIVISOR QUANDO REVELADO */}
           {isAnswerRevealed && !isCloze && (
             <div className="my-6 border-t border-dashed border-zinc-200 dark:border-zinc-800 relative animate-in fade-in">
-              <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-white dark:bg-zinc-900 px-3 text-[10px] font-bold uppercase tracking-widest text-indigo-500">
+              <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-white dark:bg-zinc-900 px-3 text-2xs font-bold uppercase tracking-widest text-indigo-500">
                 Resposta
               </span>
             </div>
@@ -286,11 +286,11 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
               className="w-full max-w-md py-4 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-2xl font-bold uppercase text-xs tracking-wider shadow-xl shadow-zinc-900/10 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Mostrar Resposta</span>
-              <kbd className="px-2 py-0.5 text-[10px] bg-zinc-800 dark:bg-zinc-200 rounded font-mono font-normal">
+              <kbd className="px-2 py-0.5 text-2xs bg-zinc-800 dark:bg-zinc-200 rounded font-mono font-normal">
                 Espaço
               </kbd>
             </button>
-            <span className="text-[11px] text-zinc-400">Pressione a tecla Espaço ou clique para ver a resposta</span>
+            <span className="text-xs text-zinc-400">Pressione a tecla Espaço ou clique para ver a resposta</span>
           </div>
         ) : (
           <div className="space-y-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
@@ -309,7 +309,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className="text-xs font-black uppercase tracking-tight">1. Novamente</span>
                 </div>
-                <span className="text-[10px] font-mono font-semibold opacity-80">
+                <span className="text-2xs font-mono font-semibold opacity-80">
                   {intervalPreviews?.again.intervalLabel || '< 10 min'}
                 </span>
               </button>
@@ -328,7 +328,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className="text-xs font-black uppercase tracking-tight">2. Difícil</span>
                 </div>
-                <span className="text-[10px] font-mono font-semibold opacity-80">
+                <span className="text-2xs font-mono font-semibold opacity-80">
                   {intervalPreviews?.hard.intervalLabel || '1 dia'}
                 </span>
               </button>
@@ -347,7 +347,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className="text-xs font-black uppercase tracking-tight">3. Bom</span>
                 </div>
-                <span className="text-[10px] font-mono font-semibold opacity-80">
+                <span className="text-2xs font-mono font-semibold opacity-80">
                   {intervalPreviews?.good.intervalLabel || '3 dias'}
                 </span>
               </button>
@@ -366,13 +366,13 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className="text-xs font-black uppercase tracking-tight">4. Fácil</span>
                 </div>
-                <span className="text-[10px] font-mono font-semibold opacity-80">
+                <span className="text-2xs font-mono font-semibold opacity-80">
                   {intervalPreviews?.easy.intervalLabel || '7 dias'}
                 </span>
               </button>
             </div>
 
-            <div className="text-center text-[10px] text-zinc-400 font-medium">
+            <div className="text-center text-2xs text-zinc-400 font-medium">
               Atalhos rápidos: pressione <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">1</kbd>, <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">2</kbd>, <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">3</kbd> ou <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">4</kbd> no teclado
             </div>
           </div>

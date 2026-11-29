@@ -86,46 +86,46 @@ export const FlashcardStats: React.FC<FlashcardStatsProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* CARD 1 - STREAK */}
         <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <span className="text-[10px] font-black uppercase text-amber-500 block tracking-wider mb-1">
+          <span className="text-2xs font-black uppercase text-amber-500 block tracking-wider mb-1">
             Sequência
           </span>
           <div className="text-2xl font-black text-zinc-900 dark:text-white font-mono">
             {statsSummary.streak} {statsSummary.streak === 1 ? 'dia' : 'dias'}
           </div>
-          <span className="text-[10px] text-zinc-400">Dias seguidos de estudo</span>
+          <span className="text-2xs text-zinc-400">Dias seguidos de estudo</span>
         </div>
 
         {/* CARD 2 - RETENÇÃO */}
         <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <span className="text-[10px] font-black uppercase text-emerald-500 block tracking-wider mb-1">
+          <span className="text-2xs font-black uppercase text-emerald-500 block tracking-wider mb-1">
             Taxa de Retenção
           </span>
           <div className="text-2xl font-black text-zinc-900 dark:text-white font-mono">
             {statsSummary.retentionRate}%
           </div>
-          <span className="text-[10px] text-zinc-400">Precisão média (30 dias)</span>
+          <span className="text-2xs text-zinc-400">Precisão média (30 dias)</span>
         </div>
 
         {/* CARD 3 - REVISADOS HOJE */}
         <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <span className="text-[10px] font-black uppercase text-indigo-500 block tracking-wider mb-1">
+          <span className="text-2xs font-black uppercase text-indigo-500 block tracking-wider mb-1">
             Revisados Hoje
           </span>
           <div className="text-2xl font-black text-zinc-900 dark:text-white font-mono">
             {statsSummary.reviewedToday}
           </div>
-          <span className="text-[10px] text-zinc-400">Cartões praticados</span>
+          <span className="text-2xs text-zinc-400">Cartões praticados</span>
         </div>
 
         {/* CARD 4 - TOTAL NO BANCO */}
         <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <span className="text-[10px] font-black uppercase text-blue-500 block tracking-wider mb-1">
+          <span className="text-2xs font-black uppercase text-blue-500 block tracking-wider mb-1">
             Total de Cartões
           </span>
           <div className="text-2xl font-black text-zinc-900 dark:text-white font-mono">
             {statsSummary.totalCards}
           </div>
-          <span className="text-[10px] text-zinc-400">Na sua coleção</span>
+          <span className="text-2xs text-zinc-400">Na sua coleção</span>
         </div>
       </div>
 
@@ -151,7 +151,7 @@ export const FlashcardStats: React.FC<FlashcardStatsProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 justify-end text-[10px] font-bold text-zinc-400">
+        <div className="flex items-center gap-2 justify-end text-2xs font-bold text-zinc-400">
           <span>Menos</span>
           <div className="w-2.5 h-2.5 rounded-sm bg-zinc-200 dark:bg-zinc-800" />
           <div className="w-2.5 h-2.5 rounded-sm bg-indigo-200 dark:bg-indigo-950" />

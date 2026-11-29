@@ -10,11 +10,11 @@ interface ImpostoRendaProps {
   paymentMethods: FinCategoria[];
 }
 
-export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({ 
-  transactions, 
-  onUpdateTransactions, 
-  outCategories, 
-  paymentMethods 
+export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
+  transactions,
+  onUpdateTransactions,
+  outCategories,
+  paymentMethods
 }) => {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
@@ -35,12 +35,12 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
   };
 
   // Filter IR transactions: category === 'Imposto de Renda' OR name starts with [IR]
-  const irTransactions = transactions.filter(t => 
+  const irTransactions = transactions.filter(t =>
     t.type === 'saida' && (t.category === 'Imposto de Renda' || t.name.startsWith('[IR]'))
   );
 
   // Sort by date descending
-  const sortedTransactions = [...irTransactions].sort((a, b) => 
+  const sortedTransactions = [...irTransactions].sort((a, b) =>
     new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
@@ -85,7 +85,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
     try {
       await financasApi.createTransaction(newTx);
       onUpdateTransactions([...transactions, newTx]);
-      
+
       // Reset form
       setName('');
       setAmount('');
@@ -122,15 +122,15 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
       {/* Cards de Resumo */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Deduções Declaradas</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Deduções Declaradas</p>
           <p className="text-2xl font-black text-emerald-500">{formatCurrency(totalDeductions)}</p>
         </div>
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Pago</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Pago</p>
           <p className="text-2xl font-black text-blue-500">{formatCurrency(totalPaid)}</p>
         </div>
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total A Pagar</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total A Pagar</p>
           <p className="text-2xl font-black text-amber-500">{formatCurrency(totalPending)}</p>
         </div>
       </div>
@@ -161,7 +161,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                         Ano-Calendário {year}
                       </h3>
                     </div>
-                    <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+                    <div className="flex flex-wrap gap-2 text-2xs font-bold">
                       <span className="bg-emerald-100/50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-lg">
                         Deduções: {formatCurrency(yearTotal)}
                       </span>
@@ -198,7 +198,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                                 {cleanName}
                               </td>
                               <td className="py-3 px-4">
-                                <span className="text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                                <span className="text-2xs bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                                   {t.category}
                                 </span>
                               </td>
@@ -214,7 +214,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                               <td className="py-3 px-4">
                                 <button
                                   onClick={() => togglePendingStatus(t.id, !!t.pending)}
-                                  className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-colors ${
+                                  className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-black uppercase tracking-wider transition-colors ${
                                     t.pending
                                       ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 hover:bg-amber-100'
                                       : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100'
@@ -243,7 +243,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
               );
             })
           )}
-          
+
           <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/30 rounded-2xl p-4 flex items-start gap-3">
             <Info size={16} className="text-blue-500 shrink-0 mt-0.5" />
             <div className="text-xs text-blue-700 dark:text-blue-400 font-medium">
@@ -262,7 +262,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
 
             <form onSubmit={handleAddExpense} className="space-y-3.5">
               <div className="flex flex-col gap-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Nome do Gasto</label>
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Nome do Gasto</label>
                 <input
                   type="text"
                   required
@@ -275,7 +275,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Valor (R$)</label>
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Valor (R$)</label>
                   <input
                     type="text"
                     required
@@ -287,7 +287,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Data</label>
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Data</label>
                   <input
                     type="date"
                     required
@@ -299,7 +299,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Categoria</label>
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Categoria</label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value)}
@@ -313,7 +313,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Forma de Pagamento</label>
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Forma de Pagamento</label>
                 <select
                   value={paymentMethod}
                   onChange={e => setPaymentMethod(e.target.value)}
@@ -326,12 +326,12 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
               </div>
 
               <div className="flex items-center justify-between py-1 bg-zinc-50 dark:bg-zinc-950 px-3 border border-zinc-200 dark:border-zinc-850 rounded-xl">
-                <span className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Situação</span>
+                <span className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Situação</span>
                 <div className="flex bg-zinc-200 dark:bg-zinc-900 rounded-lg p-0.5">
                   <button
                     type="button"
                     onClick={() => setPending(true)}
-                    className={`px-3 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${
+                    className={`px-3 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${
                       pending ? 'bg-amber-500 text-white shadow-sm' : 'text-zinc-500'
                     }`}
                   >
@@ -340,7 +340,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                   <button
                     type="button"
                     onClick={() => setPending(false)}
-                    className={`px-3 py-1 text-[9px] font-black uppercase tracking-wider rounded-md transition-colors ${
+                    className={`px-3 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${
                       !pending ? 'bg-emerald-500 text-white shadow-sm' : 'text-zinc-500'
                     }`}
                   >

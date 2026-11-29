@@ -121,19 +121,19 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-zinc-900 p-5 rounded-[2rem] border border-zinc-150 dark:border-zinc-800/80 shadow-sm">
-          <span className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block">Sessões Concluídas</span>
+          <span className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">Sessões Concluídas</span>
           <span className="text-2xl font-black text-zinc-800 dark:text-white mt-1 block">{stats.totalSessions}</span>
         </div>
         <div className="bg-white dark:bg-zinc-900 p-5 rounded-[2rem] border border-zinc-150 dark:border-zinc-800/80 shadow-sm">
-          <span className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block">Tempo Total</span>
+          <span className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">Tempo Total</span>
           <span className="text-2xl font-black text-zinc-800 dark:text-white mt-1 block">{stats.hours}h</span>
         </div>
         <div className="bg-white dark:bg-zinc-900 p-5 rounded-[2rem] border border-zinc-150 dark:border-zinc-800/80 shadow-sm">
-          <span className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block">Questões Feitas</span>
+          <span className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">Questões Feitas</span>
           <span className="text-2xl font-black text-zinc-800 dark:text-white mt-1 block">{stats.totalQuestions}</span>
         </div>
         <div className="bg-white dark:bg-zinc-900 p-5 rounded-[2rem] border border-zinc-150 dark:border-zinc-800/80 shadow-sm">
-          <span className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block">Aproveitamento</span>
+          <span className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">Aproveitamento</span>
           <span className="text-2xl font-black text-emerald-500 mt-1 block">{stats.accuracy}%</span>
         </div>
       </div>
@@ -169,12 +169,12 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-zinc-50/50 dark:bg-zinc-800/30 border-b border-zinc-100 dark:border-zinc-850">
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Data</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Matéria / Assunto</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Tipo</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-center">Tempo</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-center">Questões</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Observações</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Data</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Matéria / Assunto</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Tipo</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400 text-center">Tempo</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400 text-center">Questões</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Observações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-850">
@@ -188,10 +188,10 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
                       <td className="py-4 px-6 text-xs font-bold text-zinc-500 whitespace-nowrap">{formattedDate}</td>
                       <td className="py-4 px-6">
                         <span className="text-xs font-black text-zinc-800 dark:text-white block">{sub?.name || 'Matéria excluída'}</span>
-                        <span className="text-[10px] text-zinc-400 block mt-0.5 font-medium italic">{topic?.title || 'Geral / Outros'}</span>
+                        <span className="text-2xs text-zinc-400 block mt-0.5 font-medium italic">{topic?.title || 'Geral / Outros'}</span>
                       </td>
                       <td className="py-4 px-6">
-                        <span className="inline-block px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[9px] font-black text-zinc-650 dark:text-zinc-350 uppercase tracking-wider">
+                        <span className="inline-block px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-2xs font-black text-zinc-650 dark:text-zinc-350 uppercase tracking-wider">
                           {s.activityType || 'Estudo'}
                         </span>
                       </td>
@@ -229,12 +229,12 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-zinc-50/50 dark:bg-zinc-800/30 border-b border-zinc-100 dark:border-zinc-850">
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Status</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Data</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Matéria / Assunto</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Tipo</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-center">Previsto</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Observações</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Status</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Data</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Matéria / Assunto</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Tipo</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400 text-center">Previsto</th>
+                  <th className="py-4 px-6 text-2xs font-black uppercase tracking-widest text-zinc-400">Observações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-850">
@@ -247,9 +247,9 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
                   return (
                     <tr key={s.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/10 transition-colors">
                       <td className="py-4 px-6 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                          isDone 
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400' 
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-black uppercase tracking-wider ${
+                          isDone
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400'
                             : 'bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400'
                         }`}>
                           {isDone ? <CheckCircle2 size={12} /> : <Circle size={12} />}
@@ -259,10 +259,10 @@ const AtividadesView: React.FC<AtividadesViewProps> = ({ subjects, sessions, sch
                       <td className="py-4 px-6 text-xs font-bold text-zinc-500 whitespace-nowrap">{formattedDate}</td>
                       <td className="py-4 px-6">
                         <span className="text-xs font-black text-zinc-800 dark:text-white block">{sub?.name || 'Matéria excluída'}</span>
-                        <span className="text-[10px] text-zinc-400 block mt-0.5 font-medium italic">{topic?.title || 'Geral / Outros'}</span>
+                        <span className="text-2xs text-zinc-400 block mt-0.5 font-medium italic">{topic?.title || 'Geral / Outros'}</span>
                       </td>
                       <td className="py-4 px-6">
-                        <span className="inline-block px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[9px] font-black text-zinc-650 dark:text-zinc-350 uppercase tracking-wider">
+                        <span className="inline-block px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-2xs font-black text-zinc-650 dark:text-zinc-350 uppercase tracking-wider">
                           {s.activityType}
                         </span>
                       </td>

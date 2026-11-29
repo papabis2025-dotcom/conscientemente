@@ -197,7 +197,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
         <div className="p-6 sm:p-8 space-y-5 max-h-[72vh] overflow-y-auto custom-scrollbar">
           {/* SELEÇÃO DE TIPO DE CARTÃO */}
           <div>
-            <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-2 block">
+            <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 mb-2 block">
               Tipo de Cartão
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -240,7 +240,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
           </div>
 
           <fieldset disabled={isSaving} className="space-y-2">
-            <legend className="mb-1 text-[10px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <legend className="mb-1 text-2xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Baralho ou sub-baralho
             </legend>
             {decks.length === 0 ? (
@@ -298,7 +298,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
           {/* CAMPOS DE CONTEÚDO COM EDITOR RICO */}
           {cardType === 'cloze' ? (
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
+              <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
                 Texto com Lacuna (Cloze)
               </label>
 
@@ -319,7 +319,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
                 onChange={e => setClozeText(e.target.value)}
                 className="w-full p-4 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm font-medium text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed font-sans"
               />
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-xs text-zinc-400">
                 Selecione as palavras que deseja ocultar e use o botão <strong>"[ ... ] Ocultar Palavra"</strong> ou o atalho <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">Ctrl+Shift+C</kbd>. Todas as palavras ocultadas serão mascaradas na revisão.
               </p>
             </div>
@@ -327,7 +327,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
             <div className="space-y-4">
               {/* FRENTE COM TOOLBAR */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
                   Frente (Pergunta ou Conceito)
                 </label>
                 <RichTextToolbar
@@ -347,7 +347,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
 
               {/* VERSO COM TOOLBAR */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
                   Verso (Resposta)
                 </label>
                 <RichTextToolbar
@@ -369,7 +369,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
 
           {/* TAGS */}
           <div>
-            <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1.5 block">
+            <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 mb-1.5 block">
               Tags (Opcional)
             </label>
             <div className="flex gap-2 mb-2">
@@ -400,7 +400,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
                 {tags.map(t => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-lg"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-lg"
                   >
                     #{t}
                     <button

@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { 
-  Brain, Bell, Settings, User, Sun, Moon, Sliders, LogOut, 
-  ChevronLeft, ChevronRight, X, Database, Cloud, CheckCircle2, 
-  AlertTriangle, FileText, Check, Lock, Camera, Trash2 
+import {
+  Brain, Bell, Settings, User, Sun, Moon, Sliders, LogOut,
+  ChevronLeft, ChevronRight, X, Database, Cloud, CheckCircle2,
+  AlertTriangle, FileText, Check, Lock, Camera, Trash2
 } from 'lucide-react';
 import { LogEntry } from '../modules/estudos/types';
 import LogView from '../modules/estudos/pages/LogView';
 import { api } from '../modules/estudos/services/api';
 import { supabase } from '../modules/estudos/services/supabase';
 import { playSound } from '../utils/audio';
-import { getLocalDateString } from '../utils/dateUtils';
 import FaviconIcon from './FaviconIcon';
 import { backupService } from '../services/backupService';
 
@@ -71,6 +70,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     });
   };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showNotificationsPopover, setShowNotificationsPopover] = useState(false);
@@ -216,6 +216,11 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     return () => window.removeEventListener('open-main-sidebar', handleOpenMainSidebar);
   }, []);
 
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Sync notification states from other tabs or actions
   useEffect(() => {
     const handleSync = () => {
@@ -278,9 +283,12 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     }
   };
 
-  const todayStr = getLocalDateString();
+  const todayStr = new Date(currentTime.getTime() - currentTime.getTimezoneOffset() * 60000).toISOString().split('T')[0];
   const displayedNotifications = notifications.filter(n => n.date === todayStr || !n.read);
   const unreadCount = displayedNotifications.filter(n => !n.read).length;
+
+  const timeStr = currentTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = currentTime.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
 
   const handleMarkAsRead = (id: string) => {
     setNotifications(prev => {
@@ -504,14 +512,14 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     <>
       {/* Backdrop para menu mobile */}
       {mobileMenuOpen && (
-        <div 
+        <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
       {/* Sidebar Esquerda */}
-      <aside 
+      <aside
         className={`fixed md:relative z-50 md:z-20 h-screen flex flex-col justify-between py-6 border-r border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 backdrop-blur-xl transition-all duration-300 ease-in-out shrink-0 ${
           sidebarExpanded ? 'w-64 px-5' : 'w-20 px-3'
         } ${
@@ -520,7 +528,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
       >
         <div className="flex flex-col gap-6 w-full">
           {/* Logo & Branding */}
-          <div 
+          <div
             onClick={() => {
               window.location.hash = 'hub';
               setMobileMenuOpen(false);
@@ -532,7 +540,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
           >
             <FaviconIcon size={18} className="shrink-0" />
             {sidebarExpanded && (
-              <span className="select-none text-sm font-semibold tracking-tight">
+              <span className="text-2xs font-black uppercase tracking-wider select-none animate-in fade-in duration-200">
                 Conscientemente
               </span>
             )}
@@ -556,11 +564,68 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
             )}
             {sidebarExpanded && (
               <span className="min-w-0 flex flex-col gap-0.5">
-                <span className="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">{userName || 'Usuário'}</span>
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">Perfil</span>
+                <span className="truncate text-xs font-black text-zinc-800 dark:text-zinc-200">{userName || 'Usuário'}</span>
+                <span className="text-2xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Perfil</span>
               </span>
             )}
           </button>
+
+          {/* Clock & Date — Flip Clock Style */}
+          {(() => {
+            const hoursStr = String(currentTime.getHours()).padStart(2, '0');
+            const minutesStr = String(currentTime.getMinutes()).padStart(2, '0');
+            const h1 = hoursStr[0];
+            const h2 = hoursStr[1];
+            const m1 = minutesStr[0];
+            const m2 = minutesStr[1];
+
+            const renderFlipTile = (digit: string) => (
+              <div className="relative w-7 h-10 md:w-8 md:h-11 bg-[#222226] rounded-md border border-zinc-800/80 shadow-sm flex items-center justify-center overflow-hidden select-none">
+                {/* Horizontal slit seam */}
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-[#111113] z-10" />
+                {/* Flip digit number */}
+                <span className="text-lg md:text-xl font-black text-white font-mono tracking-tighter z-0">
+                  {digit}
+                </span>
+              </div>
+            );
+
+            if (sidebarExpanded) {
+              return (
+                <div className="flex flex-col items-center gap-1.5 py-2 animate-in fade-in duration-200 select-none">
+                  <div className="flex items-center gap-1 justify-center">
+                    <div className="flex items-center gap-0.5">
+                      {renderFlipTile(h1)}
+                      {renderFlipTile(h2)}
+                    </div>
+                    <span className="text-zinc-500 font-mono font-black text-sm animate-pulse mx-0.5">:</span>
+                    <div className="flex items-center gap-0.5">
+                      {renderFlipTile(m1)}
+                      {renderFlipTile(m2)}
+                    </div>
+                  </div>
+                  <span className="text-2xs font-semibold text-zinc-400 capitalize tracking-wide">
+                    {dateStr}
+                  </span>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                className="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-850 border border-zinc-800 flex flex-col items-center justify-center shadow-md select-none relative overflow-hidden my-1 mx-auto"
+                title={`${timeStr} — ${dateStr}`}
+              >
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-black/90 z-10" />
+                <span className="text-2xs font-black text-zinc-100 font-mono leading-none z-0">
+                  {hoursStr}
+                </span>
+                <span className="text-2xs font-black text-zinc-400 font-mono leading-none z-0 mt-0.5">
+                  {minutesStr}
+                </span>
+              </div>
+            );
+          })()}
 
           {/* Divider */}
           <div className="h-px bg-zinc-200/60 dark:bg-zinc-800/60 w-full" />
@@ -580,7 +645,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 title="Notificações"
               >
                 <div className="relative flex items-center justify-center shrink-0">
-                  <Bell size={16} className={unreadCount > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
+                  <Bell size={16} className={unreadCount > 0 ? "animate-pulse text-rose-500" : ""} />
                   {unreadCount > 0 && !sidebarExpanded && (
                     <span className="absolute -top-1 -right-1 flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
@@ -589,12 +654,12 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                   )}
                 </div>
                 {sidebarExpanded && (
-                  <span className="text-[10px] font-black uppercase tracking-wider shrink-0">
+                  <span className="text-2xs font-black uppercase tracking-wider shrink-0">
                     Notificações
                   </span>
                 )}
                 {sidebarExpanded && unreadCount > 0 && (
-                  <span className="ml-auto rounded-full px-2 py-0.5 text-[8px] font-black bg-rose-500 text-white leading-none">
+                  <span className="ml-auto rounded-full px-2 py-0.5 text-2xs font-black bg-rose-500 text-white leading-none">
                     {unreadCount}
                   </span>
                 )}
@@ -603,12 +668,12 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
               {showNotificationsPopover && (
                 <div className="absolute left-full top-0 ml-3 w-80 max-w-[calc(100vw-2rem)] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl z-50 p-4 animate-in slide-in-from-left-2 duration-200">
                   <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800/80">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">Notificações</span>
+                    <span className="text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">Notificações</span>
                     <div className="flex gap-2">
                       {unreadCount > 0 && (
                         <button
                           onClick={handleMarkAllAsRead}
-                          className="text-[9px] font-black uppercase tracking-wider text-indigo-500 hover:text-indigo-655 dark:hover:text-indigo-400 transition-colors"
+                          className="text-2xs font-black uppercase tracking-wider text-indigo-500 hover:text-indigo-655 dark:hover:text-indigo-400 transition-colors"
                         >
                           Ler todas
                         </button>
@@ -616,7 +681,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                       {notifications.length > 0 && (
                         <button
                           onClick={handleClearAllNotifications}
-                          className="text-[9px] font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
+                          className="text-2xs font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
                         >
                           Limpar
                         </button>
@@ -647,15 +712,15 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5">
                                   {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0 inline-block" />}
-                                  <p className="text-[11px] font-black text-zinc-800 dark:text-zinc-200 leading-tight truncate">
+                                  <p className="text-xs font-black text-zinc-800 dark:text-zinc-200 leading-tight truncate">
                                     {notifTitle}
                                   </p>
                                 </div>
-                                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug break-words font-medium">
+                                <p className="text-2xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug break-words font-medium">
                                   {notifDesc}
                                 </p>
                                 {notifTime && (
-                                  <p className="text-[8px] text-zinc-400 dark:text-zinc-500 mt-1 font-mono">
+                                  <p className="text-2xs text-zinc-400 dark:text-zinc-500 mt-1 font-mono">
                                     {notifTime}
                                   </p>
                                 )}
@@ -663,7 +728,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                               {!n.read && (
                                 <button
                                   onClick={() => handleMarkAsRead(n.id)}
-                                  className="opacity-0 group-hover/item:opacity-100 text-[8px] font-black uppercase tracking-wider text-indigo-500 dark:text-indigo-400 hover:underline shrink-0 self-center transition-all px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-805"
+                                  className="opacity-0 group-hover/item:opacity-100 text-2xs font-black uppercase tracking-wider text-indigo-500 dark:text-indigo-400 hover:underline shrink-0 self-center transition-all px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-805"
                                 >
                                   Lido
                                 </button>
@@ -688,7 +753,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
             >
               <Settings size={16} />
               {sidebarExpanded && (
-                <span className="text-[10px] font-black uppercase tracking-wider">
+                <span className="text-2xs font-black uppercase tracking-wider">
                   Configurações
                 </span>
               )}
@@ -704,7 +769,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
               {sidebarExpanded && (
-                <span className="text-[10px] font-black uppercase tracking-wider">
+                <span className="text-2xs font-black uppercase tracking-wider">
                   {theme === 'light' ? 'Modo Escuro' : 'Modo Claro'}
                 </span>
               )}
@@ -725,7 +790,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
               >
                 <Sliders size={16} />
                 {sidebarExpanded && (
-                  <span className="text-[10px] font-black uppercase tracking-wider">
+                  <span className="text-2xs font-black uppercase tracking-wider">
                     {isHomeEditMode ? 'Salvar Layout' : 'Ajustar Layout'}
                   </span>
                 )}
@@ -746,7 +811,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
           >
             <LogOut size={16} />
             {sidebarExpanded && (
-              <span className="text-[10px] font-black uppercase tracking-wider">
+              <span className="text-2xs font-black uppercase tracking-wider">
                 Sair
               </span>
             )}
@@ -782,31 +847,31 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                    <h3 className="font-bold text-lg flex items-center gap-2 text-zinc-800 dark:text-white"><Database size={20} className="text-zinc-500" /> Backup de Dados</h3>
                    <p className="text-sm text-zinc-500 leading-relaxed">Exporte ou importe seus dados do Supabase.</p>
                    <div className="flex flex-col gap-3">
-                     <button onClick={handleExport} disabled={isExporting} className="w-full py-4 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-zinc-900 dark:hover:bg-zinc-700 hover:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                     <button onClick={handleExport} disabled={isExporting} className="w-full py-4 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-2xl font-black uppercase text-2xs tracking-widest hover:bg-zinc-900 dark:hover:bg-zinc-700 hover:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-2">
                        {isExporting ? '⏳ Exportando...' : 'Exportar JSON'}
                      </button>
-                     <button onClick={() => fileRef.current?.click()} disabled={isImporting} className="w-full py-4 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-600 hover:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                     <button onClick={() => fileRef.current?.click()} disabled={isImporting} className="w-full py-4 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-2xl font-black uppercase text-2xs tracking-widest hover:bg-emerald-600 hover:text-white transition-all disabled:opacity-50 flex items-center justify-center gap-2">
                        {isImporting ? '⏳ Importando...' : 'Importar JSON'}
                      </button>
                      <input type="file" ref={fileRef} onChange={handleImport} className="hidden" accept=".json" />
                    </div>
                  </div>
-                 
+
                  <div className="bg-white dark:bg-zinc-900 p-8 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6">
                    <h3 className="font-bold text-lg flex items-center gap-2 text-zinc-800 dark:text-white"><Cloud size={20} className="text-zinc-500" /> Sincronização</h3>
                    <div className="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl flex justify-between items-center border border-emerald-100 dark:border-emerald-800">
                      <div>
-                       <p className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400">Status</p>
+                       <p className="text-2xs font-black uppercase text-emerald-600 dark:text-emerald-400">Status</p>
                        <p className="text-lg font-black text-emerald-700 dark:text-emerald-300">Conectado ao Supabase</p>
                      </div>
                      <CheckCircle2 size={24} className="text-emerald-500" />
                    </div>
                    <p className="text-xs text-zinc-550">Seus dados estão sendo salvos automaticamente na nuvem.</p>
                  </div>
-                 
+
                  <div className="bg-rose-50 dark:bg-rose-900/10 p-8 rounded-[2.5rem] border border-rose-100 dark:border-rose-900/30 shadow-sm space-y-6 md:col-span-2">
                    <h3 className="font-bold text-lg flex items-center gap-2 text-rose-600 dark:text-rose-400"><AlertTriangle size={20} /> Zona de Perigo</h3>
-                   <button onClick={handleResetAllData} className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-rose-700 transition-all shadow-lg shadow-rose-500/20 active:scale-95">
+                   <button onClick={handleResetAllData} className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black uppercase text-2xs tracking-widest hover:bg-rose-700 transition-all shadow-lg shadow-rose-500/20 active:scale-95">
                      FÁBRICA: Resetar Tudo
                    </button>
                  </div>
@@ -827,18 +892,18 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
           <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-y-auto p-8 relative animate-in zoom-in-95 custom-scrollbar">
              <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 text-zinc-450 hover:text-rose-500 bg-zinc-100 dark:bg-zinc-800 rounded-full p-2"><X size={16} /></button>
              <h2 className="text-xl font-black uppercase tracking-widest text-zinc-800 dark:text-white mb-6 flex items-center gap-2"><User size={20} /> Preferências de Usuário</h2>
-             
+
              <div className="space-y-6">
                <div className="bg-zinc-100 dark:bg-zinc-800/50 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border border-zinc-200 dark:border-zinc-800">
                   <div className="flex items-center gap-4">
                     {profilePhoto ? (
                       <div className="relative group">
-                        <img 
-                          src={profilePhoto} 
-                          alt="Foto de Perfil" 
-                          className="w-16 h-16 rounded-full object-cover shadow-lg border-2 border-indigo-500/50" 
+                        <img
+                          src={profilePhoto}
+                          alt="Foto de Perfil"
+                          className="w-16 h-16 rounded-full object-cover shadow-lg border-2 border-indigo-500/50"
                         />
-                        <div 
+                        <div
                           onClick={() => profilePhotoInputRef.current?.click()}
                           className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white"
                           title="Trocar Foto"
@@ -877,32 +942,32 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                         Remover
                       </button>
                     )}
-                    <input 
-                      ref={profilePhotoInputRef} 
-                      type="file" 
-                      accept="image/*" 
-                      className="hidden" 
-                      onChange={handleProfilePhotoUpload} 
+                    <input
+                      ref={profilePhotoInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleProfilePhotoUpload}
                     />
                   </div>
                </div>
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
                  <div className="space-y-4">
-                   <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Alterar Senha</p>
+                   <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Alterar Senha</p>
                    <div className="space-y-3">
                      <input type="password" placeholder="Nova Senha" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
                      <input type="password" placeholder="Confirmar Nova Senha" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
-                     <button onClick={handlePasswordChange} className="w-full bg-zinc-900 dark:bg-zinc-700 text-white py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-zinc-800 dark:hover:bg-zinc-605">Alterar Senha</button>
+                     <button onClick={handlePasswordChange} className="w-full bg-zinc-900 dark:bg-zinc-700 text-white py-3 rounded-2xl font-black uppercase text-2xs tracking-widest hover:bg-zinc-800 dark:hover:bg-zinc-605">Alterar Senha</button>
                      {passwordMessage && <p className="text-xs font-bold text-rose-500">{passwordMessage}</p>}
                    </div>
                  </div>
 
                  <div className="space-y-4">
-                   <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Alterar E-mail</p>
+                   <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Alterar E-mail</p>
                    <div className="space-y-3">
                      <input type="email" placeholder="Novo E-mail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
-                     <button onClick={handleEmailChange} className="w-full bg-emerald-600 text-white py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700">Alterar E-mail</button>
+                     <button onClick={handleEmailChange} className="w-full bg-emerald-600 text-white py-3 rounded-2xl font-black uppercase text-2xs tracking-widest hover:bg-emerald-700">Alterar E-mail</button>
                      {emailMessage && <p className="text-xs font-bold text-emerald-500">{emailMessage}</p>}
                    </div>
                  </div>
@@ -910,11 +975,11 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
 
                 {/* Vinculação de Conta Google */}
                 <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Vinculação com Conta Google</p>
+                  <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Vinculação com Conta Google</p>
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-zinc-50 dark:bg-zinc-800/40 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
                     <div>
                       <p className="text-xs font-bold text-zinc-800 dark:text-white">Conexão Google OAuth</p>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">Permite entrar no sistema com 1 clique usando sua Conta Google.</p>
+                      <p className="text-2xs text-zinc-500 dark:text-zinc-400 mt-0.5">Permite entrar no sistema com 1 clique usando sua Conta Google.</p>
                     </div>
                     <button
                       onClick={async () => {
@@ -941,10 +1006,10 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 {/* Segurança de Módulos (PIN de 6 dígitos) */}
                 <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
                   <div>
-                    <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                       <Lock size={12} className="text-amber-500" /> Segurança de Módulos (PIN 6 Dígitos)
                     </p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
                       Defina um PIN numérico de 6 dígitos exigido a cada novo login ao tentar acessar o módulo.
                     </p>
                   </div>
@@ -984,7 +1049,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                               onClick={() => {
                                 handleSaveModulePin(mod.id, inputValue);
                               }}
-                              className="px-3 py-1.5 bg-zinc-900 text-white dark:bg-zinc-700 hover:bg-zinc-800 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all"
+                              className="px-3 py-1.5 bg-zinc-900 text-white dark:bg-zinc-700 hover:bg-zinc-800 text-2xs font-black uppercase tracking-wider rounded-xl transition-all"
                             >
                               Salvar
                             </button>
@@ -992,7 +1057,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleSaveModulePin(mod.id, '')}
-                                className="px-2 py-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[10px] font-bold rounded-xl transition-all"
+                                className="px-2 py-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-2xs font-bold rounded-xl transition-all"
                                 title="Remover PIN"
                               >
                                 Remover
@@ -1006,18 +1071,18 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 </div>
 
                 <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Notificações Push</p>
+                  <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Notificações Push</p>
                   <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-800/40 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
                     <div>
                       <p className="text-xs font-bold text-zinc-800 dark:text-white">Receber alertas de tarefas no limite</p>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">Notifica você no celular quando uma tarefa agendada chega ao horário limite.</p>
+                      <p className="text-2xs text-zinc-500 dark:text-zinc-400 mt-0.5">Notifica você no celular quando uma tarefa agendada chega ao horário limite.</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer select-none">
-                      <input 
-                        type="checkbox" 
-                        checked={pushEnabled} 
+                      <input
+                        type="checkbox"
+                        checked={pushEnabled}
                         onChange={handleTogglePushNotifications}
-                        className="sr-only peer" 
+                        className="sr-only peer"
                       />
                       <div className="w-11 h-6 bg-zinc-200 dark:bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-zinc-600 peer-checked:bg-emerald-500"></div>
                     </label>
@@ -1025,18 +1090,18 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 </div>
 
                 <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Efeitos Sonoros</p>
+                  <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Efeitos Sonoros</p>
                   <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-800/40 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
                     <div>
                       <p className="text-xs font-bold text-zinc-800 dark:text-white">Habilitar efeitos sonoros</p>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">Ativa ou desativa sons sofisticados em cliques e conclusões de tarefas.</p>
+                      <p className="text-2xs text-zinc-500 dark:text-zinc-400 mt-0.5">Ativa ou desativa sons sofisticados em cliques e conclusões de tarefas.</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer select-none">
-                      <input 
-                        type="checkbox" 
-                        checked={soundEnabled} 
+                      <input
+                        type="checkbox"
+                        checked={soundEnabled}
                         onChange={handleToggleSound}
-                        className="sr-only peer" 
+                        className="sr-only peer"
                       />
                       <div className="w-11 h-6 bg-zinc-200 dark:bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-zinc-600 peer-checked:bg-emerald-500"></div>
                     </label>
@@ -1044,14 +1109,14 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 </div>
 
                 <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                 <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Personalização de Fundo</p>
+                 <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Personalização de Fundo</p>
                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                    <button onClick={() => { setBgType('default'); localStorage.setItem('cn_custom_bg_type', 'default'); window.dispatchEvent(new Event('local-storage-sync')); window.dispatchEvent(new Event('local-settings-changed')); }} className={`p-4 rounded-2xl border transition-all ${bgType === 'default' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-400'}`}>
                      <span className="text-xs font-black uppercase tracking-widest">Padrão</span>
                    </button>
-                   
+
                    <div className={`p-4 rounded-2xl border transition-all flex flex-col items-center justify-center gap-3 ${bgType === 'color' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50'}`}>
-                     <span className={`text-[10px] font-black uppercase tracking-widest ${bgType === 'color' ? 'text-indigo-700 dark:text-indigo-300' : 'text-zinc-600 dark:text-zinc-400'}`}>Cor Sólida</span>
+                     <span className={`text-2xs font-black uppercase tracking-widest ${bgType === 'color' ? 'text-indigo-700 dark:text-indigo-300' : 'text-zinc-600 dark:text-zinc-400'}`}>Cor Sólida</span>
                      <div className="flex items-center gap-2 w-full">
                        <input type="color" value={bgColor} onChange={e => { setBgColor(e.target.value); setBgType('color'); localStorage.setItem('cn_custom_bg_type', 'color'); localStorage.setItem('cn_custom_bg_color', e.target.value); window.dispatchEvent(new Event('local-storage-sync')); window.dispatchEvent(new Event('local-settings-changed')); }} className="w-8 h-8 rounded cursor-pointer border-0 p-0" />
                        <span className="text-xs font-mono text-zinc-500">{bgColor}</span>
@@ -1059,26 +1124,26 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                    </div>
 
                    <div className={`p-4 rounded-2xl border transition-all flex flex-col items-center justify-center gap-3 ${bgType === 'image' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50'}`}>
-                     <span className={`text-[10px] font-black uppercase tracking-widest ${bgType === 'image' ? 'text-indigo-700 dark:text-indigo-300' : 'text-zinc-600 dark:text-zinc-400'}`}>Imagem</span>
-                     <button 
-                       onClick={() => document.getElementById('custom-bg-input-sidebar')?.click()} 
-                       className="w-full text-[10px] font-black uppercase tracking-widest text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-700 px-3 py-2 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-600 transition-colors truncate"
+                     <span className={`text-2xs font-black uppercase tracking-widest ${bgType === 'image' ? 'text-indigo-700 dark:text-indigo-300' : 'text-zinc-600 dark:text-zinc-400'}`}>Imagem</span>
+                     <button
+                       onClick={() => document.getElementById('custom-bg-input-sidebar')?.click()}
+                       className="w-full text-2xs font-black uppercase tracking-widest text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-700 px-3 py-2 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-600 transition-colors truncate"
                      >
                        {bgImage ? 'Alterar Imagem' : 'Selecionar'}
                      </button>
-                     <input 
-                       id="custom-bg-input-sidebar" 
-                       type="file" 
-                       onChange={handleImageUpload} 
-                       accept="image/*" 
-                       className="hidden" 
+                     <input
+                       id="custom-bg-input-sidebar"
+                       type="file"
+                       onChange={handleImageUpload}
+                       accept="image/*"
+                       className="hidden"
                      />
                    </div>
                  </div>
 
                  {bgType === 'image' && (
                    <div className="space-y-2 mt-4 animate-in slide-in-from-top-2 duration-300">
-                     <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block">Ajuste da Imagem</label>
+                     <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest block">Ajuste da Imagem</label>
                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                        {[
                          { val: 'cover', label: 'Preenchida' },
@@ -1094,7 +1159,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                              window.dispatchEvent(new Event('local-storage-sync'));
                              window.dispatchEvent(new Event('local-settings-changed'));
                            }}
-                           className={`py-2 px-1 text-[10px] font-bold uppercase tracking-wider rounded-xl border text-center transition-all ${bgImageStyle === opt.val ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-black' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 text-zinc-500 hover:text-zinc-700'}`}
+                           className={`py-2 px-1 text-2xs font-bold uppercase tracking-wider rounded-xl border text-center transition-all ${bgImageStyle === opt.val ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-black' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 text-zinc-500 hover:text-zinc-700'}`}
                          >
                            {opt.label}
                          </button>

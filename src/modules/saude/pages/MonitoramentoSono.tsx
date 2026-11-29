@@ -163,13 +163,13 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
   const calculateScore = (log: SleepLog) => {
     const total = log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes;
     if (total === 0) return 0;
-    
+
     const deepPct = log.deepMinutes / total;
     const remPct = log.remMinutes / total;
     const awakePct = log.awakeMinutes / total;
-    
+
     let score = 100;
-    
+
     if (awakePct > 0.1) {
       score -= (awakePct - 0.1) * 150;
     }
@@ -185,18 +185,18 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
     } else if (totalHours > 9.5) {
       score -= (totalHours - 9.5) * 8;
     }
-    
+
     return Math.max(0, Math.min(100, Math.round(score)));
   };
 
   const handleAddSleepLog = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const deep = (parseInt(deepH) || 0) * 60 + (parseInt(deepM) || 0);
     const light = (parseInt(lightH) || 0) * 60 + (parseInt(lightM) || 0);
     const rem = (parseInt(remH) || 0) * 60 + (parseInt(remM) || 0);
     const awake = (parseInt(awakeH) || 0) * 60 + (parseInt(awakeM) || 0);
-    
+
     if (deep + light + rem + awake === 0) {
       alert('Por favor, preencha os tempos de sono.');
       return;
@@ -265,7 +265,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
     totalHours: Number(((log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes) / 60).toFixed(2))
   }));
 
-  const avgSleepMinutes = sleepLogs.length > 0 
+  const avgSleepMinutes = sleepLogs.length > 0
     ? Math.round(sleepLogs.reduce((acc, log) => acc + log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes, 0) / sleepLogs.length)
     : 0;
 
@@ -298,7 +298,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
           }`}
         >
           Histórico de Noites
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-bold">
+          <span className="text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-bold">
             {sleepLogs.length}
           </span>
         </button>
@@ -312,7 +312,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
         >
           <RefreshCw size={13} /> Calibração de Relógio
           {calibrations.length > 0 && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 font-bold">
+            <span className="text-2xs px-1.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 font-bold">
               {calibrations.length}
             </span>
           )}
@@ -328,7 +328,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                 <Moon size={22} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Média de Sono</p>
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Média de Sono</p>
                 <p className="text-xl font-black dark:text-white">{avgSleepMinutes > 0 ? formatDuration(avgSleepMinutes) : '—'}</p>
               </div>
             </div>
@@ -337,7 +337,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                 <Brain size={22} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Score Médio</p>
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Score Médio</p>
                 <p className="text-xl font-black text-purple-500">{avgScore > 0 ? `${avgScore}/100` : '—'}</p>
               </div>
             </div>
@@ -346,7 +346,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                 <Calendar size={22} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Noites Registradas</p>
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-0.5">Noites Registradas</p>
                 <p className="text-xl font-black text-emerald-500">{sleepLogs.length}</p>
               </div>
             </div>
@@ -356,7 +356,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
             {/* Gráfico dos estágios (2/3 colunas) */}
             <div className="lg:col-span-2 flex flex-col gap-4 min-h-0">
               <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl p-4 shadow-sm flex flex-col h-[270px] shrink-0">
-                <h3 className="text-[10px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-2">
+                <h3 className="text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-2">
                   Estágios do Sono por Noite (Últimas 10 noites)
                 </h3>
                 <div className="flex-1 w-full min-h-0">
@@ -366,7 +366,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                         <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.08} />
                         <XAxis dataKey="name" tickLine={false} tick={{ fontSize: 10, fill: '#888' }} />
                         <YAxis tickLine={false} tick={{ fontSize: 10, fill: '#888' }} unit="h" />
-                        <Tooltip 
+                        <Tooltip
                           contentStyle={{ borderRadius: '12px', border: 'none', fontSize: '11px', fontWeight: 'bold', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                           formatter={(value: any) => [`${value}h`, '']}
                         />
@@ -406,7 +406,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
 
               <form onSubmit={handleAddSleepLog} className="space-y-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Data de Dormida / Acordada</label>
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Data de Dormida / Acordada</label>
                   <input
                     type="date"
                     required
@@ -419,7 +419,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                 <div className="grid grid-cols-2 gap-2">
                   {/* Profundo */}
                   <div className="flex flex-col gap-1 p-2 rounded-xl bg-indigo-50/30 dark:bg-indigo-950/10 border border-indigo-100/30">
-                    <label className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <label className="text-2xs font-bold uppercase text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                       <Brain size={12} /> Profundo
                     </label>
                     <div className="flex gap-1.5 items-center">
@@ -432,7 +432,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setDeepH(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">h</span>
+                        <span className="text-2xs font-bold text-zinc-400">h</span>
                       </div>
                       <div className="flex-1 flex items-center gap-0.5">
                         <input
@@ -443,14 +443,14 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setDeepM(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">m</span>
+                        <span className="text-2xs font-bold text-zinc-400">m</span>
                       </div>
                     </div>
                   </div>
 
                   {/* REM */}
                   <div className="flex flex-col gap-1 p-2 rounded-xl bg-purple-50/30 dark:bg-purple-950/10 border border-purple-100/30">
-                    <label className="text-[9px] font-bold uppercase text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                    <label className="text-2xs font-bold uppercase text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                       <RefreshCw size={12} /> REM
                     </label>
                     <div className="flex gap-1.5 items-center">
@@ -463,7 +463,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setRemH(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">h</span>
+                        <span className="text-2xs font-bold text-zinc-400">h</span>
                       </div>
                       <div className="flex-1 flex items-center gap-0.5">
                         <input
@@ -474,14 +474,14 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setRemM(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">m</span>
+                        <span className="text-2xs font-bold text-zinc-400">m</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Leve */}
                   <div className="flex flex-col gap-1 p-2 rounded-xl bg-sky-50/30 dark:bg-sky-950/10 border border-sky-100/30">
-                    <label className="text-[9px] font-bold uppercase text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+                    <label className="text-2xs font-bold uppercase text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
                       <Clock size={12} /> Leve
                     </label>
                     <div className="flex gap-1.5 items-center">
@@ -494,7 +494,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setLightH(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">h</span>
+                        <span className="text-2xs font-bold text-zinc-400">h</span>
                       </div>
                       <div className="flex-1 flex items-center gap-0.5">
                         <input
@@ -505,14 +505,14 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setLightM(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">m</span>
+                        <span className="text-2xs font-bold text-zinc-400">m</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Acordado */}
                   <div className="flex flex-col gap-1 p-2 rounded-xl bg-rose-50/30 dark:bg-rose-950/10 border border-rose-100/30">
-                    <label className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-455 flex items-center gap-1.5">
+                    <label className="text-2xs font-bold uppercase text-rose-600 dark:text-rose-455 flex items-center gap-1.5">
                       <Info size={12} /> Acordado
                     </label>
                     <div className="flex gap-1.5 items-center">
@@ -525,7 +525,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setAwakeH(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">h</span>
+                        <span className="text-2xs font-bold text-zinc-400">h</span>
                       </div>
                       <div className="flex-1 flex items-center gap-0.5">
                         <input
@@ -536,14 +536,14 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                           onChange={e => setAwakeM(e.target.value)}
                           className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-center outline-none"
                         />
-                        <span className="text-[9px] font-bold text-zinc-400">m</span>
+                        <span className="text-2xs font-bold text-zinc-400">m</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Observações (opcional)</label>
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Observações (opcional)</label>
                   <textarea
                     placeholder="Ex: Acordei com dor de cabeça..."
                     value={notes}
@@ -579,7 +579,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
               <div className="overflow-y-auto flex-1 custom-scrollbar">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-[10px] uppercase font-black tracking-wider text-zinc-400 dark:text-zinc-500">
+                    <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-2xs uppercase font-black tracking-wider text-zinc-400 dark:text-zinc-500">
                       <th className="py-3 px-4">Data</th>
                       <th className="py-3 px-4">Total</th>
                       <th className="py-3 px-4">Profundo</th>
@@ -594,7 +594,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                     {sleepLogs.map(log => {
                       const total = log.deepMinutes + log.lightMinutes + log.remMinutes + log.awakeMinutes;
                       const score = calculateScore(log);
-                      
+
                       let scoreColor = 'text-red-500';
                       if (score >= 85) scoreColor = 'text-emerald-500';
                       else if (score >= 70) scoreColor = 'text-cyan-500';
@@ -661,19 +661,19 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               <div className="bg-cyan-50/40 dark:bg-cyan-950/20 p-3 rounded-xl border border-cyan-100 dark:border-cyan-900/30 text-center">
-                <span className="text-[10px] font-black uppercase text-cyan-700 dark:text-cyan-300 tracking-widest block">Profundo</span>
+                <span className="text-2xs font-black uppercase text-cyan-700 dark:text-cyan-300 tracking-widest block">Profundo</span>
                 <span className="text-lg font-black text-cyan-600 dark:text-cyan-400 mt-1 block">x{calibrationFactors.deep}</span>
               </div>
               <div className="bg-blue-50/40 dark:bg-blue-950/20 p-3 rounded-xl border border-blue-100 dark:border-blue-900/30 text-center">
-                <span className="text-[10px] font-black uppercase text-blue-700 dark:text-blue-300 tracking-widest block">Leve</span>
+                <span className="text-2xs font-black uppercase text-blue-700 dark:text-blue-300 tracking-widest block">Leve</span>
                 <span className="text-lg font-black text-blue-600 dark:text-blue-400 mt-1 block">x{calibrationFactors.light}</span>
               </div>
               <div className="bg-purple-50/40 dark:bg-purple-950/20 p-3 rounded-xl border border-purple-100 dark:border-purple-900/30 text-center">
-                <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 tracking-widest block">REM</span>
+                <span className="text-2xs font-black uppercase text-purple-700 dark:text-purple-300 tracking-widest block">REM</span>
                 <span className="text-lg font-black text-purple-600 dark:text-purple-400 mt-1 block">x{calibrationFactors.rem}</span>
               </div>
               <div className="bg-amber-50/40 dark:bg-amber-950/20 p-3 rounded-xl border border-amber-100 dark:border-amber-900/30 text-center">
-                <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-300 tracking-widest block">Acordado</span>
+                <span className="text-2xs font-black uppercase text-amber-700 dark:text-amber-300 tracking-widest block">Acordado</span>
                 <span className="text-lg font-black text-amber-600 dark:text-amber-400 mt-1 block">x{calibrationFactors.awake}</span>
               </div>
             </div>
@@ -688,32 +688,32 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
             <form onSubmit={handleAddCalibration} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-500 uppercase">Data</label>
+                  <label className="text-2xs font-bold text-zinc-500 uppercase">Data</label>
                   <input type="date" value={calibDate} onChange={e => setCalibDate(e.target.value)} className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 uppercase">Profundo (Rel / Real min)</label>
+                  <label className="text-2xs font-bold text-cyan-600 dark:text-cyan-400 uppercase">Profundo (Rel / Real min)</label>
                   <div className="flex gap-1">
                     <input type="number" placeholder="Relógio" value={cWatchDeep} onChange={e => setCWatchDeep(e.target.value)} className="w-1/2 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl p-1.5 text-xs text-center font-bold" />
                     <input type="number" placeholder="Real" value={cActualDeep} onChange={e => setCActualDeep(e.target.value)} className="w-1/2 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-300 dark:border-cyan-700 rounded-xl p-1.5 text-xs text-center font-black text-cyan-600 dark:text-cyan-400" />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">Leve (Rel / Real min)</label>
+                  <label className="text-2xs font-bold text-blue-600 dark:text-blue-400 uppercase">Leve (Rel / Real min)</label>
                   <div className="flex gap-1">
                     <input type="number" placeholder="Relógio" value={cWatchLight} onChange={e => setCWatchLight(e.target.value)} className="w-1/2 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl p-1.5 text-xs text-center font-bold" />
                     <input type="number" placeholder="Real" value={cActualLight} onChange={e => setCActualLight(e.target.value)} className="w-1/2 bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 rounded-xl p-1.5 text-xs text-center font-black text-blue-600 dark:text-blue-400" />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase">REM (Rel / Real min)</label>
+                  <label className="text-2xs font-bold text-purple-600 dark:text-purple-400 uppercase">REM (Rel / Real min)</label>
                   <div className="flex gap-1">
                     <input type="number" placeholder="Relógio" value={cWatchREM} onChange={e => setCWatchREM(e.target.value)} className="w-1/2 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl p-1.5 text-xs text-center font-bold" />
                     <input type="number" placeholder="Real" value={cActualREM} onChange={e => setCActualREM(e.target.value)} className="w-1/2 bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-700 rounded-xl p-1.5 text-xs text-center font-black text-purple-600 dark:text-purple-400" />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">Acordado (Rel / Real min)</label>
+                  <label className="text-2xs font-bold text-amber-600 dark:text-amber-400 uppercase">Acordado (Rel / Real min)</label>
                   <div className="flex gap-1">
                     <input type="number" placeholder="Relógio" value={cWatchAwake} onChange={e => setCWatchAwake(e.target.value)} className="w-1/2 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl p-1.5 text-xs text-center font-bold" />
                     <input type="number" placeholder="Real" value={cActualAwake} onChange={e => setCActualAwake(e.target.value)} className="w-1/2 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-xl p-1.5 text-xs text-center font-black text-amber-600 dark:text-amber-400" />
@@ -745,7 +745,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-[10px] uppercase font-black tracking-wider text-zinc-400">
+                    <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-2xs uppercase font-black tracking-wider text-zinc-400">
                       <th className="py-2.5 px-4">Data</th>
                       <th className="py-2.5 px-4">Profundo (Rel / Real)</th>
                       <th className="py-2.5 px-4">Leve (Rel / Real)</th>

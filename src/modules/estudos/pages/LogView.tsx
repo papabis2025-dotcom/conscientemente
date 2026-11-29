@@ -36,7 +36,7 @@ const LogView: React.FC<LogViewProps> = ({ logs, onClearLogs, onDeleteLog }) => 
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-zinc-600 dark:text-zinc-400">
-              <thead className="bg-zinc-50 dark:bg-zinc-800/50 uppercase tracking-widest text-[10px] font-black text-zinc-400">
+              <thead className="bg-zinc-50 dark:bg-zinc-800/50 uppercase tracking-widest text-2xs font-black text-zinc-400">
                 <tr>
                   <th className="px-6 py-4 rounded-l-2xl">Data/Hora</th>
                   <th className="px-6 py-4">Tipo</th>
@@ -51,7 +51,7 @@ const LogView: React.FC<LogViewProps> = ({ logs, onClearLogs, onDeleteLog }) => 
                       {new Date(log.timestamp).toLocaleString('pt-BR')}
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${log.type === 'danger' ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400' :
+                      <span className={`inline-flex items-center px-2 py-1 rounded-md text-2xs font-black uppercase tracking-widest ${log.type === 'danger' ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400' :
                           log.type === 'success' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' :
                             log.type === 'warning' ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400' :
                               'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 dark:bg-zinc-700/30 dark:text-zinc-100'

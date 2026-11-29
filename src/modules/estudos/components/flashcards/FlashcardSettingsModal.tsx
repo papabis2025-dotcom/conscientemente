@@ -92,7 +92,7 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
               <h4 className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 Espaçamento por Classificação (Dias ou Minutos)
               </h4>
-              <p className="text-[11px] text-zinc-400 mt-0.5">Defina o tempo direto para cada resposta, sem multiplicadores.</p>
+              <p className="text-xs text-zinc-400 mt-0.5">Defina o tempo direto para cada resposta, sem multiplicadores.</p>
             </div>
 
             {/* 1. ERREI (AGAIN) */}
@@ -282,7 +282,7 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
             {/* INTERVALO MÁXIMO */}
             <div className="pt-1">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
                   Intervalo Máximo Permitido
                 </label>
                 <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400">{maximumIntervalDays} dias</span>
@@ -295,14 +295,14 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
                 onChange={e => setMaximumIntervalDays(Number(e.target.value))}
                 className="w-full p-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-1 focus:ring-indigo-500"
               />
-              <p className="text-[10px] text-zinc-400 mt-0.5">Teto máximo em dias para qualquer cartão (ex: 365 dias = 1 ano; 36500 = ilimitado).</p>
+              <p className="text-2xs text-zinc-400 mt-0.5">Teto máximo em dias para qualquer cartão (ex: 365 dias = 1 ano; 36500 = ilimitado).</p>
             </div>
           </div>
 
           {/* LIMITES DIÁRIOS */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1 block">
+              <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 mb-1 block">
                 Novos Cartões / Dia
               </label>
               <input
@@ -315,7 +315,7 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1 block">
+              <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 mb-1 block">
                 Máximo Revisões / Dia
               </label>
               <input
@@ -332,7 +332,7 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
           {/* RETENÇÃO DESEJADA (FSRS) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
+              <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
                 Retenção Desejada (FSRS)
               </label>
               <span className="text-xs font-mono font-bold text-indigo-500">{requestRetention}%</span>
@@ -345,7 +345,7 @@ export const FlashcardSettingsModal: React.FC<FlashcardSettingsModalProps> = ({
               onChange={e => setRequestRetention(Number(e.target.value))}
               className="w-full accent-indigo-600 cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
+            <div className="flex justify-between text-2xs text-zinc-400 font-mono mt-1">
               <span>75% (Menos revisões)</span>
               <span>90% (Padrão recomendado)</span>
               <span>97% (Máxima retenção)</span>

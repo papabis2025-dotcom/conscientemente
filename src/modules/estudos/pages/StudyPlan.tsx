@@ -61,7 +61,7 @@ const StudyPlan: React.FC<StudyPlanProps> = ({ subjects, sessions, studyTasks, o
                 });
             });
 
-            // Stick to max 1 review task for now to not overwhelm? Or take all? 
+            // Stick to max 1 review task for now to not overwhelm? Or take all?
             // User asked: "uma tarefa por dia apenas e mais uma revisão, se houver alguma prevista"
             // So: 1 Regular Task + 1 Review Task (if any).
 
@@ -275,7 +275,7 @@ const StudyPlan: React.FC<StudyPlanProps> = ({ subjects, sessions, studyTasks, o
                                                     Foco: <span className="text-zinc-900 dark:text-zinc-100">{task.topicName}</span>
                                                 </p>
                                             )}
-                                            <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-400 mt-1">
+                                            <p className="text-2xs font-bold uppercase tracking-wide text-zinc-400 mt-1">
                                                 {task.done ? 'Concluído' : 'Pendente'}
                                             </p>
                                         </div>

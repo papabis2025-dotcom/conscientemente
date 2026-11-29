@@ -344,12 +344,12 @@ const AnotacoesApp: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-transparent text-zinc-900 dark:text-zinc-100 font-sans overflow-hidden selection:bg-amber-200 dark:selection:bg-amber-900/50 relative">
-      
+
       {/* Backdrop para mobile */}
       {!isSidebarCollapsed && (
-        <div 
+        <div
           onClick={() => setIsSidebarCollapsed(true)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -400,7 +400,7 @@ const AnotacoesApp: React.FC = () => {
                 className="w-full pl-8 pr-3 py-2 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none focus:border-amber-500 transition-colors"
               />
               {searchQuery && (
-                <button 
+                <button
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 text-xs font-bold"
                 >
@@ -412,8 +412,8 @@ const AnotacoesApp: React.FC = () => {
 
           <nav className="space-y-4 flex-1 overflow-y-auto pr-1 custom-scrollbar">
             <div className="space-y-1">
-              <button 
-                onClick={() => { setActiveTab('Anotações'); setCurrentView('library'); setSelectedFolderId(null); }} 
+              <button
+                onClick={() => { setActiveTab('Anotações'); setCurrentView('library'); setSelectedFolderId(null); }}
                 className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-2.5'} rounded-xl transition-all font-bold text-xs ${activeTab === 'Anotações' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
                 title={isSidebarCollapsed ? 'Anotações' : ''}
               >
@@ -422,7 +422,7 @@ const AnotacoesApp: React.FC = () => {
                   {!isSidebarCollapsed && <span>Anotações</span>}
                 </div>
                 {!isSidebarCollapsed && (
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${activeTab === 'Anotações' ? 'bg-white/20 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>
+                  <span className={`text-2xs px-2 py-0.5 rounded-full font-black ${activeTab === 'Anotações' ? 'bg-white/20 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>
                     {notes.filter(n => n.category === 'Anotações').length}
                   </span>
                 )}
@@ -430,8 +430,8 @@ const AnotacoesApp: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <button 
-                onClick={() => { setActiveTab('Diário de Leitura'); setCurrentView('library'); setSelectedFolderId(null); }} 
+              <button
+                onClick={() => { setActiveTab('Diário de Leitura'); setCurrentView('library'); setSelectedFolderId(null); }}
                 className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-2.5'} rounded-xl transition-all font-bold text-xs ${activeTab === 'Diário de Leitura' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
                 title={isSidebarCollapsed ? 'Diário de Leitura' : ''}
               >
@@ -440,7 +440,7 @@ const AnotacoesApp: React.FC = () => {
                   {!isSidebarCollapsed && <span>Diário de Leitura</span>}
                 </div>
                 {!isSidebarCollapsed && (
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${activeTab === 'Diário de Leitura' ? 'bg-white/20 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>
+                  <span className={`text-2xs px-2 py-0.5 rounded-full font-black ${activeTab === 'Diário de Leitura' ? 'bg-white/20 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>
                     {notes.filter(n => n.category === 'Diário de Leitura').length}
                   </span>
                 )}
@@ -450,9 +450,9 @@ const AnotacoesApp: React.FC = () => {
             {/* Seção de Pastas na Sidebar */}
             {!isSidebarCollapsed && (
               <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">
-                <div className="flex items-center justify-between text-[10px] uppercase font-black tracking-widest text-zinc-400 dark:text-zinc-500 px-1">
+                <div className="flex items-center justify-between text-2xs uppercase font-black tracking-widest text-zinc-400 dark:text-zinc-500 px-1">
                   <span>{activeTab === 'Diário de Leitura' ? 'Livros / Pastas' : 'Pastas'}</span>
-                  <button 
+                  <button
                     onClick={handleAddFolder}
                     className="p-1 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-amber-500 rounded transition-all hover:scale-110"
                     title="Nova Pasta"
@@ -475,8 +475,8 @@ const AnotacoesApp: React.FC = () => {
                   {activeTabFolders.map(f => {
                     const count = notes.filter(n => n.category === activeTab && n.folderId === f.id).length;
                     return (
-                      <div 
-                        key={f.id} 
+                      <div
+                        key={f.id}
                         className={`group/folder flex items-center justify-between py-1 px-2.5 rounded-xl transition-all ${selectedFolderId === f.id ? 'bg-amber-500/10' : 'hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50'}`}
                       >
                         <button
@@ -486,7 +486,7 @@ const AnotacoesApp: React.FC = () => {
                           <Folder size={12} className="shrink-0 text-amber-500/70" />
                           <span className="truncate">{f.name}</span>
                         </button>
-                        <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-600 mr-1">{count}</span>
+                        <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-600 mr-1">{count}</span>
                         <button
                           onClick={(e) => handleDeleteFolder(e, f.id)}
                           className="opacity-0 group-hover/folder:opacity-100 p-0.5 text-zinc-400 hover:text-rose-500 rounded transition-all shrink-0"
@@ -503,8 +503,8 @@ const AnotacoesApp: React.FC = () => {
           </nav>
 
           <div className="pt-4 mt-auto">
-            <button 
-              onClick={() => window.location.hash = ''} 
+            <button
+              onClick={() => window.location.hash = ''}
               className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider shadow-xs`}
               title="Voltar ao Hub"
             >
@@ -517,11 +517,11 @@ const AnotacoesApp: React.FC = () => {
 
       {/* Conteúdo Principal: Biblioteca de Pastas ou Editor de Nota */}
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden p-4 md:p-6">
-        
+
         {currentView === 'library' ? (
           /* Visualização de Biblioteca de Pastas & Notas */
           <div className="flex-1 flex flex-col space-y-6 overflow-y-auto pr-1 custom-scrollbar">
-            
+
             {/* Header da Biblioteca */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#121214] p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm shrink-0">
               <div>
@@ -530,9 +530,9 @@ const AnotacoesApp: React.FC = () => {
                   Biblioteca de {activeTab}
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
-                  {selectedFolderId !== null 
+                  {selectedFolderId !== null
                     ? `Exibindo notas da pasta: ${folders.find(f => f.id === selectedFolderId)?.name || 'Selecionada'}`
-                    : searchQuery 
+                    : searchQuery
                     ? `Resultados para busca: "${searchQuery}"`
                     : 'Todas as suas notas organizadas por pastas e livros.'}
                 </p>
@@ -569,7 +569,7 @@ const AnotacoesApp: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-6">
-                
+
                 {/* Seções por Pasta na Biblioteca */}
                 {activeTabFolders.map(folder => {
                   const folderNotes = filteredNotes.filter(n => n.folderId === folder.id);
@@ -584,7 +584,7 @@ const AnotacoesApp: React.FC = () => {
                           </div>
                           <div>
                             <h3 className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-wider">{folder.name}</h3>
-                            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500">{folderNotes.length} {folderNotes.length === 1 ? 'nota' : 'notas'}</span>
+                            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500">{folderNotes.length} {folderNotes.length === 1 ? 'nota' : 'notas'}</span>
                           </div>
                         </div>
                         <button
@@ -616,17 +616,17 @@ const AnotacoesApp: React.FC = () => {
                                     <Trash2 size={12} />
                                   </button>
                                 </div>
-                                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed font-sans">
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed font-sans">
                                   {n.content}
                                 </p>
                               </div>
 
-                              <div className="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500 font-bold border-t border-zinc-100 dark:border-zinc-800/60 pt-2">
+                              <div className="flex items-center justify-between text-2xs text-zinc-400 dark:text-zinc-500 font-bold border-t border-zinc-100 dark:border-zinc-800/60 pt-2">
                                 <span className="flex items-center gap-1">
                                   <Calendar size={10} className="text-amber-500" />
                                   {new Date(`${n.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
                                 </span>
-                                <span className="text-[9px] uppercase font-black tracking-wider text-amber-600 dark:text-amber-400">Ver nota →</span>
+                                <span className="text-2xs uppercase font-black tracking-wider text-amber-600 dark:text-amber-400">Ver nota →</span>
                               </div>
                             </div>
                           ))}
@@ -650,7 +650,7 @@ const AnotacoesApp: React.FC = () => {
                           </div>
                           <div>
                             <h3 className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-wider">Outras Notas (Sem Pasta)</h3>
-                            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500">{unassignedNotes.length} notas</span>
+                            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500">{unassignedNotes.length} notas</span>
                           </div>
                         </div>
                       </div>
@@ -673,17 +673,17 @@ const AnotacoesApp: React.FC = () => {
                                   <Trash2 size={12} />
                                 </button>
                               </div>
-                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed font-sans">
+                              <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed font-sans">
                                 {n.content}
                               </p>
                             </div>
 
-                            <div className="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500 font-bold border-t border-zinc-100 dark:border-zinc-800/60 pt-2">
+                            <div className="flex items-center justify-between text-2xs text-zinc-400 dark:text-zinc-500 font-bold border-t border-zinc-100 dark:border-zinc-800/60 pt-2">
                               <span className="flex items-center gap-1">
                                 <Calendar size={10} className="text-amber-500" />
                                 {new Date(`${n.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
                               </span>
-                              <span className="text-[9px] uppercase font-black tracking-wider text-amber-600 dark:text-amber-400">Ver nota →</span>
+                              <span className="text-2xs uppercase font-black tracking-wider text-amber-600 dark:text-amber-400">Ver nota →</span>
                             </div>
                           </div>
                         ))}
@@ -698,7 +698,7 @@ const AnotacoesApp: React.FC = () => {
         ) : (
           /* Visualização do Editor de Nota */
           <div className="flex-1 flex flex-col bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-xl overflow-hidden h-full">
-            
+
             {/* Header do Editor com Botão Voltar */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 dark:border-zinc-800/50 shrink-0">
               <button
@@ -737,13 +737,13 @@ const AnotacoesApp: React.FC = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pb-2 border-b border-zinc-100 dark:border-zinc-900">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-black">
+                  <span className="text-2xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-black">
                     {activeTab === 'Diário de Leitura' ? 'Livro (Pasta):' : 'Pasta:'}
                   </span>
                   <select
                     value={editorFolderId || ''}
                     onChange={e => setEditorFolderId(e.target.value || undefined)}
-                    className="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 outline-none font-sans font-bold cursor-pointer"
+                    className="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300 outline-none font-sans font-bold cursor-pointer"
                   >
                     <option value="" className="bg-white dark:bg-zinc-900 text-zinc-500">Nenhuma Pasta</option>
                     {activeTabFolders.map(f => (
@@ -782,7 +782,7 @@ const AnotacoesApp: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => applyFormat('#')}
-                    className="px-2 py-0.5 rounded text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400 hover:bg-white dark:hover:bg-zinc-700 transition-colors"
+                    className="px-2 py-0.5 rounded text-xs font-mono font-bold text-amber-600 dark:text-amber-400 hover:bg-white dark:hover:bg-zinc-700 transition-colors"
                     title="Adicionar Hashtag (#tag)"
                   >
                     # Tag
@@ -790,7 +790,7 @@ const AnotacoesApp: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => applyFormat('@' + new Date().toLocaleDateString('pt-BR') + ' ')}
-                    className="px-2 py-0.5 rounded text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:bg-white dark:hover:bg-zinc-700 transition-colors"
+                    className="px-2 py-0.5 rounded text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:bg-white dark:hover:bg-zinc-700 transition-colors"
                     title="Adicionar Data (@data)"
                   >
                     @ Data
@@ -803,13 +803,13 @@ const AnotacoesApp: React.FC = () => {
                 placeholder="Comece a digitar sua nota... Use #tag para marcadores e @data para datas."
                 value={editorContent}
                 onChange={e => setEditorContent(e.target.value)}
-                className="w-full flex-1 bg-transparent py-4 text-[12px] leading-relaxed font-sans text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none resize-none custom-scrollbar focus:ring-0"
+                className="w-full flex-1 bg-transparent py-4 text-xs leading-relaxed font-sans text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none resize-none custom-scrollbar focus:ring-0"
                 style={{ fontSize: '12px' }}
               />
             </div>
-            
+
             {/* Status bar */}
-            <div className="px-5 py-2.5 bg-zinc-50 dark:bg-zinc-950 text-[10px] text-zinc-400 dark:text-zinc-500 flex items-center justify-between font-mono shrink-0">
+            <div className="px-5 py-2.5 bg-zinc-50 dark:bg-zinc-950 text-2xs text-zinc-400 dark:text-zinc-500 flex items-center justify-between font-mono shrink-0">
               <span>Caracteres: {editorContent.length} | Linhas: {editorContent.split('\n').length}</span>
               <span>Categoria: <span className="font-extrabold text-amber-500">{activeTab}</span></span>
             </div>

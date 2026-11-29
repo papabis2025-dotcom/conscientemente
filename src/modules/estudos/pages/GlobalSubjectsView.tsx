@@ -4,7 +4,6 @@ import type { Concurso, StudySession, Subject } from '../types';
 import { getColorHex } from '../utils/colors';
 import { exportToXlsx } from '../utils/exportUtils';
 import { groupSubjectsByName, groupTopicsByName } from '../utils/subjectGroups';
-import { workspaceHeading, workspacePanel, workspaceSecondary } from '../../../components/workspaceStyles';
 
 interface GlobalSubjectsViewProps {
   subjects: Subject[];
@@ -72,9 +71,10 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <h1 className={workspaceHeading}>Disciplinas</h1>
-        <button type="button" onClick={exportSubjects} className={workspaceSecondary}>
-          <FileSpreadsheet size={14} aria-hidden="true" /> Exportar planilha
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Disciplinas agrupadas por nome em todos os editais</p>
+        <button type="button" onClick={exportSubjects}
+          className="flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">
+          <FileSpreadsheet size={14} /> Exportar Planilha
         </button>
       </div>
       {groups.length === 0 && <p className="rounded-2xl border border-zinc-200 p-8 text-center text-sm text-zinc-500 dark:border-zinc-800">Nenhuma disciplina encontrada.</p>}
@@ -93,8 +93,8 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
           }, { minutes: 0, questions: 0, correct: 0 });
           const accuracy = total.questions > 0 ? Math.min(100, Math.round(total.correct / total.questions * 100)) : null;
           return (
-            <details key={group.key} className={`${workspacePanel} group`}>
-              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl px-4 py-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:hover:bg-zinc-800/60 [&::-webkit-details-marker]:hidden">
+            <details key={group.key} className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 [&::-webkit-details-marker]:hidden">
                 <span className="flex min-w-0 flex-[2_1_12rem] items-center gap-2">
                   <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-zinc-500 transition-transform group-open:rotate-90" />
                   <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: getColorHex(group.subjects[0].color) }} />
@@ -103,22 +103,20 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
                     <span className="text-xs text-zinc-600 dark:text-zinc-400">{courseCount} {courseCount === 1 ? 'edital' : 'editais'}</span>
                   </span>
                 </span>
-                <span className="grid min-w-0 flex-[1_1_22rem] grid-cols-[1fr_1.6fr_1fr] divide-x divide-zinc-200 py-1 dark:divide-zinc-800">
+                <span className="grid min-w-0 flex-[1_1_19rem] grid-cols-3 divide-x divide-zinc-200 rounded-xl bg-zinc-100/80 py-1.5 dark:divide-zinc-700 dark:bg-zinc-800/75">
                   <span className="grid content-start gap-0.5 px-2.5">
-                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Questões</span>
+                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Questões</span>
                     <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatNumber.format(total.questions)}</span>
                   </span>
                   <span className="grid content-start gap-0.5 px-2.5">
-                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Acertos</span>
+                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Acertos</span>
                     <span className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
-                      <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {formatNumber.format(total.correct)}{accuracy !== null && ` de ${formatNumber.format(total.questions)}`}
-                      </span>
-                      {accuracy !== null && <span className="text-xs text-zinc-600 dark:text-zinc-400">· {accuracy}%</span>}
+                      <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{formatNumber.format(total.correct)}</span>
+                      {accuracy !== null && <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{accuracy}%</span>}
                     </span>
                   </span>
                   <span className="grid content-start gap-0.5 px-2.5">
-                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Tempo</span>
+                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Tempo</span>
                     <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatStudyDuration(total.minutes)}</span>
                   </span>
                 </span>
@@ -131,7 +129,7 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
                       <li key={topic.key}
                         className="flex items-center gap-2.5 px-4 py-1.5 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                         <span aria-hidden="true"
-                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-black text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-2xs font-black text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                           {index + 1}
                         </span>
                         <span className="min-w-0 break-words font-semibold text-zinc-700 dark:text-zinc-300">{topic.name}</span>
@@ -148,7 +146,7 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
                     <span className="text-xs text-zinc-500 dark:text-zinc-400">Abrir edital</span>
                     {[...courses.values()].map(course => (
                       <button key={course.id} type="button" onClick={() => onSelectCourse(course.id)}
-                        className={workspaceSecondary}>
+                        className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
                         {course.name}
                       </button>
                     ))}

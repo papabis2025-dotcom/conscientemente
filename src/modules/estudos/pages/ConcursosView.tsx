@@ -38,7 +38,7 @@ const isTopicCompletedHelper = (subjectId: string, topicId: string, isCompletedF
     sched.subjectId === subjectId &&
     sched.topicId === topicId &&
     sched.activityType && (
-      sched.activityType.toLowerCase().includes('revisão') || 
+      sched.activityType.toLowerCase().includes('revisão') ||
       sched.activityType.toLowerCase().includes('revisao')
     )
   );
@@ -72,7 +72,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
   const [editFormData, setEditFormData] = useState<Partial<Concurso>>({});
   const [editSubjects, setEditSubjects] = useState<Subject[]>([]);
   const [editingSubjectIndexForColor, setEditingSubjectIndexForColor] = useState<number | null>(null);
-  
+
   // New subject added while in edit modal
   const [modalNewSubName, setModalNewSubName] = useState('');
   const [modalNewSubGoal, setModalNewSubGoal] = useState('');
@@ -197,7 +197,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
       setIsSaving(false);
     }
   };
- 
+
   const addConcurso = async () => {
     if (!newConcName.trim() || !banca.trim()) {
       alert('Preencha o nome e a banca do concurso.');
@@ -385,15 +385,15 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
           <h3 className="text-xl font-black text-zinc-800 dark:text-white mb-6 uppercase tracking-tight">Novo Projeto de Aprovação</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
             <div className="lg:col-span-2">
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Nome do Concurso</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Nome do Concurso</label>
               <input type="text" placeholder="Ex: Polícia Federal - Agente" value={newConcName} onChange={(e) => setNewConcName(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Banca Organizadora</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Banca Organizadora</label>
               <input type="text" placeholder="Ex: CEBRASPE, FGV..." value={banca} onChange={(e) => setBanca(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white" />
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block flex items-center gap-1">
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block flex items-center gap-1">
                 <GraduationCap size={12} /> Escolaridade Exigida
               </label>
               <input
@@ -412,17 +412,17 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data Início</label>
+                <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data Início</label>
                 <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full px-2 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white text-xs" />
               </div>
               <div>
-                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data Prova</label>
+                <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Data Prova</label>
                 <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className="w-full px-2 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white text-xs" />
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block flex items-center gap-1.5"><ImageIcon size={12} /> Imagem de Perfil do Concurso (Upload local)</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block flex items-center gap-1.5"><ImageIcon size={12} /> Imagem de Perfil do Concurso (Upload local)</label>
               <div className="flex items-center gap-4">
                 <label className="cursor-pointer bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 border-2 border-dashed border-zinc-200 dark:border-zinc-700 px-5 py-3 rounded-2xl flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 font-bold transition-all hover:border-zinc-400">
                   <ImageIcon size={16} />
@@ -466,7 +466,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                 onKeyPress={e => e.key === 'Enter' && handleAddTempSubject()}
               />
               <div className="flex items-center gap-2 bg-white dark:bg-zinc-800 px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-xl">
-                <span className="text-[10px] font-bold uppercase text-zinc-400">Peso</span>
+                <span className="text-2xs font-bold uppercase text-zinc-400">Peso</span>
                 <input
                   type="number"
                   value={tempSubWeight}
@@ -517,8 +517,8 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   <div key={s.id} className="flex items-center gap-2 bg-white dark:bg-zinc-800 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-sm">
                     <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: getColorHex(s.color || '#3b82f6') }} />
                     <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">{s.name}</span>
-                    {!!s.questionsGoal && <span className="text-[10px] bg-zinc-100 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-1.5 py-0.5 rounded font-black">{s.questionsGoal} Qs</span>}
-                    <span className="text-[10px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded font-black">{s.weight}x</span>
+                    {!!s.questionsGoal && <span className="text-2xs bg-zinc-100 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 px-1.5 py-0.5 rounded font-black">{s.questionsGoal} Qs</span>}
+                    <span className="text-2xs bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded font-black">{s.weight}x</span>
                     <button type="button" onClick={() => removeTempSubject(i)} className="text-zinc-400 hover:text-rose-500 font-bold ml-1 text-sm">×</button>
                   </div>
                 ))}
@@ -584,14 +584,14 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                 )}
                 <div className="min-w-0 flex-1 pr-14">
                   <div className="flex flex-wrap gap-1 mb-1">
-                    <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-700 text-white tracking-wider">
+                    <span className="text-2xs font-black uppercase px-2 py-0.5 rounded bg-zinc-900 dark:bg-zinc-700 text-white tracking-wider">
                       {conc.banca}
                     </span>
-                    <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 tracking-wider">
+                    <span className="text-2xs font-black uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 tracking-wider">
                       {daysActive}d
                     </span>
                     {conc.educationLevel && (
-                      <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50 flex items-center gap-0.5 tracking-wider" title={`Escolaridade: ${conc.educationLevel}`}>
+                      <span className="text-2xs font-black uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50 flex items-center gap-0.5 tracking-wider" title={`Escolaridade: ${conc.educationLevel}`}>
                         <GraduationCap size={9} /> {conc.educationLevel}
                       </span>
                     )}
@@ -604,20 +604,20 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
               {conc.status === 'approved' ? (
                 <div className="my-2 p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 flex flex-col gap-1.5 shadow-xs animate-in fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <span className="text-2xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                       <Trophy size={13} className="text-emerald-600 dark:text-emerald-400" /> Concluído: Aprovado
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleStatus(conc.id, 'approved')}
-                      className="text-[9px] font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 underline"
+                      className="text-2xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 underline"
                       title="Desmarcar aprovação"
                     >
                       Desmarcar
                     </button>
                   </div>
                   <div className="flex items-center gap-2 bg-white dark:bg-zinc-900/90 px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
-                    <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-300 shrink-0">Colocação:</span>
+                    <span className="text-2xs font-black uppercase text-emerald-800 dark:text-emerald-300 shrink-0">Colocação:</span>
                     <input
                       key={conc.placement ?? 'empty'}
                       type="number"
@@ -635,18 +635,18 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                       }}
                       className="w-16 px-1 text-xs font-black text-center bg-transparent border-b border-emerald-400 focus:outline-none text-zinc-900 dark:text-white"
                     />
-                    <span className="text-[10px] font-bold text-zinc-400">º lugar</span>
+                    <span className="text-2xs font-bold text-zinc-400">º lugar</span>
                   </div>
                 </div>
               ) : conc.status === 'rejected' ? (
                 <div className="my-2 p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700/60 flex items-center justify-between shadow-xs animate-in fade-in">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+                  <span className="text-2xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
                     <XCircle size={13} className="text-rose-600 dark:text-rose-400" /> Concluído: Reprovado
                   </span>
                   <button
                     type="button"
                     onClick={() => toggleStatus(conc.id, 'rejected')}
-                    className="text-[9px] font-bold text-rose-700 hover:text-rose-900 dark:text-rose-300 underline"
+                    className="text-2xs font-bold text-rose-700 hover:text-rose-900 dark:text-rose-300 underline"
                     title="Desmarcar reprovação"
                   >
                     Desmarcar
@@ -654,12 +654,12 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                 </div>
               ) : (
                 <div className="my-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-1.5">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-zinc-400">Resultado:</span>
+                  <span className="text-2xs font-black uppercase tracking-wider text-zinc-400">Resultado:</span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => toggleStatus(conc.id, 'approved')}
-                      className="px-2.5 py-1 rounded-xl text-[9px] font-black uppercase tracking-wider bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center gap-1 active:scale-95"
+                      className="px-2.5 py-1 rounded-xl text-2xs font-black uppercase tracking-wider bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 transition-all flex items-center gap-1 active:scale-95"
                       title="Marcar como Concluído e Aprovado"
                     >
                       <Check size={11} /> Aprovado
@@ -667,7 +667,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                     <button
                       type="button"
                       onClick={() => toggleStatus(conc.id, 'rejected')}
-                      className="px-2.5 py-1 rounded-xl text-[9px] font-black uppercase tracking-wider bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 transition-all flex items-center gap-1 active:scale-95"
+                      className="px-2.5 py-1 rounded-xl text-2xs font-black uppercase tracking-wider bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 transition-all flex items-center gap-1 active:scale-95"
                       title="Marcar como Concluído e Reprovado"
                     >
                       <X size={11} /> Reprovado
@@ -677,7 +677,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
               )}
 
               <div className="space-y-1.5 my-1">
-                <div className="flex justify-between text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                <div className="flex justify-between text-2xs font-black uppercase text-zinc-400 tracking-wider">
                   <span>Progresso do Edital</span>
                   <span className="text-zinc-900 dark:text-zinc-100 font-bold">{progress}%</span>
                 </div>
@@ -689,7 +689,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                 </div>
               </div>
 
-              <div className="flex justify-between items-center text-[10px] font-bold text-zinc-500 dark:text-zinc-400 px-1 mb-2">
+              <div className="flex justify-between items-center text-2xs font-bold text-zinc-500 dark:text-zinc-400 px-1 mb-2">
                 <span>{conc.subjects.length} disciplinas</span>
                 <span>Início: {new Date(conc.startDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
               </div>
@@ -697,7 +697,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
               <button
                 type="button"
                 onClick={() => onSelectConcurso(conc)}
-                className="w-full bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-950 dark:hover:bg-zinc-100 hover:text-white dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-300 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border border-zinc-200 dark:border-zinc-700 active:scale-[0.98] shadow-xs"
+                className="w-full bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-950 dark:hover:bg-zinc-100 hover:text-white dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-300 py-2.5 rounded-xl text-2xs font-black uppercase tracking-widest transition-all border border-zinc-200 dark:border-zinc-700 active:scale-[0.98] shadow-xs"
               >
                 Focar neste concurso →
               </button>
@@ -741,7 +741,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
               {/* Informações Gerais do Concurso */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Nome do Concurso</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1 block">Nome do Concurso</label>
                   <input
                     type="text"
                     value={editFormData.name || ''}
@@ -750,7 +750,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Banca</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1 block">Banca</label>
                   <input
                     type="text"
                     value={editFormData.banca || ''}
@@ -759,7 +759,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block flex items-center gap-1">
+                  <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1 block flex items-center gap-1">
                     <GraduationCap size={11} /> Escolaridade
                   </label>
                   <input
@@ -777,7 +777,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   </datalist>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Data de Início</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1 block">Data de Início</label>
                   <input
                     type="date"
                     value={editFormData.startDate || ''}
@@ -786,7 +786,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Data da Prova</label>
+                  <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1 block">Data da Prova</label>
                   <input
                     type="date"
                     value={editFormData.targetDate || ''}
@@ -816,7 +816,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
 
                 {/* Status e Resultado do Concurso */}
                 <div className="md:col-span-4 p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 space-y-3">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block">Status do Concurso (Resultado)</span>
+                  <span className="text-2xs font-black uppercase text-zinc-500 tracking-wider block">Status do Concurso (Resultado)</span>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -842,7 +842,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   </div>
                   {editFormData.status === 'approved' && (
                     <div className="flex items-center gap-2 pt-1 animate-in fade-in">
-                      <label className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400">Colocação / Posição:</label>
+                      <label className="text-2xs font-black uppercase text-emerald-700 dark:text-emerald-400">Colocação / Posição:</label>
                       <input
                         type="number"
                         min={1}
@@ -864,7 +864,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                     <h4 className="text-xs font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
                       Disciplinas do Curso ({editSubjects.length})
                     </h4>
-                    <p className="text-[10px] text-zinc-400 font-bold mt-0.5">Altere o nome, cor padronizada, peso e meta de questões diretamente na tabela abaixo.</p>
+                    <p className="text-2xs text-zinc-400 font-bold mt-0.5">Altere o nome, cor padronizada, peso e meta de questões diretamente na tabela abaixo.</p>
                   </div>
                 </div>
 
@@ -909,7 +909,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
 
                       {/* Quantidade / Meta de Questões */}
                       <div className="flex items-center gap-1.5 w-full md:w-auto">
-                        <span className="text-[9px] font-black uppercase text-zinc-400 shrink-0">Questões:</span>
+                        <span className="text-2xs font-black uppercase text-zinc-400 shrink-0">Questões:</span>
                         <input
                           type="number"
                           value={sub.questionsGoal !== undefined ? sub.questionsGoal : ''}
@@ -922,7 +922,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
 
                       {/* Peso manual da disciplina */}
                       <div className="flex items-center gap-1.5 w-full md:w-auto">
-                        <span className="text-[9px] font-black uppercase text-zinc-400 shrink-0">Peso manual:</span>
+                        <span className="text-2xs font-black uppercase text-zinc-400 shrink-0">Peso manual:</span>
                         <input
                           type="number"
                           value={sub.weight !== undefined ? sub.weight : 1}
@@ -954,7 +954,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
 
                 {/* Adicionar Nova Disciplina no Modal */}
                 <div className="p-4 bg-zinc-100/60 dark:bg-zinc-800/40 rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-2">+ Adicionar Nova Disciplina ao Curso</span>
+                  <span className="text-2xs font-black uppercase text-zinc-500 tracking-wider block mb-2">+ Adicionar Nova Disciplina ao Curso</span>
                   <div className="flex flex-col md:flex-row gap-2.5 items-center">
                     <input
                       type="text"
@@ -973,7 +973,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                       onKeyPress={e => e.key === 'Enter' && handleAddModalSubject()}
                     />
                     <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 px-3 py-1.5 border border-zinc-200 dark:border-zinc-700 rounded-xl">
-                      <span className="text-[9px] font-black uppercase text-zinc-400">Peso</span>
+                      <span className="text-2xs font-black uppercase text-zinc-400">Peso</span>
                       <input
                         type="number"
                         value={modalNewSubWeight}

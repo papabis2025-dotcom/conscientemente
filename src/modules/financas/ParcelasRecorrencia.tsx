@@ -181,7 +181,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
     group.items.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     group.startDate = group.items[0].date;
     group.endDate = group.items[group.items.length - 1].date;
-    
+
     if (group.type === 'parcelamento') {
       let maxTotalInst = group.items.reduce((max, item) => {
         const m = item.name.match(installmentRegex);
@@ -201,7 +201,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
 
       group.totalCount = maxTotalInst;
       group.paidCount = maxTotalInst - pendingItemsCount;
-      
+
       group.totalAmount = singleAmount * maxTotalInst;
       group.pendingAmount = group.items.filter(item => item.pending).reduce((sum, item) => sum + item.amount, 0);
       group.paidAmount = group.totalAmount - group.pendingAmount;
@@ -209,7 +209,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
       // Recorrência
       group.totalCount = group.items.length;
       group.paidCount = group.items.filter(item => !item.pending).length;
-      
+
       group.totalAmount = 0;
       group.paidAmount = 0;
       group.pendingAmount = 0;
@@ -257,23 +257,23 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
     const isCompleted = group.pendingAmount === 0;
 
     return (
-      <div 
+      <div
         key={group.key}
         className={`bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700/50 ${
           isCompleted ? 'opacity-85 dark:opacity-80' : ''
         }`}
       >
         {/* Header do Card (Geral) */}
-        <div 
+        <div
           onClick={() => toggleExpand(group.key)}
           className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 cursor-pointer select-none"
         >
           <div className="flex items-center gap-3">
             <div className={`p-2.5 rounded-xl ${
-              isCompleted 
-                ? 'bg-zinc-100 dark:bg-zinc-850 text-zinc-400 dark:text-zinc-550' 
-                : group.type === 'parcelamento' 
-                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-500' 
+              isCompleted
+                ? 'bg-zinc-100 dark:bg-zinc-850 text-zinc-400 dark:text-zinc-550'
+                : group.type === 'parcelamento'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-500'
                   : 'bg-purple-50 dark:bg-purple-900/20 text-purple-500'
             }`}>
               {group.type === 'parcelamento' ? <CreditCard size={18} /> : <RefreshCw size={18} />}
@@ -284,22 +284,22 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
                   {group.baseName}
                 </h3>
                 {isCompleted && (
-                  <span className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-455 border border-emerald-100 dark:border-emerald-900/30 text-[8px] font-black uppercase px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-455 border border-emerald-100 dark:border-emerald-900/30 text-2xs font-black uppercase px-2 py-0.5 rounded">
                     Quitado
                   </span>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2 mt-1">
-                <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${
-                  isCompleted 
-                    ? 'bg-zinc-105 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400' 
-                    : group.type === 'parcelamento' 
-                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' 
+                <span className={`text-2xs font-black uppercase px-2 py-0.5 rounded ${
+                  isCompleted
+                    ? 'bg-zinc-105 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                    : group.type === 'parcelamento'
+                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                       : 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
                 }`}>
                   {group.type === 'parcelamento' ? 'Parcelado' : 'Recorrente'}
                 </span>
-                <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold flex items-center gap-1">
+                <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold flex items-center gap-1">
                   <Calendar size={10} /> {formatDate(group.startDate)} a {formatDate(group.endDate)}
                 </span>
               </div>
@@ -310,7 +310,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
           <div className="flex flex-wrap items-center gap-6 w-full md:w-auto">
             {/* Barra de Progresso */}
             <div className="flex flex-col gap-1 w-32">
-              <div className="flex justify-between text-[9px] font-bold text-zinc-500 dark:text-zinc-400 uppercase">
+              <div className="flex justify-between text-2xs font-bold text-zinc-500 dark:text-zinc-400 uppercase">
                 <span>Progresso</span>
                 <span>{paidCount}/{totalCount}</span>
               </div>
@@ -322,24 +322,24 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
             {/* Valores */}
             <div className="flex items-center gap-4 text-right">
               <div>
-                <p className="text-[8px] font-black uppercase text-zinc-400 dark:text-zinc-500">
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500">
                   {group.type === 'parcelamento' ? 'Parcela Mensal' : 'Valor Mensal'}
                 </p>
                 <p className={`text-xs font-extrabold ${isCompleted ? 'text-zinc-500' : 'text-emerald-500'}`}>{formatCurrency(group.items[0]?.amount || 0)}</p>
               </div>
               <div>
-                <p className="text-[8px] font-black uppercase text-zinc-400 dark:text-zinc-500">Restante</p>
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500">Restante</p>
                 <p className={`text-xs font-bold ${isCompleted ? 'text-zinc-400' : 'text-zinc-800 dark:text-white'}`}>{formatCurrency(group.pendingAmount)}</p>
               </div>
               <div>
-                <p className="text-[8px] font-black uppercase text-zinc-400 dark:text-zinc-500">Total do Contrato</p>
+                <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500">Total do Contrato</p>
                 <p className="text-xs font-bold text-zinc-550 dark:text-zinc-400">{formatCurrency(group.totalAmount)}</p>
               </div>
             </div>
 
             {/* Ações */}
             <div className="flex items-center gap-2 ml-auto md:ml-0" onClick={e => e.stopPropagation()}>
-              <button 
+              <button
                 onClick={() => deleteGroup(group)}
                 className="p-2 hover:bg-rose-50 dark:hover:bg-rose-900/20 text-zinc-400 hover:text-rose-500 rounded-xl transition-colors"
                 title="Excluir Contrato Inteiro"
@@ -373,8 +373,8 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
                     const displayNum = instMatch ? `${instMatch[1]}/${instMatch[2]}` : `#${idx + 1}`;
 
                     return (
-                      <tr 
-                        key={item.id} 
+                      <tr
+                        key={item.id}
                         className={`hover:bg-zinc-100/50 dark:hover:bg-zinc-900/40 transition-colors ${
                           !item.pending ? 'opacity-70' : ''
                         }`}
@@ -391,7 +391,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
                         <td className="py-2.5">
                           <button
                             onClick={() => togglePendingStatus(item.id, !!item.pending)}
-                            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-bold uppercase tracking-wide transition-colors ${
                               item.pending
                                 ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 hover:bg-amber-100'
                                 : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100'
@@ -434,15 +434,15 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
       {/* Cards de Resumo */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total de Contratos/Grupos</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total de Contratos/Grupos</p>
           <p className="text-2xl font-black dark:text-white">{totalRecurrentCount}</p>
         </div>
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Pago (Acumulado)</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Pago (Acumulado)</p>
           <p className="text-2xl font-black text-emerald-500">{formatCurrency(totalPaidAmount)}</p>
         </div>
         <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
-          <p className="text-[10px] font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Restante a Pagar</p>
+          <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Restante a Pagar</p>
           <p className="text-2xl font-black text-amber-500">{formatCurrency(totalPendingAmount)}</p>
         </div>
       </div>
@@ -451,9 +451,9 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
       <div className="flex justify-between items-center bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 p-4 rounded-2xl shadow-sm">
         <div>
           <h2 className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-tight">Contratos de Parcelamentos & Recorrências</h2>
-          <p className="text-[10px] text-zinc-450 dark:text-zinc-500 font-medium mt-0.5">Gerencie os fluxos de despesas divididas ou recorrentes.</p>
+          <p className="text-2xs text-zinc-450 dark:text-zinc-500 font-medium mt-0.5">Gerencie os fluxos de despesas divididas ou recorrentes.</p>
         </div>
-        
+
         <button
           type="button"
           onClick={handleToggleHideCompleted}
@@ -486,7 +486,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
                       <h3 className="text-xs font-black uppercase tracking-wider text-zinc-550 dark:text-zinc-450">
                         {categoryName}
                       </h3>
-                      <span className="text-[9px] bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-2xs bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 px-2 py-0.5 rounded-full font-bold">
                         {categoryGroups.length} {categoryGroups.length === 1 ? 'item' : 'itens'}
                       </span>
                     </div>
@@ -508,9 +508,9 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({ transa
                   <h3 className="text-xs font-black uppercase tracking-wider text-zinc-550 dark:text-zinc-450">
                     Contratos Concluídos (Quitados)
                   </h3>
-                  <p className="text-[9px] text-zinc-455 dark:text-zinc-500 font-medium">Contratos onde todas as parcelas foram pagas.</p>
+                  <p className="text-2xs text-zinc-455 dark:text-zinc-500 font-medium">Contratos onde todas as parcelas foram pagas.</p>
                 </div>
-                <span className="text-[9px] bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450 border border-emerald-100 dark:border-emerald-900/30 px-2.5 py-0.5 rounded-full font-bold">
+                <span className="text-2xs bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450 border border-emerald-100 dark:border-emerald-900/30 px-2.5 py-0.5 rounded-full font-bold">
                   {completedGroups.length} quitado{completedGroups.length === 1 ? '' : 's'}
                 </span>
               </div>

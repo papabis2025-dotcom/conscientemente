@@ -145,17 +145,17 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({
             setShowHighlightMenu(!showHighlightMenu);
             setShowColorMenu(false);
           }}
-          className={`px-2 h-7 flex items-center gap-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+          className={`px-2 h-7 flex items-center gap-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
             showHighlightMenu
               ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700'
               : 'hover:bg-white dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border-transparent hover:border-zinc-200'
           }`}
           title="Marcador Colorido (Marca-texto)"
         >
-          <span className="px-1 py-0.5 rounded bg-yellow-300 text-black text-[9px] font-black leading-none">
+          <span className="px-1 py-0.5 rounded bg-yellow-300 text-black text-2xs font-black leading-none">
             Marca
           </span>
-          <span className="text-[9px]">▼</span>
+          <span className="text-2xs">▼</span>
         </button>
 
         {showHighlightMenu && (
@@ -182,7 +182,7 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({
             setShowColorMenu(!showColorMenu);
             setShowHighlightMenu(false);
           }}
-          className={`px-2 h-7 flex items-center gap-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+          className={`px-2 h-7 flex items-center gap-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
             showColorMenu
               ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700'
               : 'hover:bg-white dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border-transparent hover:border-zinc-200'
@@ -190,7 +190,7 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({
           title="Cor do Texto"
         >
           <span className="font-black text-rose-500 text-xs">A</span>
-          <span className="text-[9px]">▼</span>
+          <span className="text-2xs">▼</span>
         </button>
 
         {showColorMenu && (
@@ -216,7 +216,7 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({
           <button
             type="button"
             onClick={onInsertCloze}
-            className="px-2.5 h-7 flex items-center gap-1 rounded-lg text-[10px] font-black uppercase bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 transition-all cursor-pointer shadow-xs"
+            className="px-2.5 h-7 flex items-center gap-1 rounded-lg text-2xs font-black uppercase bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 transition-all cursor-pointer shadow-xs"
             title="Ocultar palavra selecionada (Ctrl+Shift+C)"
           >
             [ ... ] Ocultar Palavra

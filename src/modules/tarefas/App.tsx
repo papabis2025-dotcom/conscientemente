@@ -33,7 +33,7 @@ const TarefasApp: React.FC = () => {
     return () => window.removeEventListener('global-sidebar-state-changed', handleSidebarSync);
   }, []);
 
-  
+
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -183,12 +183,12 @@ const TarefasApp: React.FC = () => {
     setTasks(prev => {
       const task = prev.find(t => t.id === id);
       if (!task) return prev;
-      
+
       if (!task.completed) {
         playSound.success();
       }
       const updatedTasks = prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
-      
+
       if (!task.completed && task.recurrenceType && task.recurrenceType !== 'none' && task.dueDate) {
         let nextDate = new Date(`${task.dueDate}T12:00:00`);
         if (task.recurrenceType === 'days') {
@@ -196,10 +196,10 @@ const TarefasApp: React.FC = () => {
         } else if (task.recurrenceType === 'monthly') {
           nextDate.setMonth(nextDate.getMonth() + 1);
         }
-        
+
         const nextDateStr = nextDate.toISOString().split('T')[0];
         const hasNext = prev.some(t => t.text === task.text && t.dueDate === nextDateStr && !t.completed);
-        
+
         if (!hasNext) {
           const newRecurringTask: Task = {
             ...task,
@@ -265,9 +265,9 @@ const TarefasApp: React.FC = () => {
       const oldRecurrence = editingTask.recurrenceType;
       const oldDueDate = editingTask.dueDate;
 
-      const futureTasksToUpdate = tasks.filter(t => 
-        t.text === oldText && 
-        t.recurrenceType === oldRecurrence && 
+      const futureTasksToUpdate = tasks.filter(t =>
+        t.text === oldText &&
+        t.recurrenceType === oldRecurrence &&
         t.dueDate >= oldDueDate &&
         t.id !== editingTask.id
       );
@@ -335,7 +335,7 @@ const TarefasApp: React.FC = () => {
       if (!a.dueDate && !b.dueDate) return b.createdAt - a.createdAt;
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
-      
+
       const dateA = new Date(`${a.dueDate}T${a.dueTime || '23:59'}`).getTime();
       const dateB = new Date(`${b.dueDate}T${b.dueTime || '23:59'}`).getTime();
       return dateA - dateB;
@@ -415,34 +415,34 @@ const TarefasApp: React.FC = () => {
   };
 
   const renderTaskItem = (task: Task) => (
-    <li 
-      key={task.id} 
+    <li
+      key={task.id}
       className={`group flex items-start gap-3 p-3.5 rounded-xl border transition-all hover:shadow-sm ${task.completed ? 'bg-zinc-50 dark:bg-zinc-900/30 border-zinc-200 dark:border-zinc-800/50 opacity-70' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'}`}
     >
-      <button 
+      <button
         onClick={() => toggleTask(task.id)}
         className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center transition-colors ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-zinc-300 dark:border-zinc-600 text-transparent hover:border-rose-400'}`}
       >
         <Check size={14} strokeWidth={3} className={task.completed ? 'opacity-100' : 'opacity-0'} />
       </button>
-      <div 
+      <div
         className="flex-1 min-w-0 cursor-pointer"
         onClick={() => openTask(task)}
       >
         <p className={`text-sm font-semibold truncate transition-all ${task.completed ? 'text-zinc-400 line-through' : 'text-zinc-800 dark:text-zinc-200'}`}>
           {task.text}
         </p>
-        
+
         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
           {task.category && (
-            <span className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${getCategoryColor(task.category)}`}>
+            <span className={`flex items-center gap-1 text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${getCategoryColor(task.category)}`}>
               {task.category}
             </span>
           )}
           {(task.dueDate || task.dueTime || task.endDate) && (
-            <span className={`flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${
-              task.completed 
-                ? 'text-zinc-400 bg-zinc-200/50 dark:bg-zinc-800/50' 
+            <span className={`flex items-center gap-1 text-2xs font-medium px-1.5 py-0.5 rounded ${
+              task.completed
+                ? 'text-zinc-400 bg-zinc-200/50 dark:bg-zinc-800/50'
                 : isOverdue(task)
                   ? 'text-red-650 dark:text-red-400 bg-red-100 dark:bg-red-500/10 font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800'
@@ -461,7 +461,7 @@ const TarefasApp: React.FC = () => {
             </span>
           )}
           {task.recurrenceType && task.recurrenceType !== 'none' && (
-            <span className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${task.completed ? 'text-zinc-400 bg-zinc-200/50 dark:bg-zinc-800/50' : 'text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-500/10'}`}>
+            <span className={`flex items-center gap-1 text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${task.completed ? 'text-zinc-400 bg-zinc-200/50 dark:bg-zinc-800/50' : 'text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-500/10'}`}>
               <Repeat size={10} />
               {task.recurrenceType === 'days' ? `A cada ${task.recurrenceValue} dias` : 'Mensalmente'}
             </span>
@@ -470,7 +470,7 @@ const TarefasApp: React.FC = () => {
       </div>
 
       <div className="opacity-0 group-hover:opacity-100 flex-shrink-0 flex items-center gap-1">
-        <button 
+        <button
           onClick={() => {
             setEditingTask(task);
             setEditingTaskText(task.text);
@@ -493,7 +493,7 @@ const TarefasApp: React.FC = () => {
         >
           <Edit2 size={16} />
         </button>
-        <button 
+        <button
           onClick={() => deleteTask(task.id)}
           className="p-1.5 text-zinc-400 hover:text-rose-500 hover:bg-rose-55 dark:hover:bg-rose-955 rounded transition-all"
           title="Excluir tarefa"
@@ -555,8 +555,8 @@ const TarefasApp: React.FC = () => {
         {/* Calendar Header */}
         <div className="flex items-center justify-between p-5 border-b border-zinc-100 dark:border-zinc-850 shrink-0">
           <div className="flex items-center gap-4">
-            <button 
-              onClick={handlePrevMonth} 
+            <button
+              onClick={handlePrevMonth}
               className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors text-zinc-500 hover:text-zinc-800 dark:hover:text-white"
             >
               <ChevronLeft size={18} />
@@ -564,14 +564,14 @@ const TarefasApp: React.FC = () => {
             <h2 className="text-sm font-black uppercase tracking-widest min-w-[140px] text-center">
               {MONTH_NAMES[month]} {year}
             </h2>
-            <button 
-              onClick={handleNextMonth} 
+            <button
+              onClick={handleNextMonth}
               className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors text-zinc-500 hover:text-zinc-800 dark:hover:text-white"
             >
               <ChevronRight size={18} />
             </button>
           </div>
-          
+
           <button
             onClick={() => {
               setNewTaskDate(new Date().toISOString().split('T')[0]);
@@ -588,7 +588,7 @@ const TarefasApp: React.FC = () => {
           {/* Days of week */}
           <div className="grid grid-cols-7 gap-2 mb-2 shrink-0">
             {daysOfWeek.map(d => (
-              <div key={d} className="text-center text-[10px] font-black text-zinc-400 uppercase tracking-widest">{d}</div>
+              <div key={d} className="text-center text-2xs font-black text-zinc-400 uppercase tracking-widest">{d}</div>
             ))}
           </div>
 
@@ -601,22 +601,22 @@ const TarefasApp: React.FC = () => {
             {calendarDaysList.map(({ day, dateStr, dayTasks, hasRangeTask }) => {
               const isToday = todayStr === dateStr;
               return (
-                <div 
+                <div
                   key={dateStr}
                   onClick={() => {
                     setNewTaskDate(dateStr);
                     setShowAddModal(true);
                   }}
                   className={`border rounded-xl p-2 transition-all cursor-pointer flex flex-col gap-1.5 min-h-[70px] overflow-hidden group/cell
-                    ${isToday 
-                      ? 'bg-rose-50/30 dark:bg-rose-950/10 border-rose-350 dark:border-rose-900/60 ring-1 ring-rose-400/30' 
+                    ${isToday
+                      ? 'bg-rose-50/30 dark:bg-rose-950/10 border-rose-350 dark:border-rose-900/60 ring-1 ring-rose-400/30'
                       : hasRangeTask
                         ? 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-500/20 dark:border-rose-900/50'
                         : 'bg-zinc-50/50 dark:bg-zinc-900/30 border-zinc-150 dark:border-zinc-800/80 hover:border-rose-300 dark:hover:border-rose-900/50 hover:shadow-sm'
                     }
                   `}
                 >
-                  <span className={`text-[10px] font-black shrink-0 ${isToday ? 'text-rose-500' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                  <span className={`text-2xs font-black shrink-0 ${isToday ? 'text-rose-500' : 'text-zinc-400 dark:text-zinc-500'}`}>
                     {day}
                   </span>
 
@@ -642,16 +642,16 @@ const TarefasApp: React.FC = () => {
                           setEditingTaskRecurrence(t.recurrenceType || 'none');
                           setEditingTaskRecurrenceValue(t.recurrenceValue || 1);
                         }}
-                        className={`text-[9px] font-bold px-1.5 py-1 rounded-lg border text-left truncate flex items-center justify-between gap-1 transition-all hover:scale-[1.02] active:scale-95
-                          ${t.completed 
-                            ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-650 border-zinc-250 dark:border-zinc-800 line-through' 
+                        className={`text-2xs font-bold px-1.5 py-1 rounded-lg border text-left truncate flex items-center justify-between gap-1 transition-all hover:scale-[1.02] active:scale-95
+                          ${t.completed
+                            ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-650 border-zinc-250 dark:border-zinc-800 line-through'
                             : getCategoryBadgeColor(t.category)
                           }
                         `}
                         title={t.text}
                       >
                         <span className="truncate flex-1">{t.text}</span>
-                        {t.dueTime && <span className="text-[8px] opacity-75 shrink-0">{t.dueTime}</span>}
+                        {t.dueTime && <span className="text-2xs opacity-75 shrink-0">{t.dueTime}</span>}
                       </div>
                     ))}
                   </div>
@@ -666,12 +666,12 @@ const TarefasApp: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-transparent text-zinc-900 dark:text-zinc-100 font-sans overflow-hidden selection:bg-rose-200 dark:selection:bg-rose-900/50 relative">
-      
+
       {/* Backdrop for mobile when sidebar is open */}
       {!isSidebarCollapsed && (
-        <div 
+        <div
           onClick={() => setIsSidebarCollapsed(true)}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -711,8 +711,8 @@ const TarefasApp: React.FC = () => {
           </div>
 
           <nav className="space-y-2">
-            <button 
-              onClick={() => setActiveTab('ativas')} 
+            <button
+              onClick={() => setActiveTab('ativas')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'ativas' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Ativas' : ''}
             >
@@ -726,8 +726,8 @@ const TarefasApp: React.FC = () => {
                 </span>
               )}
             </button>
-            <button 
-              onClick={() => setActiveTab('arquivo')} 
+            <button
+              onClick={() => setActiveTab('arquivo')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'arquivo' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Arquivo' : ''}
             >
@@ -741,8 +741,8 @@ const TarefasApp: React.FC = () => {
                 </span>
               )}
             </button>
-            <button 
-              onClick={() => setActiveTab('calendario')} 
+            <button
+              onClick={() => setActiveTab('calendario')}
               className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'calendario' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
               title={isSidebarCollapsed ? 'Calendário' : ''}
             >
@@ -755,8 +755,8 @@ const TarefasApp: React.FC = () => {
         </div>
 
         <div className="p-5 mt-auto">
-          <button 
-            onClick={() => window.location.hash = ''} 
+          <button
+            onClick={() => window.location.hash = ''}
             className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
             title="Voltar ao Hub"
           >
@@ -771,14 +771,14 @@ const TarefasApp: React.FC = () => {
         {/* Selector de visualização no celular */}
         {activeTab !== 'calendario' && (
           <div className="lg:hidden flex bg-zinc-100/80 dark:bg-zinc-900/80 p-1 rounded-xl shrink-0 mb-3 border border-zinc-200/50 dark:border-zinc-800/50 backdrop-blur-md">
-            <button 
+            <button
               type="button"
               onClick={() => setMobileView('form')}
               className={`flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${mobileView === 'form' ? 'bg-rose-500 text-white shadow-sm font-black' : 'text-zinc-500 hover:text-zinc-700 dark:text-zinc-400'}`}
             >
               {activeTab === 'ativas' ? 'Nova Tarefa' : 'Arquivo'}
             </button>
-            <button 
+            <button
               type="button"
               onClick={() => setMobileView('list')}
               className={`flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${mobileView === 'list' ? 'bg-rose-500 text-white shadow-sm font-black' : 'text-zinc-500 hover:text-zinc-700 dark:text-zinc-400'}`}
@@ -789,7 +789,7 @@ const TarefasApp: React.FC = () => {
         )}
 
         <div className="flex-1 flex flex-col lg:flex-row gap-4 md:gap-6 h-full overflow-hidden max-w-[1440px] mx-auto w-full">
-          
+
           {activeTab === 'calendario' ? (
             <div className="flex-1 flex flex-col bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-xl shadow-zinc-200/5 dark:shadow-black/20 overflow-hidden h-full">
               {renderCalendarTab()}
@@ -809,9 +809,9 @@ const TarefasApp: React.FC = () => {
 
                     <form onSubmit={handleAddTask} className="space-y-3.5">
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
-                        <textarea 
-                          placeholder="Ex: Ler livro, Comprar leite..." 
+                        <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
+                        <textarea
+                          placeholder="Ex: Ler livro, Comprar leite..."
                           value={newTaskText}
                           onChange={(e) => setNewTaskText(e.target.value)}
                           className="w-full text-sm font-semibold bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 outline-none focus:ring-2 focus:ring-rose-500 text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none h-20"
@@ -827,18 +827,18 @@ const TarefasApp: React.FC = () => {
                           onChange={(e) => setIsNewTaskRange(e.target.checked)}
                           className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                         />
-                        <label htmlFor="isNewTaskRange" className="text-[10px] font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                        <label htmlFor="isNewTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                          <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                             {isNewTaskRange ? 'Data de Início' : 'Data Limite'}
                           </label>
                           <div className="flex items-center bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-rose-500">
                             <div className="pl-2.5 text-zinc-400"><CalendarIcon size={13} /></div>
-                            <input 
-                              type="date" 
+                            <input
+                              type="date"
                               value={newTaskDate}
                               onChange={(e) => setNewTaskDate(e.target.value)}
                               className="bg-transparent border-none outline-none text-xs p-2 text-zinc-700 dark:text-zinc-300 cursor-pointer w-full"
@@ -847,15 +847,15 @@ const TarefasApp: React.FC = () => {
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                          <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                             {isNewTaskRange ? 'Data de Fim' : 'Hora'}
                           </label>
                           <div className="flex items-center bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-rose-500">
                             <div className="pl-2.5 text-zinc-400">
                               {isNewTaskRange ? <CalendarIcon size={13} /> : <Clock size={13} />}
                             </div>
-                            <input 
-                              type={isNewTaskRange ? "date" : "time"} 
+                            <input
+                              type={isNewTaskRange ? "date" : "time"}
                               value={isNewTaskRange ? newTaskEndDate : newTaskTime}
                               onChange={(e) => isNewTaskRange ? setNewTaskEndDate(e.target.value) : setNewTaskTime(e.target.value)}
                               className="bg-transparent border-none outline-none text-xs p-2 text-zinc-700 dark:text-zinc-300 cursor-pointer w-full"
@@ -865,10 +865,10 @@ const TarefasApp: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
+                        <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
                         <div className="flex items-center bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-rose-500">
                           <div className="pl-2.5 text-zinc-400"><Tag size={13} /></div>
-                          <select 
+                          <select
                             value={newTaskCategory}
                             onChange={(e) => setNewTaskCategory(e.target.value)}
                             className="bg-transparent border-none outline-none text-xs p-2 transition-all text-zinc-700 dark:text-zinc-300 font-semibold cursor-pointer w-full"
@@ -881,11 +881,11 @@ const TarefasApp: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Repetição</label>
+                        <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Repetição</label>
                         <div className="flex gap-2">
                           <div className="flex-1 flex items-center bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-rose-500">
                             <div className="pl-2.5 text-zinc-400"><Repeat size={13} /></div>
-                            <select 
+                            <select
                               value={newTaskRecurrence}
                               onChange={(e) => setNewTaskRecurrence(e.target.value as any)}
                               className="bg-transparent border-none outline-none text-xs p-2 transition-all text-zinc-700 dark:text-zinc-300 font-semibold cursor-pointer w-full"
@@ -896,8 +896,8 @@ const TarefasApp: React.FC = () => {
                             </select>
                           </div>
                           {newTaskRecurrence === 'days' && (
-                            <input 
-                              type="number" 
+                            <input
+                              type="number"
                               min="1"
                               value={newTaskRecurrenceValue}
                               onChange={(e) => setNewTaskRecurrenceValue(parseInt(e.target.value) || 1)}
@@ -908,8 +908,8 @@ const TarefasApp: React.FC = () => {
                         </div>
                       </div>
 
-                      <button 
-                        type="submit" 
+                      <button
+                        type="submit"
                         disabled={!newTaskText.trim()}
                         className="w-full bg-rose-500 hover:bg-rose-600 text-white py-3 rounded-xl transition-all font-bold text-xs uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2 mt-3 shadow-md shadow-rose-500/10"
                       >
@@ -931,9 +931,9 @@ const TarefasApp: React.FC = () => {
                       Aqui ficam guardadas as tarefas concluídas. Se quiser liberar espaço permanentemente, você pode limpar o arquivo abaixo.
                     </p>
                   </div>
-                  
+
                   {tasks.some(t => t.completed) && (
-                    <button 
+                    <button
                       onClick={() => {
                         if (confirm('Tem certeza que deseja limpar todo o arquivo?')) {
                           setTasks(prev => prev.filter(t => !t.completed));
@@ -950,29 +950,29 @@ const TarefasApp: React.FC = () => {
 
               {/* Coluna Direita: Lista Inteligente */}
               <div className={`flex-1 flex flex-col bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-xl shadow-zinc-200/5 dark:shadow-black/20 overflow-hidden ${mobileView === 'list' ? 'flex' : 'hidden lg:flex'} h-full`}>
-                
+
                 {/* Header da Lista */}
                 <div className="flex items-center justify-between p-5 border-b border-zinc-100 dark:border-zinc-800/50 shrink-0">
                   <h2 className="font-black uppercase tracking-widest text-zinc-400 text-xs">
                     {activeTab === 'ativas' ? 'Lista Inteligente' : 'Tarefas Concluídas'}
                   </h2>
-                  
+
                   <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-lg p-1">
-                    <button 
+                    <button
                       onClick={() => setSortBy('prioridade')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'prioridade' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-2xs uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'prioridade' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                     >
                       <Tag size={12} /> Prioridade
                     </button>
-                    <button 
+                    <button
                       onClick={() => setSortBy('data')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'data' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-2xs uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'data' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                     >
                       <CalendarDays size={12} /> Data
                     </button>
-                    <button 
+                    <button
                       onClick={() => setSortBy('alfabetica')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'alfabetica' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-2xs uppercase tracking-wider font-bold rounded-md transition-colors ${sortBy === 'alfabetica' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                     >
                       <ArrowDownAZ size={12} /> A-Z
                     </button>
@@ -994,7 +994,7 @@ const TarefasApp: React.FC = () => {
                         <div key={group.key} className="space-y-2">
                           <div className="flex items-center gap-2 text-rose-500 dark:text-rose-450">
                             <CalendarIcon size={13} />
-                            <h4 className="text-[10px] font-black uppercase tracking-wider">{group.title} ({group.tasks.length})</h4>
+                            <h4 className="text-2xs font-black uppercase tracking-wider">{group.title} ({group.tasks.length})</h4>
                           </div>
                           <ul className="space-y-2">
                             {group.tasks.map(renderTaskItem)}
@@ -1007,7 +1007,7 @@ const TarefasApp: React.FC = () => {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500">
                             <ListTodo size={13} />
-                            <h4 className="text-[10px] font-black uppercase tracking-wider">Sem Data Limite ({groupedTasks.noDate.length})</h4>
+                            <h4 className="text-2xs font-black uppercase tracking-wider">Sem Data Limite ({groupedTasks.noDate.length})</h4>
                           </div>
                           <ul className="space-y-2">
                             {groupedTasks.noDate.map(renderTaskItem)}
@@ -1029,9 +1029,9 @@ const TarefasApp: React.FC = () => {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl relative animate-in zoom-in-95 duration-200">
-            <button 
-              type="button" 
-              onClick={() => setShowAddModal(false)} 
+            <button
+              type="button"
+              onClick={() => setShowAddModal(false)}
               className="absolute top-6 right-6 p-2 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
             >
               ✕
@@ -1044,9 +1044,9 @@ const TarefasApp: React.FC = () => {
             </h3>
             <form onSubmit={(e) => { e.preventDefault(); handleAddTask(); }} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
-                <textarea 
-                  placeholder="Ex: Ler livro, Comprar leite..." 
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
+                <textarea
+                  placeholder="Ex: Ler livro, Comprar leite..."
                   value={newTaskText}
                   onChange={(e) => setNewTaskText(e.target.value)}
                   className="w-full text-sm font-semibold bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 outline-none focus:ring-2 focus:ring-rose-500 text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none h-20"
@@ -1061,26 +1061,26 @@ const TarefasApp: React.FC = () => {
                   onChange={(e) => setIsNewTaskRange(e.target.checked)}
                   className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                 />
-                <label htmlFor="modalIsNewTaskRange" className="text-[10px] font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                <label htmlFor="modalIsNewTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {isNewTaskRange ? 'Data de Início' : 'Data Limite'}
                   </label>
-                  <input 
-                    type="date" 
+                  <input
+                    type="date"
                     value={newTaskDate}
                     onChange={(e) => setNewTaskDate(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {isNewTaskRange ? 'Data de Fim' : 'Hora'}
                   </label>
-                  <input 
-                    type={isNewTaskRange ? "date" : "time"} 
+                  <input
+                    type={isNewTaskRange ? "date" : "time"}
                     value={isNewTaskRange ? newTaskEndDate : newTaskTime}
                     onChange={(e) => isNewTaskRange ? setNewTaskEndDate(e.target.value) : setNewTaskTime(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
@@ -1088,8 +1088,8 @@ const TarefasApp: React.FC = () => {
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
-                <select 
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
+                <select
                   value={newTaskCategory}
                   onChange={(e) => setNewTaskCategory(e.target.value)}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
@@ -1100,17 +1100,17 @@ const TarefasApp: React.FC = () => {
                 </select>
               </div>
               <div className="flex gap-3 pt-4">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-[10px] transition-colors"
+                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
                 >
                   Cancelar
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={!newTaskText.trim()}
-                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] transition-all shadow-lg shadow-rose-500/20"
+                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-black uppercase tracking-widest text-2xs transition-all shadow-lg shadow-rose-500/20"
                 >
                   Criar
                 </button>
@@ -1133,9 +1133,9 @@ const TarefasApp: React.FC = () => {
               >
                 <Trash2 size={16} />
               </button>
-              <button 
-                type="button" 
-                onClick={() => setEditingTask(null)} 
+              <button
+                type="button"
+                onClick={() => setEditingTask(null)}
                 className="p-2 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
               >
                 ✕
@@ -1149,8 +1149,8 @@ const TarefasApp: React.FC = () => {
             </h3>
             <form onSubmit={handleSaveEditTask} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
-                <textarea 
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">O que precisa ser feito?</label>
+                <textarea
                   value={editingTaskText}
                   onChange={(e) => setEditingTaskText(e.target.value)}
                   className="w-full text-sm font-semibold bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 outline-none focus:ring-2 focus:ring-rose-500 text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none h-20"
@@ -1165,26 +1165,26 @@ const TarefasApp: React.FC = () => {
                   onChange={(e) => setIsEditingTaskRange(e.target.checked)}
                   className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                 />
-                <label htmlFor="modalIsEditingTaskRange" className="text-[10px] font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                <label htmlFor="modalIsEditingTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {isEditingTaskRange ? 'Data de Início' : 'Data Limite'}
                   </label>
-                  <input 
-                    type="date" 
+                  <input
+                    type="date"
                     value={editingTaskDate}
                     onChange={(e) => setEditingTaskDate(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {isEditingTaskRange ? 'Data de Fim' : 'Hora'}
                   </label>
-                  <input 
-                    type={isEditingTaskRange ? "date" : "time"} 
+                  <input
+                    type={isEditingTaskRange ? "date" : "time"}
                     value={isEditingTaskRange ? editingTaskEndDate : editingTaskTime}
                     onChange={(e) => isEditingTaskRange ? setEditingTaskEndDate(e.target.value) : setEditingTaskTime(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
@@ -1192,8 +1192,8 @@ const TarefasApp: React.FC = () => {
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
-                <select 
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Prioridade</label>
+                <select
                   value={editingTaskCategory}
                   onChange={(e) => setEditingTaskCategory(e.target.value)}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-300 focus:ring-2 focus:ring-rose-500 outline-none"
@@ -1204,7 +1204,7 @@ const TarefasApp: React.FC = () => {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Conclusão</label>
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Conclusão</label>
                 <button
                   type="button"
                   onClick={() => {
@@ -1212,8 +1212,8 @@ const TarefasApp: React.FC = () => {
                     setEditingTask(prev => prev ? { ...prev, completed: !prev.completed } : null);
                   }}
                   className={`w-full py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all
-                    ${editingTask.completed 
-                      ? 'bg-emerald-500 border-emerald-500 text-white' 
+                    ${editingTask.completed
+                      ? 'bg-emerald-500 border-emerald-500 text-white'
                       : 'bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-rose-400'
                     }
                   `}
@@ -1223,17 +1223,17 @@ const TarefasApp: React.FC = () => {
                 </button>
               </div>
               <div className="flex gap-3 pt-4">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setEditingTask(null)}
-                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-[10px] transition-colors"
+                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
                 >
                   Cancelar
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={!editingTaskText.trim()}
-                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] transition-all shadow-lg shadow-rose-500/20"
+                  className="flex-1 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-black uppercase tracking-widest text-2xs transition-all shadow-lg shadow-rose-500/20"
                 >
                   Salvar
                 </button>
@@ -1260,21 +1260,21 @@ const TarefasApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => saveTaskEdit(true)}
-                className="w-full py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all shadow-md shadow-rose-500/20"
+                className="w-full py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold uppercase tracking-wider text-2xs transition-all shadow-md shadow-rose-500/20"
               >
                 Atualizar todas as tarefas futuras
               </button>
               <button
                 type="button"
                 onClick={() => saveTaskEdit(false)}
-                className="w-full py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-850 dark:text-zinc-200 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all border border-zinc-200 dark:border-zinc-700"
+                className="w-full py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-850 dark:text-zinc-200 rounded-xl font-bold uppercase tracking-wider text-2xs transition-all border border-zinc-200 dark:border-zinc-700"
               >
                 Atualizar apenas esta tarefa
               </button>
               <button
                 type="button"
                 onClick={() => setShowRecurrenceConfirm(false)}
-                className="w-full py-3 bg-transparent text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 font-bold uppercase tracking-wider text-[9px] transition-all"
+                className="w-full py-3 bg-transparent text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 font-bold uppercase tracking-wider text-2xs transition-all"
               >
                 Cancelar
               </button>

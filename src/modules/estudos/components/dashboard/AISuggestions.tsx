@@ -16,7 +16,7 @@ const AISuggestions: React.FC<AISuggestionsProps> = ({ suggestions }) => {
                 <div className="text-center py-6 opacity-60 flex flex-col items-center">
                     <Bot size={32} className="text-zinc-400 mb-2" />
                     <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-1">Sem sugestões no momento.</p>
-                    <p className="text-[10px] text-zinc-400">Continue estudando para gerar dados.</p>
+                    <p className="text-2xs text-zinc-400">Continue estudando para gerar dados.</p>
                 </div>
             ) : (
                 suggestions.map((s, i) => (

@@ -408,7 +408,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
           accuracy = Math.round((correct / questions) * 100);
         }
       }
-      
+
       const weight = getRankedSubjectWeight(sub, sub.baseWeight, sub.isCalculated);
 
       const questionsGoal = sub.questionsGoal || 0;
@@ -429,13 +429,13 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     const accPenalty = questions > 0 ? (100 - accuracy) / 100 : 0.5;
     const qPenalty = Math.max(0, 1 - questions / Math.max(1, maxQuestions));
     const tPenalty = Math.max(0, 1 - minutes / Math.max(1, maxMinutes));
-    
+
     const totalW = weightAcc + weightSubj + weightQtd + weightTime;
     if (totalW === 0) return 0;
 
     return (
-      accPenalty * (weightAcc / totalW) + 
-      wNorm * (weightSubj / totalW) + 
+      accPenalty * (weightAcc / totalW) +
+      wNorm * (weightSubj / totalW) +
       qPenalty * (weightQtd / totalW) +
       tPenalty * (weightTime / totalW)
     );
@@ -484,11 +484,11 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
     return (
-      <text 
-        x={x} 
-        y={y} 
-        className="text-[10px] md:text-xs font-black uppercase tracking-tight fill-zinc-800 dark:fill-zinc-100 transition-colors"
-        textAnchor={x > cx ? 'start' : 'end'} 
+      <text
+        x={x}
+        y={y}
+        className="text-2xs md:text-xs font-black uppercase tracking-tight fill-zinc-800 dark:fill-zinc-100 transition-colors"
+        textAnchor={x > cx ? 'start' : 'end'}
         dominantBaseline="central"
       >
         {`${name} (${value}%)`}
@@ -535,13 +535,13 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                       return (
                         <div className="bg-white dark:bg-zinc-955 p-4 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl space-y-1">
                           <p className="text-xs font-black text-zinc-900 dark:text-white uppercase tracking-tight">{data.name}</p>
-                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                          <p className="text-2xs font-bold text-zinc-500 uppercase tracking-widest">
                             Prioridade: <span className="font-extrabold" style={{ color: data.color }}>{data.value}%</span>
                           </p>
-                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                          <p className="text-2xs font-bold text-zinc-500 uppercase tracking-widest">
                             Acertos: <span className="text-zinc-800 dark:text-zinc-200 font-extrabold">{data.accuracy}%</span>
                           </p>
-                          <p className="text-[10px] font-bold text-zinc-555 dark:text-zinc-405 uppercase tracking-widest">
+                          <p className="text-2xs font-bold text-zinc-555 dark:text-zinc-405 uppercase tracking-widest">
                             Tempo: <span className="text-zinc-800 dark:text-zinc-200 font-extrabold">{data.minutes} min</span>
                           </p>
                         </div>
@@ -553,7 +553,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-[10px] font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest leading-none">Mapa de</span>
+              <span className="text-2xs font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest leading-none">Mapa de</span>
               <span className="text-lg font-black text-zinc-800 dark:text-white uppercase tracking-tighter mt-1 leading-none">Calor</span>
             </div>
           </div>
@@ -561,9 +561,9 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
 
         {/* Barra Informativa de Calor */}
         <div className="border-t border-zinc-100 dark:border-zinc-800 pt-6 flex flex-col items-center gap-3 w-full max-w-lg mx-auto">
-          <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Escala de Prioridade (Calor)</span>
+          <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Escala de Prioridade (Calor)</span>
           <div className="w-full h-3 rounded-full shadow-inner border border-zinc-200 dark:border-zinc-800 bg-gradient-to-r from-[#10b981] via-[#84cc16] via-[#eab308] via-[#f97316] to-[#be123c] dark:to-[#9f1239]" />
-          <div className="flex justify-between w-full text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 px-1 select-none">
+          <div className="flex justify-between w-full text-2xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 px-1 select-none">
             <span>Baixa (0%)</span>
             <span>Média (50%)</span>
             <span>Crítica (100%)</span>
@@ -580,7 +580,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
 
   const th = (col: typeof sortBy, label: string, align = 'text-left') =>
     <th
-      className={`px-4 py-2.5 ${align} text-[10px] font-black uppercase tracking-widest cursor-pointer select-none border-b-2 border-zinc-200 dark:border-zinc-700 whitespace-nowrap ${sortBy === col ? 'text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'}`}
+      className={`px-4 py-2.5 ${align} text-2xs font-black uppercase tracking-widest cursor-pointer select-none border-b-2 border-zinc-200 dark:border-zinc-700 whitespace-nowrap ${sortBy === col ? 'text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'}`}
       onClick={() => handleSort(col)}
     >
       {label}{sortBy === col ? (sortOrder === 'desc' ? ' ↓' : ' ↑') : ''}
@@ -697,7 +697,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               <button
                 type="button"
                 onClick={() => setViewTab('table')}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-2xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                   viewTab === 'table'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-800 dark:text-white shadow-sm font-black'
                     : 'text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -708,7 +708,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               <button
                 type="button"
                 onClick={() => setViewTab('chart')}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-2xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                   viewTab === 'chart'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-800 dark:text-white shadow-sm font-black'
                     : 'text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -734,16 +734,16 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
             title={isWeightsLocked ? "Critérios trancados (Clique para destrancar)" : "Critérios destrancados (Clique para trancar)"}
           >
             {isWeightsLocked ? <Lock size={14} /> : <Unlock size={14} />}
-            <span className="text-[10px] font-black uppercase">{isWeightsLocked ? 'Trancado' : 'Destrancado'}</span>
+            <span className="text-2xs font-black uppercase">{isWeightsLocked ? 'Trancado' : 'Destrancado'}</span>
           </button>
 
-          <span className="text-[10px] font-bold uppercase text-zinc-400 px-1">Pesos:</span>
-          
+          <span className="text-2xs font-bold uppercase text-zinc-400 px-1">Pesos:</span>
+
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Aproveitamento
             <input type="number" min="0" max="100" value={weightAcc} disabled={isWeightsLocked} onChange={e => handleWeightAccChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
           </label>
-          
+
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Peso
             <input type="number" min="0" max="100" value={weightSubj} disabled={isWeightsLocked} onChange={e => handleWeightSubjChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
@@ -801,7 +801,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                         )}
                         <span>{sub.name}</span>
                         {sub.topics && sub.topics.length > 0 && (
-                          <span className="text-[10px] font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-md">
+                          <span className="text-2xs font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-md">
                             {sub.topics.length} {sub.topics.length === 1 ? 'assunto' : 'assuntos'}
                           </span>
                         )}
@@ -819,7 +819,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                       <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono font-bold">
                         {phaseWeight ? <>
                           <div>{formatPhasePercent(phaseWeight.percentage)}</div>
-                          <div className="text-[10px] font-normal">{EXAM_PHASES.filter(phase => phaseWeight.contributions[phase] > 0).map(phase => `${PHASE_LABELS[phase]} ${formatPhasePercent(phaseWeight.contributions[phase])}`).join(' · ') || 'Fora do planejamento'}</div>
+                          <div className="text-2xs font-normal">{EXAM_PHASES.filter(phase => phaseWeight.contributions[phase] > 0).map(phase => `${PHASE_LABELS[phase]} ${formatPhasePercent(phaseWeight.contributions[phase])}`).join(' · ') || 'Fora do planejamento'}</div>
                         </> : isPhaseMode ? '—' : weight.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3 text-right font-mono">
@@ -901,7 +901,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                                     }`}>
                                       {tPriorityPct}%
                                     </span>
-                                    <span className="text-[10px] text-zinc-400">({topic.priority})</span>
+                                    <span className="text-2xs text-zinc-400">({topic.priority})</span>
                                   </div>
                                 </td>
                                 </>}

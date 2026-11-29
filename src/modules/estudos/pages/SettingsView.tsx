@@ -21,7 +21,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [localDailyGoal, setLocalDailyGoal] = useState(globalDailyGoal);
-  
+
   // Gemini API key state
   const [apiKey, setApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
   const [showApiKey, setShowApiKey] = useState(false);
@@ -151,7 +151,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="bg-white dark:bg-zinc-900 p-8 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6">
         <h3 className="font-bold text-lg flex items-center gap-2"><Target size={20} className="text-zinc-500" /> Preferências de Estudo</h3>
         <div className="space-y-4">
-          <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Meta Diária de Questões</p>
+          <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">Meta Diária de Questões</p>
           <div className="flex items-center gap-4">
             <input
               type="number"
@@ -174,9 +174,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
           <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
             Configure sua chave de API do Gemini para habilitar recursos inteligentes, como a importação automática de simulados através de imagens/prints.
           </p>
-          
+
           <div>
-            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Chave de API do Gemini</label>
+            <label className="text-2xs font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Chave de API do Gemini</label>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <input
@@ -189,7 +189,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-zinc-400 uppercase hover:text-zinc-650 dark:hover:text-zinc-200 transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-2xs font-black text-zinc-400 uppercase hover:text-zinc-650 dark:hover:text-zinc-200 transition-colors"
                 >
                   {showApiKey ? "Ocultar" : "Mostrar"}
                 </button>
@@ -216,7 +216,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             {keySavedMessage && (
               <p className="text-xs text-emerald-500 mt-2 font-black uppercase tracking-wider animate-in fade-in duration-300">{keySavedMessage}</p>
             )}
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-3 font-medium">
+            <p className="text-2xs text-zinc-400 dark:text-zinc-500 mt-3 font-medium">
               Obtenha uma chave gratuita no{" "}
               <a
                 href="https://aistudio.google.com/"

@@ -8,7 +8,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Comfortaa', 'cursive', 'sans-serif'],
+                sans: ['Inter Variable', 'Inter', 'system-ui', 'sans-serif'],
             },
             borderRadius: {
                 'lg': '6px',

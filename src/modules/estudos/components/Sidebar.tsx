@@ -203,9 +203,9 @@ const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Backdrop for mobile when sidebar is open */}
       {!isCollapsed && (
-        <div 
+        <div
           onClick={onToggleCollapse}
-          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200" 
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -244,8 +244,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => setShowConcursoDropdown(prev => !prev)}
           title={isGlobalView ? 'Visão Global (Clique para selecionar outro curso)' : `${currentConcurso?.name} (Clique para alternar curso)`}
           className={`w-full flex items-center ${
-            isCollapsed 
-              ? 'justify-center p-0 mx-auto bg-transparent border-0 shadow-none' 
+            isCollapsed
+              ? 'justify-center p-0 mx-auto bg-transparent border-0 shadow-none'
               : 'justify-between px-3 py-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/60 hover:bg-zinc-200/80 dark:hover:bg-zinc-750/80 border border-zinc-200/80 dark:border-zinc-700/60 shadow-xs'
           } transition-all duration-200 group cursor-pointer`}
         >
@@ -280,7 +280,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-xs font-black text-zinc-800 dark:text-zinc-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                   {isGlobalView ? 'Visão Global' : currentConcurso?.name}
                 </span>
-                <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider truncate">
+                <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider truncate">
                   {isGlobalView ? 'Todos os Cursos' : (currentConcurso?.targetRole || 'Curso Selecionado')}
                 </span>
               </div>
@@ -288,23 +288,23 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {!isCollapsed && (
-            <ChevronDown 
-              size={14} 
+            <ChevronDown
+              size={14}
               className={`text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-200 shrink-0 transition-transform duration-200 ${
                 showConcursoDropdown ? 'rotate-180' : ''
-              }`} 
+              }`}
             />
           )}
         </button>
 
         {/* Dropdown Menu Suspenso */}
         {showConcursoDropdown && (
-          <div 
+          <div
             className={`absolute z-50 ${
               isCollapsed ? 'left-full ml-3 top-0 w-64' : 'left-0 right-0 top-full mt-1.5 w-full min-w-[220px]'
             } bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-1.5 animate-in fade-in zoom-in-95 duration-150 custom-scrollbar max-h-72 overflow-y-auto`}
           >
-            <div className="px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 border-b border-zinc-100 dark:border-zinc-800 mb-1">
+            <div className="px-2.5 py-1 text-2xs font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 border-b border-zinc-100 dark:border-zinc-800 mb-1">
               Definir Curso no Módulo
             </div>
 
@@ -327,7 +327,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs truncate font-bold">Visão Global</p>
-                  <p className="text-[8.5px] text-zinc-400 dark:text-zinc-500 opacity-80">Todos os cursos</p>
+                  <p className="text-2xs text-zinc-400 dark:text-zinc-500 opacity-80">Todos os cursos</p>
                 </div>
               </div>
               {isGlobalView && <Check size={14} className="shrink-0 text-amber-500" />}
@@ -369,7 +369,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                     <div className="min-w-0">
                       <p className="text-xs truncate font-bold">{c.name}</p>
                       {c.targetRole && (
-                        <p className="text-[8.5px] text-zinc-400 dark:text-zinc-500 truncate">{c.targetRole}</p>
+                        <p className="text-2xs text-zinc-400 dark:text-zinc-500 truncate">{c.targetRole}</p>
                       )}
                     </div>
                   </div>
@@ -381,7 +381,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      <button 
+      <button
         onClick={onOpenAddModal}
         className={`mb-4 w-full flex items-center ${isCollapsed ? 'justify-center p-3' : 'gap-3 p-4'} bg-zinc-900 dark:bg-zinc-750 text-white rounded-[1.5rem] shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-650 transition-all active:scale-95 group overflow-hidden relative`}
       >
@@ -392,10 +392,10 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {isReorderMode && !isCollapsed && (
         <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-2xl border border-amber-200 dark:border-amber-800 animate-in fade-in">
-          <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-1"><GripVertical size={12} /> Arraste para reorganizar</p>
+          <p className="text-2xs font-bold text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-1"><GripVertical size={12} /> Arraste para reorganizar</p>
           <button
             onClick={resetMenuOrder}
-            className="w-full py-1.5 bg-amber-600 text-white rounded-lg text-[10px] font-bold hover:bg-amber-700"
+            className="w-full py-1.5 bg-amber-600 text-white rounded-lg text-2xs font-bold hover:bg-amber-700"
           >
             Restaurar Padrão
           </button>
@@ -446,7 +446,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           <Settings size={20} />
           {!isCollapsed && <span className="text-sm">Ajustes</span>}
         </button>
-        <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-150 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-zinc-200 rounded-xl transition-colors font-extrabold text-[11px] uppercase tracking-wider" title="Voltar ao Hub">
+        <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-150 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-zinc-200 rounded-xl transition-colors font-extrabold text-xs uppercase tracking-wider" title="Voltar ao Hub">
           <LayoutTemplate size={18} className={isCollapsed ? '' : 'shrink-0'} />
           {!isCollapsed && <span>Voltar ao Hub</span>}
         </button>

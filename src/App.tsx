@@ -189,7 +189,7 @@ function mergeSettings(
           const mergedList = preferRemote
             ? mergeLists(localList, remoteList)
             : mergeLists(remoteList, localList);
-          
+
           const localDeletedRaw = local['cn_deleted_note_ids'] || '[]';
           const remoteDeletedRaw = remote['cn_deleted_note_ids'] || '[]';
           const deletedIdsSet = new Set<string>();
@@ -218,7 +218,7 @@ function mergeSettings(
           const mergedList = preferRemote
             ? mergeLists(localList, remoteList)
             : mergeLists(remoteList, localList);
-          
+
           const localDeletedRaw = local['cn_deleted_folder_ids'] || '[]';
           const remoteDeletedRaw = remote['cn_deleted_folder_ids'] || '[]';
           const deletedIdsSet = new Set<string>();
@@ -247,7 +247,7 @@ function mergeSettings(
           const mergedList = preferRemote
             ? mergeLists(localList, remoteList)
             : mergeLists(remoteList, localList);
-          
+
           const localDeletedRaw = local['cp_deleted_study_task_ids'] || '[]';
           const remoteDeletedRaw = remote['cp_deleted_study_task_ids'] || '[]';
           const deletedIdsSet = new Set<string>();
@@ -474,13 +474,13 @@ const App: React.FC = () => {
     const handleGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      
+
       const interactiveEl = target.closest('button, a, [role="button"], .cursor-pointer');
       if (interactiveEl) {
         playSound.click();
       }
     };
-    
+
     document.addEventListener('click', handleGlobalClick, { capture: true });
     return () => {
       document.removeEventListener('click', handleGlobalClick, { capture: true });
@@ -1227,7 +1227,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div 
+    <div
       className={`min-h-screen ${bgClass} flex relative transition-colors duration-300`}
       style={bgStyle}
       data-alignment={globalAlignment}
@@ -1256,7 +1256,7 @@ const App: React.FC = () => {
         <React.Suspense fallback={
           <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 border-2 border-indigo-500/20 border-t-indigo-600 rounded-full animate-spin" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Carregando módulo...</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Carregando módulo...</span>
           </div>
         }>
           {pageContent}

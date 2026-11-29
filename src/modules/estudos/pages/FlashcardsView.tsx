@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Settings2 } from 'lucide-react';
+import { Plus, RefreshCw, Settings2 } from 'lucide-react';
 import { Subject } from '../types';
 import {
   FlashcardDeck,
@@ -12,7 +12,6 @@ import { listFlashcardsScheduledToday } from '../services/flashcards/dueCount';
 import { FlashcardReviewSession } from '../components/flashcards/FlashcardReviewSession';
 import { FlashcardEditor } from '../components/flashcards/FlashcardEditor';
 import type { FlashcardDraft } from '../components/flashcards/FlashcardEditor';
-import { workspaceHeading, workspaceSecondary, workspaceSegment, workspaceSegmentItem } from '../../../components/workspaceStyles';
 import { FlashcardDeckManager } from '../components/flashcards/FlashcardDeckManager';
 import { FlashcardBrowser } from '../components/flashcards/FlashcardBrowser';
 import { FlashcardStats } from '../components/flashcards/FlashcardStats';
@@ -26,6 +25,7 @@ interface FlashcardsViewProps {
 
 type FlashcardSubTab = 'baralhos' | 'todos' | 'stats';
 
+const actionClass = 'inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors disabled:opacity-50';
 
 export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   subjects,
@@ -121,7 +121,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   // Iniciar revisão geral
   const handleStartGeneralReview = () => {
     if (dueQueue.length === 0) return;
-    setReviewDeckName('Revisão geral');
+    setReviewDeckName('Revisão Geral (Todos os Baralhos)');
     setIsReviewing(true);
   };
 
@@ -249,52 +249,63 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 animate-in fade-in duration-300">
       <header className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <h1 className={workspaceHeading}>Flashcards</h1>
-        <button type="button" onClick={() => setShowSettingsModal(true)} className={workspaceSecondary}>
-          <Settings2 size={15} aria-hidden="true" /> Ajustes
-        </button>
+        <h1 className="text-xl font-black uppercase tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Flashcards</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowSettingsModal(true)}
+            className={`${actionClass} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800`}>
+            <Settings2 size={15} aria-hidden="true" /> Ajustes
+          </button>
+          <button type="button" disabled={isLoading} onClick={() => {
+            setEditor({});
+          }} className={`${actionClass} bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200`}>
+            <Plus size={16} aria-hidden="true" /> Adicionar flashcard
+          </button>
+        </div>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <nav aria-label="Seções de flashcards" className={workspaceSegment}>
+        <nav aria-label="Seções de flashcards"
+          className="flex flex-wrap gap-1 rounded-2xl border border-zinc-200 bg-white p-1 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           {([
             ['baralhos', 'Baralhos'],
             ['todos', `Painel (${cardsWithState.length})`],
             ['stats', 'Estatísticas'],
           ] as const).map(([tab, label]) => (
             <button key={tab} type="button" aria-pressed={subTab === tab} onClick={() => setSubTab(tab)}
-              className={workspaceSegmentItem(subTab === tab)}>
+              className={`${actionClass} ${subTab === tab
+                ? 'bg-zinc-900 text-white dark:bg-zinc-700'
+                : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'}`}>
               {label}
             </button>
           ))}
         </nav>
         <button type="button" onClick={() => void loadData()} disabled={isLoading}
-          className={workspaceSecondary}>
+          className={`${actionClass} text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800`}>
           <RefreshCw size={14} aria-hidden="true" /> Sincronizar
         </button>
       </div>
 
       {/* CONTEÚDO DA SUB-ABA */}
       {subTab === 'baralhos' && (
-        <>
-          <FlashcardDeckManager
-            decks={decks}
-            subjects={allSubjects}
-            reviewedToday={statsSummary.reviewedToday}
-            studyTimeSecondsToday={statsSummary.reviewedToday * 12}
-            onCreateDeck={handleCreateDeck}
-            onUpdateDeck={handleUpdateDeck}
-            onDeleteDeck={handleDeleteDeck}
-            onStudyDeck={handleStartDeckReview}
-            onAddCard={deckId => setEditor({ deckId })}
-            isLoading={isLoading}
-            onStartGeneralReview={handleStartGeneralReview}
-            onStartTodayReview={handleStartTodayReview}
-            totalDueCount={queueCounts.total}
-          />
-          {todayReviewMessage && <p role="status" className="text-center text-sm text-zinc-600 dark:text-zinc-300">{todayReviewMessage}</p>}
-        </>
+        <FlashcardDeckManager
+          decks={decks}
+          subjects={allSubjects}
+          reviewedToday={statsSummary.reviewedToday}
+          studyTimeSecondsToday={statsSummary.reviewedToday * 12}
+          onCreateDeck={handleCreateDeck}
+          onUpdateDeck={handleUpdateDeck}
+          onDeleteDeck={handleDeleteDeck}
+          onStudyDeck={handleStartDeckReview}
+          onAddCard={deckId => setEditor({ deckId })}
+          isLoading={isLoading}
+          onStartGeneralReview={handleStartGeneralReview}
+          onStartTodayReview={handleStartTodayReview}
+          totalDueCount={queueCounts.total}
+        />
+      )}
+      {subTab === 'baralhos' && todayReviewMessage && (
+        <p role="status" className="text-center text-sm text-zinc-600 dark:text-zinc-300">{todayReviewMessage}</p>
       )}
 
       {subTab === 'todos' && (

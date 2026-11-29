@@ -143,14 +143,14 @@ const QuestionsView: React.FC<QuestionsViewProps> = ({
 
           <div className="space-y-4">
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Disciplina</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Disciplina</label>
               <select value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none text-sm dark:text-white">
                 <option value="">Selecione...</option>
                 {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Assunto</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Assunto</label>
               <select value={selectedTopicId} disabled={!selectedSubjectId} onChange={(e) => setSelectedTopicId(e.target.value)} className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none text-sm dark:text-white disabled:opacity-50">
                 <option value="">Geral / Outros</option>
                 {selectedSubject?.topics.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
@@ -158,16 +158,16 @@ const QuestionsView: React.FC<QuestionsViewProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Total</label>
+                <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Total</label>
                 <input type="number" value={done} onChange={(e) => setDone(e.target.value)} placeholder="0" className="w-full px-3 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none text-sm dark:text-white" />
               </div>
               <div>
-                <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Acertos</label>
+                <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Acertos</label>
                 <input type="number" value={correct} onChange={(e) => setCorrect(e.target.value)} placeholder="0" className="w-full px-3 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none text-sm dark:text-white" />
               </div>
             </div>
             <div>
-              <label className="text-[10px] font-black text-zinc-400 uppercase mb-1.5 block">Tempo (min)</label>
+              <label className="text-2xs font-black text-zinc-400 uppercase mb-1.5 block">Tempo (min)</label>
               <input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="0" className="w-full px-3 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none text-sm dark:text-white" />
             </div>
           </div>
@@ -191,7 +191,7 @@ const QuestionsView: React.FC<QuestionsViewProps> = ({
                     {subject.topics.map((topic, i) => (
                       <div key={i} className="p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-2xl border border-zinc-100 dark:border-zinc-800">
                         <div className="flex justify-between items-start mb-2">
-                          <p className="text-[11px] font-bold text-zinc-700 dark:text-zinc-200 leading-tight pr-2">{topic.title}</p>
+                          <p className="text-xs font-bold text-zinc-700 dark:text-zinc-200 leading-tight pr-2">{topic.title}</p>
                           <span className={`text-xs font-black shrink-0 ${topic.accuracy >= 75 ? 'text-emerald-500' : topic.accuracy >= 60 ? 'text-amber-500' : 'text-rose-500'}`}>
                             {topic.accuracy}%
                           </span>
@@ -199,7 +199,7 @@ const QuestionsView: React.FC<QuestionsViewProps> = ({
                         <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden mb-1">
                           <div className={`h-full transition-all duration-1000 ${topic.accuracy >= 75 ? 'bg-emerald-500' : topic.accuracy >= 60 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${topic.accuracy}%` }} />
                         </div>
-                        <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">{topic.correct}/{topic.done} Questões</p>
+                        <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">{topic.correct}/{topic.done} Questões</p>
                       </div>
                     ))}
                   </div>

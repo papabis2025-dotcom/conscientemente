@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  TrendingUp, TrendingDown, CreditCard, DollarSign, PiggyBank, 
+import {
+  TrendingUp, TrendingDown, CreditCard, DollarSign, PiggyBank,
   ArrowUpRight, ArrowDownRight, Calendar, Percent, Tag, ShieldCheck, HelpCircle
 } from 'lucide-react';
-import { 
+import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  PieChart, Pie, Cell 
+  PieChart, Pie, Cell
 } from 'recharts';
 import { Transaction, FinCategoria } from './App';
 
@@ -18,11 +18,11 @@ interface ResumoAnualProps {
 
 const CHART_COLORS = ['#3b82f6', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6', '#f97316', '#6366f1'];
 
-const ResumoAnual: React.FC<ResumoAnualProps> = ({ 
-  transactions, 
-  inCategories, 
-  outCategories, 
-  paymentMethods 
+const ResumoAnual: React.FC<ResumoAnualProps> = ({
+  transactions,
+  inCategories,
+  outCategories,
+  paymentMethods
 }) => {
   const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
   const [includePending, setIncludePending] = useState<boolean>(true);
@@ -65,7 +65,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
   const totalIncomes = useMemo(() => annualIncomes.reduce((sum, t) => sum + t.amount, 0), [annualIncomes]);
   const totalExpenses = useMemo(() => annualExpenses.reduce((sum, t) => sum + t.amount, 0), [annualExpenses]);
   const balance = totalIncomes - totalExpenses;
-  
+
   // Taxa de Poupança / Reserva (%)
   const savingsRate = totalIncomes > 0 ? (balance / totalIncomes) * 100 : 0;
 
@@ -154,7 +154,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
 
   return (
     <div className="max-w-[1440px] mx-auto w-full flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
-      
+
       {/* Header com Filtros */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#121214] p-6 rounded-3xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm shrink-0">
         <div className="shrink-0" />
@@ -167,8 +167,8 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                 key={year}
                 onClick={() => setSelectedYear(year)}
                 className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${
-                  selectedYear === year 
-                    ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-md' 
+                  selectedYear === year
+                    ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-md'
                     : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
                 }`}
               >
@@ -197,9 +197,9 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
         {/* Receita Anual */}
         <div className="bg-white dark:bg-[#121214] p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex items-center justify-between">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Receita Anual</span>
+            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Receita Anual</span>
             <h3 className="text-xl font-black text-zinc-900 dark:text-white">{formatCurrency(totalIncomes)}</h3>
-            <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-0.5 mt-0.5">
+            <span className="text-2xs font-bold text-emerald-500 flex items-center gap-0.5 mt-0.5">
               <ArrowUpRight size={10} /> Média mensal: {formatCurrency(totalIncomes / 12)}
             </span>
           </div>
@@ -211,9 +211,9 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
         {/* Despesa Anual */}
         <div className="bg-white dark:bg-[#121214] p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex items-center justify-between">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Despesa Anual</span>
+            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Despesa Anual</span>
             <h3 className="text-xl font-black text-zinc-900 dark:text-white">{formatCurrency(totalExpenses)}</h3>
-            <span className="text-[9px] font-bold text-rose-500 flex items-center gap-0.5 mt-0.5">
+            <span className="text-2xs font-bold text-rose-500 flex items-center gap-0.5 mt-0.5">
               <ArrowDownRight size={10} /> Média mensal: {formatCurrency(totalExpenses / 12)}
             </span>
           </div>
@@ -224,24 +224,24 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
 
         {/* Saldo Anual */}
         <div className={`p-5 rounded-3xl border shadow-sm flex items-center justify-between transition-colors ${
-          balance >= 0 
-            ? 'bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-500/5 dark:border-emerald-500/20' 
+          balance >= 0
+            ? 'bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-500/5 dark:border-emerald-500/20'
             : 'bg-rose-500/5 border-rose-500/20 dark:bg-rose-500/5 dark:border-rose-500/20'
         }`}>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Saldo Líquido</span>
+            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Saldo Líquido</span>
             <h3 className={`text-xl font-black ${balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {formatCurrency(balance)}
             </h3>
-            <span className={`text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5 mt-0.5 ${
+            <span className={`text-2xs font-bold uppercase tracking-wider flex items-center gap-0.5 mt-0.5 ${
               balance >= 0 ? 'text-emerald-500' : 'text-rose-500'
             }`}>
               {balance >= 0 ? 'Superávit Anual' : 'Déficit Anual'}
             </span>
           </div>
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-            balance >= 0 
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' 
+            balance >= 0
+              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
               : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
           }`}>
             <DollarSign size={22} />
@@ -251,11 +251,11 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
         {/* Taxa de Poupança */}
         <div className="bg-white dark:bg-[#121214] p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm flex items-center justify-between">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Taxa de Poupança</span>
+            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Taxa de Poupança</span>
             <h3 className={`text-xl font-black ${savingsRate >= 0 ? 'text-zinc-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}`}>
               {savingsRate.toFixed(1)}%
             </h3>
-            <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 flex items-center gap-0.5 mt-0.5">
+            <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 flex items-center gap-0.5 mt-0.5">
               Relação saldo / receita bruta
             </span>
           </div>
@@ -270,7 +270,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-2">
           <div>
             <h3 className="text-sm font-black uppercase tracking-tight text-zinc-800 dark:text-zinc-200">Evolução Mensal do Fluxo</h3>
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Comparativo mensal de Entradas e Saídas</p>
+            <p className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Comparativo mensal de Entradas e Saídas</p>
           </div>
           <div className="flex gap-4 text-xs font-bold uppercase tracking-wider">
             <div className="flex items-center gap-1.5 text-blue-500">
@@ -281,7 +281,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
             </div>
           </div>
         </div>
-        
+
         <div className="h-[320px] w-full min-h-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -289,29 +289,29 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
               margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" className="dark:stroke-zinc-800/60" />
-              <XAxis 
-                dataKey="name" 
-                tickLine={false} 
-                axisLine={false} 
-                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} 
+              <XAxis
+                dataKey="name"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
               />
-              <YAxis 
-                tickLine={false} 
-                axisLine={false} 
-                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} 
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
                 tickFormatter={(value) => `R$ ${value}`}
               />
-              <Tooltip 
+              <Tooltip
                 formatter={(value: number) => formatCurrency(value)}
-                contentStyle={{ 
-                  borderRadius: '16px', 
-                  border: 'none', 
-                  backgroundColor: '#18181b', 
+                contentStyle={{
+                  borderRadius: '16px',
+                  border: 'none',
+                  backgroundColor: '#18181b',
                   color: '#fff',
-                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.3)', 
-                  fontSize: '11px', 
-                  fontWeight: 'bold' 
-                }} 
+                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.3)',
+                  fontSize: '11px',
+                  fontWeight: 'bold'
+                }}
               />
               <Bar dataKey="Entradas" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={32} />
               <Bar dataKey="Saídas" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={32} />
@@ -322,32 +322,32 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
 
       {/* Grid de Detalhamento: Categorias vs Meios de Pagamento */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Detalhamento por Categoria (Ocupa 2 Colunas) */}
         <section className="lg:col-span-2 bg-white dark:bg-[#121214] rounded-3xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm overflow-hidden flex flex-col">
           <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-zinc-50/50 dark:bg-zinc-900/20">
             <div>
               <h3 className="text-sm font-black uppercase tracking-tight text-zinc-800 dark:text-zinc-200">Valores Consolidados por Categoria</h3>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Distribuição percentual e média mensal das categorias</p>
+              <p className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Distribuição percentual e média mensal das categorias</p>
             </div>
-            
+
             {/* Tabs para Categoria (Saídas / Entradas) */}
             <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-lg p-0.5 border border-zinc-200/40 dark:border-zinc-800/60 self-start sm:self-auto">
-              <button 
+              <button
                 onClick={() => setCategoryTypeTab('saidas')}
-                className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md transition-colors ${
-                  categoryTypeTab === 'saidas' 
-                    ? 'bg-rose-500 text-white shadow-sm' 
+                className={`px-3 py-1.5 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${
+                  categoryTypeTab === 'saidas'
+                    ? 'bg-rose-500 text-white shadow-sm'
                     : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 Saídas
               </button>
-              <button 
+              <button
                 onClick={() => setCategoryTypeTab('entradas')}
-                className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md transition-colors ${
-                  categoryTypeTab === 'entradas' 
-                    ? 'bg-blue-500 text-white shadow-sm' 
+                className={`px-3 py-1.5 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${
+                  categoryTypeTab === 'entradas'
+                    ? 'bg-blue-500 text-white shadow-sm'
                     : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
@@ -372,16 +372,16 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                           <span>{cat.name}</span>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">Média: {formatCurrency(cat.amount / 12)}/mês</span>
+                          <span className="text-2xs text-zinc-400 dark:text-zinc-500">Média: {formatCurrency(cat.amount / 12)}/mês</span>
                           <span className="font-extrabold">{formatCurrency(cat.amount)}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-10 text-center font-bold">
+                          <span className="text-2xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-10 text-center font-bold">
                             {cat.percentage.toFixed(1)}%
                           </span>
                         </div>
                       </div>
                       <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2.5 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full rounded-full transition-all duration-500" 
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
                           style={{ width: `${cat.percentage}%`, backgroundColor: cat.color }}
                         ></div>
                       </div>
@@ -404,16 +404,16 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                           <span>{cat.name}</span>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">Média: {formatCurrency(cat.amount / 12)}/mês</span>
+                          <span className="text-2xs text-zinc-400 dark:text-zinc-500">Média: {formatCurrency(cat.amount / 12)}/mês</span>
                           <span className="font-extrabold">{formatCurrency(cat.amount)}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-10 text-center font-bold">
+                          <span className="text-2xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 min-w-10 text-center font-bold">
                             {cat.percentage.toFixed(1)}%
                           </span>
                         </div>
                       </div>
                       <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2.5 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full rounded-full transition-all duration-500" 
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
                           style={{ width: `${cat.percentage}%`, backgroundColor: cat.color }}
                         ></div>
                       </div>
@@ -432,7 +432,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
               <CreditCard size={16} className="text-zinc-400" />
               Meios de Pagamento
             </h3>
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Gastos consolidados por canal de pagamento</p>
+            <p className="text-2xs text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-wider mt-0.5">Gastos consolidados por canal de pagamento</p>
           </div>
 
           <div className="p-6 flex-1 overflow-y-auto max-h-[460px] custom-scrollbar">
@@ -451,14 +451,14 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                       </div>
                       <div className="flex items-center gap-2 text-right">
                         <span className="font-extrabold">{formatCurrency(item.amount)}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-black">
+                        <span className="text-2xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-black">
                           {item.percentage.toFixed(0)}%
                         </span>
                       </div>
                     </div>
                     <div className="w-full bg-zinc-100 dark:bg-zinc-800/60 h-2 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full rounded-full transition-all duration-500" 
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
                         style={{ width: `${item.percentage}%`, backgroundColor: item.color }}
                       ></div>
                     </div>

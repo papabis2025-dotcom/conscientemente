@@ -2,15 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { Subject, StudySession, Concurso, Topic } from '../types';
 import { api } from '../services/api';
 import { getColorHex } from '../utils/colors';
-import { 
-  Link2, 
-  Plus, 
-  Trash2, 
-  Save, 
-  Search, 
-  Calendar, 
-  ChevronRight, 
-  Clock, 
+import {
+  Link2,
+  Plus,
+  Trash2,
+  Save,
+  Search,
+  Calendar,
+  ChevronRight,
+  Clock,
   AlertCircle,
   X
 } from 'lucide-react';
@@ -100,7 +100,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
     return safeSessions.filter(s => {
       const isSim = s.isSimulado || s.activityType === 'Simulado';
       const isRev = s.activityType && (
-        s.activityType.toLowerCase().includes('revisão') || 
+        s.activityType.toLowerCase().includes('revisão') ||
         s.activityType.toLowerCase().includes('revisao')
       );
       return !isSim && !isRev;
@@ -269,7 +269,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
 
   return (
     <div className="flex-1 p-6 space-y-6 overflow-y-auto max-h-screen custom-scrollbar bg-zinc-50 dark:bg-zinc-950">
-      
+
       {/* Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
         <div>
@@ -284,12 +284,12 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
 
       {/* Painel de Filtros e Busca */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-3xl shadow-xs">
-        
+
         {/* Filtro de Disciplina */}
         <div>
-          <label className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase mb-2 block">Disciplina</label>
-          <select 
-            value={selectedSubjectId} 
+          <label className="text-2xs font-black text-zinc-400 dark:text-zinc-500 uppercase mb-2 block">Disciplina</label>
+          <select
+            value={selectedSubjectId}
             onChange={(e) => {
               setSelectedSubjectId(e.target.value);
               localStorage.setItem('cp_questoes_selected_subject', e.target.value);
@@ -305,11 +305,11 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
 
         {/* Campo de Busca por texto */}
         <div>
-          <label className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase mb-2 block">Buscar por Código ou Assunto</label>
+          <label className="text-2xs font-black text-zinc-400 dark:text-zinc-500 uppercase mb-2 block">Buscar por Código ou Assunto</label>
           <div className="relative flex items-center">
             <Search className="absolute left-3 text-zinc-400" size={16} />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Ex: #OAB47DPC ou Inquérito..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -356,12 +356,12 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
               if (!topicsList.includes(title)) {
                 topicsList.push(title);
               }
-              
+
               const parsed = parseNotesGroup(s.notes || '');
               if (parsed.tag && !tagsList.includes(parsed.tag)) {
                 tagsList.push(parsed.tag);
               }
-              
+
               totalDuration += (s.durationInMinutes || 0);
               if (s.activityType) activityTypes.add(s.activityType);
             });
@@ -374,45 +374,45 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
             const formattedDate = formatCardDate(card.dateStr);
 
             return (
-              <div 
-                key={cardKey} 
+              <div
+                key={cardKey}
                 className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-xs transition-all hover:shadow-md flex flex-col lg:flex-row gap-6 relative overflow-hidden"
               >
                 {/* Indicador lateral acompanhando a cor da disciplina */}
-                <div 
-                  className="absolute left-0 top-0 bottom-0 w-1.5" 
-                  style={{ backgroundColor: hexColor }} 
+                <div
+                  className="absolute left-0 top-0 bottom-0 w-1.5"
+                  style={{ backgroundColor: hexColor }}
                 />
 
                 {/* Coluna 1: Informações do Grupo de Estudos */}
                 <div className="flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span 
-                      className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg flex items-center gap-1"
-                      style={{ 
-                        backgroundColor: `${hexColor}15`, 
-                        color: hexColor 
+                    <span
+                      className="text-2xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg flex items-center gap-1"
+                      style={{
+                        backgroundColor: `${hexColor}15`,
+                        color: hexColor
                       }}
                     >
                       <Calendar size={10} /> {formattedDate}
                     </span>
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 rounded-lg flex items-center gap-1">
+                    <span className="text-2xs font-bold uppercase tracking-wider px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 rounded-lg flex items-center gap-1">
                       <Clock size={10} /> {totalDuration} min
                     </span>
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 rounded-lg">
+                    <span className="text-2xs font-bold uppercase tracking-wider px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 rounded-lg">
                       {Array.from(activityTypes).join(', ')}
                     </span>
                   </div>
 
                   <div>
                     {/* Título da Disciplina com a cor correspondente */}
-                    <h4 
+                    <h4
                       className="text-xs font-black uppercase tracking-wider"
                       style={{ color: hexColor }}
                     >
                       {subject?.name || 'Disciplina não encontrada'}
                     </h4>
-                    
+
                     {/* Lista de Assuntos e Tags associadas */}
                     <div className="mt-2 space-y-1.5">
                       {topicsList.map((topicTitle, idx) => (
@@ -422,7 +422,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                             {topicTitle}
                           </span>
                           {tagsList[idx] && (
-                            <span className="text-[9px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 px-1.5 py-0.5 rounded-md">
+                            <span className="text-2xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 px-1.5 py-0.5 rounded-md">
                               {tagsList[idx]}
                             </span>
                           )}
@@ -436,13 +436,13 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                 <div className="w-full lg:w-96 flex flex-col justify-between p-4 bg-zinc-50 dark:bg-zinc-950 border-2 border-zinc-250 dark:border-zinc-800 rounded-3xl gap-3 shadow-xs">
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider">
+                      <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider">
                         Links Consolidados
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddGroupLinkField(cardKey, linksToDisplay)}
-                        className="text-[9px] font-black uppercase px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-900 text-indigo-650 dark:text-indigo-400 rounded-xl flex items-center gap-1 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-all cursor-pointer shadow-xs"
+                        className="text-2xs font-black uppercase px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-900 text-indigo-650 dark:text-indigo-400 rounded-xl flex items-center gap-1 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-all cursor-pointer shadow-xs"
                       >
                         <Plus size={10} /> Adicionar Link
                       </button>
@@ -451,7 +451,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                     {/* Inputs Dinâmicos de Link */}
                     <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
                       {linksToDisplay.length === 0 ? (
-                        <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium italic mt-1 pl-1">
+                        <p className="text-2xs text-zinc-400 dark:text-zinc-500 font-medium italic mt-1 pl-1">
                           Nenhum link adicionado ainda.
                         </p>
                       ) : (
@@ -492,14 +492,14 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                               </button>
                             </div>
                             <div className="flex items-center justify-between px-1 pt-0.5 border-t border-zinc-100 dark:border-zinc-800">
-                              <span className="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Status do Caderno</span>
+                              <span className="text-2xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Status do Caderno</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   const current = isEditing ? linksToDisplay : [...links];
                                   handleToggleGroupLinkStatus(cardKey, idx, current);
                                 }}
-                                className={`text-[9px] font-black uppercase px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                                className={`text-2xs font-black uppercase px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                                   lnkItem.status === 'concluído'
                                     ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-xs'
                                     : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 shadow-xs'
@@ -520,9 +520,9 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                       type="button"
                       disabled={savingGroupKey === cardKey}
                       onClick={() => handleSaveGroupLinks(cardKey, card.sessions, linksToDisplay)}
-                      className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-[10px] font-black uppercase shadow-md shadow-indigo-600/15 flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                      className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-2xs font-black uppercase shadow-md shadow-indigo-600/15 flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
                     >
-                      <Save size={13} /> 
+                      <Save size={13} />
                       {savingGroupKey === cardKey ? 'Gravando...' : 'Salvar Alterações'}
                     </button>
                   )}

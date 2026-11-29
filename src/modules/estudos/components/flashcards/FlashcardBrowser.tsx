@@ -109,7 +109,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
   const getStateBadge = (state: State, isSuspended: boolean) => {
     if (isSuspended) {
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+        <span className="px-2 py-0.5 rounded-md text-2xs font-bold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
           Suspenso
         </span>
       );
@@ -117,20 +117,20 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
     switch (state) {
       case State.New:
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/50">
+          <span className="px-2 py-0.5 rounded-md text-2xs font-bold uppercase bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/50">
             Novo
           </span>
         );
       case State.Learning:
       case State.Relearning:
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/50">
+          <span className="px-2 py-0.5 rounded-md text-2xs font-bold uppercase bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/50">
             Aprendendo
           </span>
         );
       case State.Review:
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50">
+          <span className="px-2 py-0.5 rounded-md text-2xs font-bold uppercase bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50">
             Revisão
           </span>
         );
@@ -256,24 +256,24 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {getStateBadge(item.scheduling.state, item.card.is_suspended)}
                       {cardDecks.filter(id => deckPaths.has(id)).map(id => (
-                        <span key={id} className="text-[10px] font-black uppercase text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded">
+                        <span key={id} className="text-2xs font-black uppercase text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded">
                           {deckPaths.get(id)}
                         </span>
                       ))}
                       {subjectGroups.map(group => (
-                        <span key={group.key} className="text-[10px] font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
+                        <span key={group.key} className="text-2xs font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
                           {group.name}
                         </span>
                       ))}
                       {item.card.card_type === 'cloze' && (
-                        <span className="text-[10px] font-bold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded">
+                        <span className="text-2xs font-bold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded">
                           Cloze
                         </span>
                       )}
                     </div>
                     {groups.flatMap(group => group.topics.filter(topic => topic.ids.some(id => curriculum?.topicIds.has(id)))
                       .map(topic => (
-                        <span key={JSON.stringify([group.key, topic.key])} title={group.name} className="mr-2 text-[10px] text-zinc-500">
+                        <span key={JSON.stringify([group.key, topic.key])} title={group.name} className="mr-2 text-2xs text-zinc-500">
                           {topic.name}
                         </span>
                       )))}
@@ -293,7 +293,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                     {item.card.tags.length > 0 && (
                       <div className="flex items-center gap-1 pt-1 flex-wrap">
                         {item.card.tags.map(t => (
-                          <span key={t} className="text-[9px] font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-1.5 py-0.5 rounded">
+                          <span key={t} className="text-2xs font-bold text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-1.5 py-0.5 rounded">
                             #{t}
                           </span>
                         ))}
@@ -302,7 +302,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0 self-end sm:self-center" onClick={e => e.stopPropagation()}>
-                    <div className="text-right text-[10px] font-mono text-zinc-400 hidden md:block">
+                    <div className="text-right text-2xs font-mono text-zinc-400 hidden md:block">
                       <div>Próx: <strong className="text-zinc-700 dark:text-zinc-200">{dueDate}</strong></div>
                       <div>Reps: {item.scheduling.reps} (Lapses: {item.scheduling.lapses})</div>
                     </div>

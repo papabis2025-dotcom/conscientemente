@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { confirmConcursoDeletion, createSaveQueue, createScheduledStudyCourseResolver, getPendingAgendaStudies, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible, readSchedulePages } from '../src/modules/estudos/utils/persistence.ts';
+import { commitScheduleGeneration, confirmConcursoDeletion, createSaveQueue, createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseScheduleEnabled, isCurrentScheduleGeneration, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible, mergeCourseSchedulePreferences, readSchedulePages, readStoredArray } from '../src/modules/estudos/utils/persistence.ts';
 import type { ScheduledStudy } from '../src/modules/estudos/types.ts';
 import { parseNotesGroup } from '../src/modules/estudos/utils/studyNotes.ts';
+import { getSchedulePerformanceSignature, getScheduleRefreshWindow, summarizeScheduleSimulados } from '../src/modules/estudos/utils/schedulePerformance.ts';
 
 test('gravações rápidas chegam à nuvem na mesma ordem das alterações', async () => {
   const queue = createSaveQueue();
@@ -83,7 +84,7 @@ test('a agenda e o cronograma aplicam a mesma visibilidade às atividades por ed
 });
 
 test('o agrupamento de atividades sobrevive aos metadados gravados no Supabase', () => {
-  assert.deepEqual(parseNotesGroup('[gen:crono] [cid:edital] [groupId:lote] #ESTUDO - Atividade'), {
+  assert.deepEqual(parseNotesGroup('[gen:crono] [cid:edital] [schedule:atual] [groupId:lote] #ESTUDO - Atividade'), {
     groupId: 'lote', tag: '#ESTUDO', cleanNotes: 'Atividade'
   });
   assert.deepEqual(parseNotesGroup('[groupId:antigo] Atividade'), {
@@ -180,4 +181,119 @@ test('a leitura do cronograma inclui atividades além das primeiras mil linhas',
   });
   assert.deepEqual(result.data, rows);
   assert.deepEqual(ranges, [[0, 499], [500, 999], [1000, 1499]]);
+});
+
+test('a agenda respeita cronogramas desativados e revisões excluídas em registros antigos', () => {
+  const inheritedPrefs = JSON.stringify({
+    pcpr: JSON.stringify({ isCronogramaEnabled: false }),
+    pcmg: { isCronogramaEnabled: false }
+  });
+  const storage = { getItem: (key: string) => key === 'cp_cronograma_prefs_map' ? inheritedPrefs : null };
+  const reading: ScheduledStudy = {
+    id: 'pcpr-leitura', concursoId: 'pcpr', subjectId: 'administrativo',
+    date: '2026-11-27', status: 'planejado', activityType: 'Leitura, Questões',
+    notes: '[cid:pcpr] #PCPRADM271126 - Leitura e Questões: Direito Administrativo'
+  };
+  const pcmgReadings = Array.from({ length: 4 }, (_, index): ScheduledStudy => ({
+    ...reading, id: `pcmg-leitura-${index}`, concursoId: 'pcmg', subjectId: 'penal', date: '2026-11-28',
+    notes: '[cid:pcmg] #PCMGPEN281126 - Leitura e Questões: Legislação Penal e Processual Penal Especial'
+  }));
+  const review: ScheduledStudy = {
+    ...reading, id: 'pcpr-revisao', subjectId: 'direitos-humanos',
+    activityType: 'Revisão', notes: '[groupId:rev_direitos-humanos] Revisão automática'
+  };
+  const manual = { ...reading, id: 'manual', notes: 'Leitura agendada manualmente' };
+  const options = {
+    localStudies: [{ ...reading, generatedByCronograma: false }],
+    sessionIds: new Set<string>(),
+    deletedIds: new Set([review.id]),
+    resolveConcursoId: (study: Pick<ScheduledStudy, 'concursoId'>) => study.concursoId,
+    isScheduleEnabled: (courseId: string) => isCourseScheduleEnabled(courseId, storage),
+    areReviewsEnabled: () => true
+  };
+  assert.deepEqual(getPendingAgendaStudies([reading, ...pcmgReadings, review, manual], options).map(study => study.id), ['manual']);
+  assert.equal(isPendingGeneratedStudy(reading, 'pcpr', new Set(['administrativo'])), true);
+});
+
+test('só o lote confirmado fica visível e um lote invisível não desativa o plano anterior', () => {
+  const base: ScheduledStudy = {
+    id: 'atividade', date: '2026-11-28', concursoId: 'pcmg', subjectId: 'penal',
+    generatedByCronograma: true, status: 'planejado'
+  };
+  const storageFor = (prefs?: object) => ({
+    getItem: (key: string) => prefs && key === 'cp_cronograma_prefs_pcmg' ? JSON.stringify(prefs) : null
+  });
+  const current = { ...base, notes: '[schedule:atual] Leitura' };
+  const abandoned = { ...base, notes: '[schedule:incompleto] Leitura' };
+  const storage = storageFor({ isCronogramaEnabled: true, activeGenerationId: 'atual' });
+  const visible = (study: ScheduledStudy) => isScheduledStudyVisible(study, new Set(),
+    id => isCourseScheduleEnabled(id, storage),
+    (candidate, id) => isCurrentScheduleGeneration(candidate, id, storage));
+  assert.equal(visible(current), true);
+  assert.equal(visible(abandoned), false);
+  const readingAboutReview = { ...abandoned, activityType: 'Leitura, Questões', notes: '[schedule:incompleto] Leitura: revisão de sentença' };
+  assert.equal(visible(readingAboutReview), false);
+  assert.equal(isPendingGeneratedStudy(readingAboutReview, 'pcmg', new Set(['penal'])), true);
+  assert.equal(visible(base), false);
+  assert.equal(visible({ ...base, status: 'realizado' }), true);
+  assert.equal(isCurrentScheduleGeneration(base, 'pcmg', storageFor()), false);
+  const oldPrefs = storageFor({ isCronogramaEnabled: true, startDateStr: '2026-11-28' });
+  assert.equal(isCurrentScheduleGeneration(base, 'pcmg', oldPrefs), true);
+  assert.equal(isCurrentScheduleGeneration({ ...base, date: '2026-11-27' }, 'pcmg', oldPrefs), false);
+});
+
+test('a recarga mantém a ativação mais recente de cada curso', () => {
+  const merged = mergeCourseSchedulePreferences(
+    { pcpr: { activeGenerationId: 'novo', generationUpdatedAt: 2, isCronogramaEnabled: true } },
+    { pcpr: { activeGenerationId: 'antigo', generationUpdatedAt: 1, isCronogramaEnabled: false, dailyHours: 2 }, pcmg: { dailyHours: 4 } },
+    true
+  );
+  assert.equal(merged.pcpr.activeGenerationId, 'novo');
+  assert.equal(merged.pcpr.isCronogramaEnabled, true);
+  assert.equal(merged.pcpr.dailyHours, 2);
+  assert.equal(merged.pcmg.dailyHours, 4);
+});
+
+test('o cronograma detecta novos resultados e ignora reordenação, notas e espelhos de simulado', () => {
+  const session = { id: 'sessao', subjectId: 'disciplina', date: '2026-11-28', durationInMinutes: 45, questionsDone: 20, questionsCorrect: 10 };
+  const second = { ...session, id: 'outra-sessao' };
+  const sim = { id: 'simulado', name: 'Simulado', date: '2026-11-28', totalQuestions: 10, results: [{ subjectId: 'disciplina', done: 10, correct: 6 }] };
+  const original = getSchedulePerformanceSignature([session, second], [sim]);
+  assert.equal(getSchedulePerformanceSignature([
+    { ...second, notes: 'Editada' }, session, { ...session, id: 'espelho', isSimulado: true }
+  ], [sim]), original);
+  assert.notEqual(getSchedulePerformanceSignature([{ ...session, questionsCorrect: 15 }, second], [sim]), original);
+  assert.notEqual(getSchedulePerformanceSignature([session, second], [
+    { ...sim, results: [{ ...sim.results[0], correct: 8 }] }
+  ]), original);
+});
+
+test('a atualização automática conserva a data final e ignora planos encerrados', () => {
+  assert.deepEqual(getScheduleRefreshWindow(['2026-12-04', '2026-11-20'], '2026-11-28'), {
+    from: '2026-11-28', through: '2026-12-04'
+  });
+  assert.deepEqual(getScheduleRefreshWindow(['2026-12-02', '2026-12-04'], '2026-11-28'), {
+    from: '2026-12-02', through: '2026-12-04'
+  });
+  assert.equal(getScheduleRefreshWindow(['2026-11-27'], '2026-11-28'), null);
+});
+
+test('uma falha de ativação mantém o lote anterior e permite uma nova tentativa', async () => {
+  const events: string[] = [];
+  const save = async () => { events.push('atividades gravadas'); };
+  const publish = () => { events.push('plano exibido'); };
+  await assert.rejects(commitScheduleGeneration(save, async () => { throw new Error('ativação indisponível'); }, publish), /ativação indisponível/);
+  assert.deepEqual(events, ['atividades gravadas']);
+  await commitScheduleGeneration(save, async () => { events.push('ativação confirmada'); }, publish);
+  assert.deepEqual(events, ['atividades gravadas', 'atividades gravadas', 'ativação confirmada', 'plano exibido']);
+  assert.deepEqual(readStoredArray({ getItem: () => '{cache inválido' }, 'plan', ['anterior']), ['anterior']);
+});
+
+test('as questões e o tempo de um simulado são distribuídos por disciplina', () => {
+  const summary = summarizeScheduleSimulados([{
+    id: 'prova', name: 'Simulado', date: '2026-11-28', totalQuestions: 20, durationInMinutes: 100,
+    results: [{ subjectId: 'direito', done: 15, correct: 9 }, { subjectId: 'portugues', done: 5, correct: 4 }]
+  }]);
+  assert.deepEqual(summary.get('direito'), { done: 15, correct: 9, minutes: 75 });
+  assert.deepEqual(summary.get('portugues'), { done: 5, correct: 4, minutes: 25 });
 });

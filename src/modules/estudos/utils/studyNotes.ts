@@ -1,5 +1,5 @@
 export function parseNotesGroup(notes?: string | null) {
-  let cleanNotes = (notes || '').replace(/^(?:\[(?:cid:[^\]]+|gen:crono)\]\s*)+/, '');
+  let cleanNotes = (notes || '').replace(/^(?:\[(?:cid:[^\]]+|gen:crono|schedule:[^\]]+)\]\s*)+/, '');
   const groupMatch = cleanNotes.match(/^\[groupId:([^\]]+)\]\s*/);
   if (groupMatch) cleanNotes = cleanNotes.slice(groupMatch[0].length);
 

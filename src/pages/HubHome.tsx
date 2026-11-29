@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MODULES } from '../constants';
 import { Module } from '../types';
 import type { LogEntry, ScheduledStudy } from '../modules/estudos/types';
-import { createScheduledStudyCourseResolver, getPendingAgendaStudies } from '../modules/estudos/utils/persistence';
+import { createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseScheduleEnabled, isCurrentScheduleGeneration } from '../modules/estudos/utils/persistence';
 import { parseNotesGroup } from '../modules/estudos/utils/studyNotes';
 import { getLocalDateString } from '../utils/dateUtils';
 import { openAgendaTarget } from '../hooks/useAgendaTarget';
@@ -383,13 +383,8 @@ const HubHome: React.FC<HubHomeProps> = ({
             return true;
           }
         },
-        isScheduleEnabled: concursoId => {
-          try {
-            return JSON.parse(localStorage.getItem(`cp_cronograma_prefs_${concursoId}`) || '{}').isCronogramaEnabled !== false;
-          } catch {
-            return true;
-          }
-        }
+        isScheduleEnabled: concursoId => isCourseScheduleEnabled(concursoId, localStorage),
+        isCurrentGeneration: (study, concursoId) => isCurrentScheduleGeneration(study, concursoId, localStorage)
       });
 
       const groupedMap = new Map<string, ScheduledStudy[]>();

@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { confirmConcursoDeletion, isMissingOptionalScheduleColumn, readSchedulePages } from '../utils/persistence';
+import { confirmConcursoDeletion, isMissingOptionalScheduleColumn, mergeCourseSchedulePreferences, readSchedulePages } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { Concurso, StudySession, Simulado, ScheduledStudy, DailyGoal, LogEntry, Profile } from '../types';
 
@@ -96,16 +96,18 @@ export const api = {
             const profile = await handleRequest<any>(supabase.from('profiles').select('metadata').eq('id', user.id).single()).catch(() => null);
             return profile?.metadata || {};
         },
-        update: async (metadataUpdates: any) => {
+        update: async (metadataUpdates: any, requireCloudSave = false) => {
             const user = await getAuthUser();
+            if (!user && requireCloudSave) throw new Error('Sessão indisponível para salvar o cronograma.');
             if (!user) return null;
 
             try {
-                const { data: prefs } = await supabase
+                const { data: prefs, error: readError } = await supabase
                     .from('user_preferences')
                     .select('hub_bg_type, hub_bg_color, hub_bg_image_url')
                     .eq('user_id', user.id)
                     .maybeSingle();
+                if (requireCloudSave && readError) throw readError;
 
                 let currentSettings: Record<string, string | null> = {};
                 if (prefs?.hub_bg_image_url) {
@@ -151,6 +153,10 @@ export const api = {
                 Object.keys(metadataUpdates).forEach(k => {
                     const val = metadataUpdates[k];
                     if (val === null || val === undefined) return;
+                    if (k === 'cp_cronograma_prefs_map') {
+                        currentSettings[k] = JSON.stringify(mergeCourseSchedulePreferences(currentSettings[k], val, true));
+                        return;
+                    }
                     if (typeof val === 'string') {
                         currentSettings[k] = val;
                     } else if (typeof val === 'number' || typeof val === 'boolean') {
@@ -167,13 +173,17 @@ export const api = {
                     settings: currentSettings
                 };
 
-                await supabase.from('user_preferences').upsert({
+                const { error: saveError } = await supabase.from('user_preferences').upsert({
                     user_id: user.id,
                     hub_bg_type: prefs?.hub_bg_type || 'default',
                     hub_bg_color: prefs?.hub_bg_color || '#ffffff',
                     hub_bg_image_url: JSON.stringify(newPayload)
                 }, { onConflict: 'user_id' });
-            } catch (e) {}
+                if (requireCloudSave && saveError) throw saveError;
+                if (requireCloudSave) return null;
+            } catch (e) {
+                if (requireCloudSave) throw e;
+            }
 
             const profile = await handleRequest<any>(supabase.from('profiles').select('metadata').eq('id', user.id).single()).catch(() => null);
             const currentMetadata = profile?.metadata || {};
@@ -788,9 +798,7 @@ export const api = {
             return handleRequest(Promise.resolve(result));
         },
         delete: async (id: string) => {
-            const user = await getAuthUser();
-            if (!user) return null;
-            return handleRequest(supabase.from('scheduled_studies').delete().eq('id', id).eq('user_id', user.id));
+            await api.schedule.deleteBatch([id]);
         },
         deleteBySubject: async (subjectId: string) => {
             const user = await getAuthUser();
@@ -843,20 +851,27 @@ export const api = {
                 if (result.error) throw result.error;
             }
         },
-        deleteBatch: async (ids: string[]) => {
+        deleteBatch: async (ids: string[], { pendingOnly = false } = {}) => {
             if (ids.length === 0) return;
             const user = await getAuthUser();
             if (!user) throw new Error('Not authenticated');
             const chunkSize = 50;
+            const uniqueIds = [...new Set(ids)];
             const chunks: string[][] = [];
-            for (let i = 0; i < ids.length; i += chunkSize) {
-                chunks.push(ids.slice(i, i + chunkSize));
-            }
-            await Promise.all(
-                chunks.map(chunk =>
-                    handleRequest(supabase.from('scheduled_studies').delete().in('id', chunk).eq('user_id', user.id))
-                )
-            );
+            for (let i = 0; i < uniqueIds.length; i += chunkSize) chunks.push(uniqueIds.slice(i, i + chunkSize));
+            await Promise.all(chunks.map(async chunk => {
+                let deletion = supabase.from('scheduled_studies').delete().in('id', chunk).eq('user_id', user.id);
+                if (pendingOnly) deletion = deletion.or('status.neq.realizado,status.is.null');
+                const deleted = await handleRequest<{ id: string }[]>(deletion.select('id'));
+                const deletedIds = new Set((deleted || []).map(row => row.id));
+                const unconfirmedIds = chunk.filter(id => !deletedIds.has(id));
+                if (!unconfirmedIds.length) return;
+                let remainingQuery = supabase.from('scheduled_studies')
+                    .select('id').eq('user_id', user.id).in('id', unconfirmedIds);
+                if (pendingOnly) remainingQuery = remainingQuery.or('status.neq.realizado,status.is.null');
+                const remaining = await handleRequest<{ id: string }[]>(remainingQuery.limit(1));
+                if (remaining?.length) throw new Error('O Supabase não permitiu excluir todas as atividades do Planner.');
+            }));
         },
         purgeUncompletedByConcurso: async (concursoId?: string, subjectIds: string[] = []) => {
             const user = await getAuthUser();

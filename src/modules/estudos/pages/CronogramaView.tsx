@@ -1,7 +1,9 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useEffectEvent, useRef } from 'react';
 import { Subject, Topic, StudySession, Concurso, ScheduledStudy, Simulado, ActivityType } from '../types';
-import { isPendingGeneratedStudy } from '../utils/persistence';
+import { isPendingGeneratedStudy, readCourseSchedulePreferences } from '../utils/persistence';
+import { api } from '../services/api';
 import { getLocalDateString } from '../../../utils/dateUtils';
+import { getSchedulePerformanceSignature, getScheduleRefreshWindow, isScheduleStudySession, summarizeScheduleSimulados } from '../utils/schedulePerformance';
 import { calculatePhaseWeights, getRankedSubjectWeight, getSubjectWeight } from '../utils/phaseWeights';
 import {
   CalendarDays,
@@ -34,13 +36,18 @@ import { exportToPdf } from '../utils/exportUtils';
 import { getColorHex, getBadgeStyle } from '../utils/colors';
 
 interface CronogramaViewProps {
+  canAutoUpdate: boolean;
   subjects: Subject[];
   sessions: StudySession[];
   simulados: Simulado[];
   concursos: Concurso[];
   selectedConcursoId: string;
   scheduledStudies: ScheduledStudy[];
-  onAddScheduledStudiesBatch: (items: (Omit<ScheduledStudy, 'id' | 'status'> & { id?: string })[], concursoId: string) => Promise<void>;
+  onAddScheduledStudiesBatch: (
+    items: (Omit<ScheduledStudy, 'id' | 'status'> & { id?: string })[],
+    concursoId: string,
+    activateGeneration: (generationId: string) => Promise<void>
+  ) => Promise<void>;
   onDeleteScheduledStudiesBatch: (ids: string[]) => Promise<void>;
   onToggleScheduledStudyStatus: (id: string) => Promise<void>;
   onUpdateScheduledStudy?: (id: string, updates: Partial<ScheduledStudy>) => Promise<void>;
@@ -57,6 +64,7 @@ const WEEKDAYS = [
 ];
 
 const CronogramaView: React.FC<CronogramaViewProps> = ({
+  canAutoUpdate,
   subjects,
   sessions,
   simulados,
@@ -76,6 +84,9 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   const generating = useRef(false);
   const [showPrefsModal, setShowPrefsModal] = useState(false);
   const [isCronogramaEnabled, setIsCronogramaEnabled] = useState(true);
+  const [autoUpdate, setAutoUpdate] = useState(true);
+  const autoUpdateAttempt = useRef<string | null>(null);
+  const performanceSignature = useMemo(() => getSchedulePerformanceSignature(sessions, simulados), [sessions, simulados]);
 
   // Configuration States for generation
   const [durWeeks, setDurWeeks] = useState(8);
@@ -90,6 +101,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   // Load preferences from localStorage based on selectedConcursoId
   React.useEffect(() => {
     if (!selectedConcursoId) return;
+    setAutoUpdate(readCourseSchedulePreferences(selectedConcursoId, localStorage).autoUpdate !== false);
     try {
       const saved = localStorage.getItem(`cp_cronograma_prefs_${selectedConcursoId}`);
       if (saved) {
@@ -120,7 +132,10 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
     }
   }, [selectedConcursoId]);
 
-  const handleSavePreferences = (overrideStartDateStr?: string, silent?: boolean, enabled = isCronogramaEnabled) => {
+  const handleSavePreferences = async (
+    overrideStartDateStr?: string, silent?: boolean, enabled = isCronogramaEnabled,
+    generation?: { id: string; through: string }
+  ) => {
     const effectiveStart = overrideStartDateStr || startDateStr;
     const prefs = {
       durWeeks,
@@ -130,6 +145,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       activeDays,
       startDateStr: effectiveStart,
       isCronogramaEnabled: enabled,
+      autoUpdate,
       simuladoIntervalDays,
       simuladoQuestionsLimit
     };
@@ -141,14 +157,31 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
     } catch (e) {}
 
     if (selectedConcursoId && selectedConcursoId !== 'all') {
-      localStorage.setItem(`cp_cronograma_prefs_${selectedConcursoId}`, JSON.stringify(prefs));
-      map[selectedConcursoId] = prefs;
+      const existing = readCourseSchedulePreferences(selectedConcursoId, localStorage);
+      const updated = {
+        ...existing,
+        ...prefs,
+        ...(generation ? {
+          activeGenerationId: generation.id, generationUpdatedAt: Date.now(),
+          performanceSignature, autoScheduleUntil: generation.through
+        } : {})
+      };
+      map[selectedConcursoId] = updated;
+      if (generation) await api.settings.update({ cp_cronograma_prefs_map: map }, true);
+      localStorage.setItem(`cp_cronograma_prefs_${selectedConcursoId}`, JSON.stringify(updated));
     } else {
       localStorage.setItem('cp_cronograma_prefs_default', JSON.stringify(prefs));
       map['default'] = prefs;
       concursos.forEach(conc => {
-        localStorage.setItem(`cp_cronograma_prefs_${conc.id}`, JSON.stringify(prefs));
-        map[conc.id] = prefs;
+        const existing = readCourseSchedulePreferences(conc.id, localStorage);
+        const updated = {
+          ...existing, ...prefs,
+          isCronogramaEnabled: existing.isCronogramaEnabled,
+          autoUpdate: existing.autoUpdate,
+          startDateStr: existing.startDateStr
+        };
+        localStorage.setItem(`cp_cronograma_prefs_${conc.id}`, JSON.stringify(updated));
+        map[conc.id] = updated;
       });
     }
 
@@ -161,6 +194,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   };
 
   const handleDisableCronograma = async () => {
+    if (generating.current) return;
     if (!selectedConcursoId || selectedConcursoId === 'all') {
       alert('Por favor, selecione um concurso primeiro.');
       return;
@@ -169,18 +203,14 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       return;
     }
 
-    const previousState = isCronogramaEnabled;
     setIsCronogramaEnabled(false);
 
     try {
-      const saved = localStorage.getItem(`cp_cronograma_prefs_${selectedConcursoId}`);
-      let prefs: any = {};
-      if (saved) {
-        prefs = JSON.parse(saved);
-      }
+      const prefs = readCourseSchedulePreferences(selectedConcursoId, localStorage);
       const updatedPrefs = {
         ...prefs,
-        isCronogramaEnabled: false
+        isCronogramaEnabled: false,
+        generationUpdatedAt: Date.now()
       };
       localStorage.setItem(`cp_cronograma_prefs_${selectedConcursoId}`, JSON.stringify(updatedPrefs));
 
@@ -376,11 +406,11 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   }, [cronogramaStudies]);
 
   // Handle generating new schedule
-  const handleGenerate = async (overrideStartDateStr?: string) => {
+  const handleGenerate = async (overrideStartDateStr?: string, autoThrough?: string) => {
     if (generating.current || !activeConcurso || subjects.length === 0) return false;
     const { weights, errors } = calculatePhaseWeights(activeConcurso.phaseWeighting, subjects);
     if (errors.length) {
-      alert(`Revise Fases e pesos em Editais. ${errors[0]}`);
+      if (!autoThrough) alert(`Revise Fases e pesos em Editais. ${errors[0]}`);
       return false;
     }
     const planningSubjects = subjects.filter(subject => getSubjectWeight(subject, weights) > 0);
@@ -391,7 +421,6 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       setIsCronogramaEnabled(true);
       const todayStr = getLocalDateString();
       const effectiveStartDateStr = overrideStartDateStr || startDateStr || todayStr;
-      setStartDateStr(effectiveStartDateStr);
 
       // 1. Carrega os pesos customizados definidos na guia Análise Estatística para o concurso ativo (ou global)
       let weightAcc = 50, weightSubj = 25, weightQtd = 15, weightTime = 10;
@@ -425,20 +454,23 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
       // Calcula os máximos para normalização (idêntico à Análise Estatística)
       const maxWeight = Math.max(1, ...planningSubjects.map(s => getRankedSubjectWeight(s, getSubjectWeight(s, weights), weights.has(s.id))));
+      const studySessions = sessions.filter(isScheduleStudySession);
+      const simuladoTotals = summarizeScheduleSimulados(simulados);
 
-      const maxQuestions = Math.max(1, ...planningSubjects.map(sub => {
-        const subSessions = sessions.filter(s => s.subjectId === sub.id);
-        let q = subSessions.reduce((acc, s) => acc + (s.questionsDone || 0), 0);
-        (simulados || []).forEach(sim => {
-          (sim.results || []).forEach(res => { if (res.subjectId === sub.id) q += (res.done || 0); });
-        });
-        return q;
-      }));
+      const getSubjectPerformance = (subjectId: string) => {
+        const subSessions = studySessions.filter(s => s.subjectId === subjectId);
+        const simulado = simuladoTotals.get(subjectId);
+        return {
+          subSessions,
+          done: subSessions.reduce((sum, s) => sum + (s.questionsDone || 0), simulado?.done || 0),
+          correct: subSessions.reduce((sum, s) => sum + (s.questionsCorrect || 0), simulado?.correct || 0),
+          minutes: subSessions.reduce((sum, s) => sum + (s.durationInMinutes || 0), simulado?.minutes || 0)
+        };
+      };
 
-      const maxMinutes = Math.max(1, ...planningSubjects.map(sub => {
-        const subSessions = sessions.filter(s => s.subjectId === sub.id);
-        return subSessions.reduce((acc, s) => acc + (s.durationInMinutes || 0), 0);
-      }));
+      const performanceBySubject = planningSubjects.map(subject => ({ subject, ...getSubjectPerformance(subject.id) }));
+      const maxQuestions = Math.max(1, ...performanceBySubject.map(s => s.done));
+      const maxMinutes = Math.max(1, ...performanceBySubject.map(s => s.minutes));
 
       const getStatisticalPriority = (weight: number, accuracy: number, questions: number, minutes: number): number => {
         const wNorm      = weight / maxWeight;
@@ -456,17 +488,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       };
 
       // 2. Perfil estatístico por disciplina (acurácia ponderada idêntica à Análise Estatística)
-      const subjectProfiles = planningSubjects.map(sub => {
-        const subSessions = sessions.filter(s => s.subjectId === sub.id);
-        let done    = subSessions.reduce((acc, s) => acc + (s.questionsDone    || 0), 0);
-        let correct = subSessions.reduce((acc, s) => acc + (s.questionsCorrect || 0), 0);
-        const minutes = subSessions.reduce((acc, s) => acc + (s.durationInMinutes || 0), 0);
-
-        (simulados || []).forEach(sim => {
-          (sim.results || []).forEach(res => {
-            if (res.subjectId === sub.id) { done += (res.done || 0); correct += (res.correct || 0); }
-          });
-        });
+      const subjectProfiles = performanceBySubject.map(({ subject: sub, subSessions, done, correct, minutes }) => {
 
         const subTopics = sub.topics || [];
         const baseSubjectWeight = getSubjectWeight(sub, weights);
@@ -598,7 +620,10 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       const start = new Date(`${effectiveStartDateStr}T12:00:00`);
       let end = activeConcurso?.targetDate ? new Date(`${activeConcurso.targetDate.split('T')[0]}T12:00:00`) : null;
       let totalDays = durWeeks * 7;
-      if (end) {
+      if (autoThrough) {
+        const diffTime = Date.parse(autoThrough) - Date.parse(effectiveStartDateStr);
+        totalDays = Math.floor(diffTime / 86_400_000) + 1;
+      } else if (end) {
         const diffTime = end.getTime() - start.getTime();
         totalDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
       }
@@ -623,7 +648,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       for (let dayOffset = 0; dayOffset < totalDays; dayOffset++) {
         const currentDate = new Date(start);
         currentDate.setDate(start.getDate() + dayOffset);
-        const dateStr = currentDate.toISOString().split('T')[0];
+        const dateStr = getLocalDateString(currentDate);
 
         // Incrementa o contador de simulado SEMPRE (independente de atividades realizadas)
         daysSinceSimulado++;
@@ -632,8 +657,10 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
         subjectProfiles.forEach(p => { p.daysSinceLastScheduled++; });
 
         // Verificar quantas atividades já foram REALIZADAS neste dia
-        const realizedScheduledOnDate = (scheduledStudies || []).filter(s => s.status === 'realizado' && s.date === dateStr);
-        const realizedSessionsOnDate = (sessions || []).filter(s => s.date === dateStr && !realizedScheduledOnDate.some(r => r.id === s.id));
+        const realizedScheduledOnDate = scheduledStudies.filter(s => s.status === 'realizado' &&
+          s.date === dateStr && (s.concursoId ? s.concursoId === activeConcurso.id : activeConcursoSubjectIds.has(s.subjectId)));
+        const realizedSessionsOnDate = sessions.filter(s => s.date?.split('T')[0] === dateStr &&
+          !realizedScheduledOnDate.some(r => r.id === s.id));
         const realizedCountOnDate = realizedScheduledOnDate.length + realizedSessionsOnDate.length;
         const totalPlannedTasksForDay = subjectsPerDay * topicsPerSubjectPerDay;
 
@@ -760,9 +787,13 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       // Não geramos mais revisões antecipadas/especulativas para matérias que ainda estão apenas planejadas.
 
       // Salva em lote
-      await onAddScheduledStudiesBatch(items, activeConcurso.id);
-      handleSavePreferences(effectiveStartDateStr, true, true);
-      setSelectedDateStr(effectiveStartDateStr);
+      if (!items.length && autoThrough) return false;
+      await onAddScheduledStudiesBatch(items, activeConcurso.id,
+        generationId => handleSavePreferences(effectiveStartDateStr, true, true, {
+          id: generationId, through: autoThrough || items[items.length - 1].date
+        }));
+      setStartDateStr(effectiveStartDateStr);
+      if (!autoThrough) setSelectedDateStr(effectiveStartDateStr);
       return true;
     } catch (e) {
       console.error('Error generating schedule:', e);
@@ -773,6 +804,57 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
       setIsGenerating(false);
     }
   };
+
+  const refreshWindow = useMemo(() => {
+    if (selectedConcursoId === 'all') return null;
+    const pendingDates = scheduledStudies
+      .filter(study => isPendingGeneratedStudy(study, selectedConcursoId, activeConcursoSubjectIds))
+      .map(study => study.date);
+    return getScheduleRefreshWindow(pendingDates, getLocalDateString());
+  }, [scheduledStudies, selectedConcursoId, activeConcursoSubjectIds]);
+
+  const refreshAutomatically = useEffectEvent(() => {
+    if (!refreshWindow || generating.current) return;
+    const prefs = readCourseSchedulePreferences(selectedConcursoId, localStorage);
+    if (prefs.isCronogramaEnabled !== true || prefs.autoUpdate === false) return;
+    const baselineKey = `cp_cronograma_performance_${selectedConcursoId}`;
+    const baseline = prefs.performanceSignature || localStorage.getItem(baselineKey);
+    if (!baseline) {
+      localStorage.setItem(baselineKey, performanceSignature);
+      return;
+    }
+    const attempt = JSON.stringify([selectedConcursoId, baseline, performanceSignature]);
+    if (baseline === performanceSignature || autoUpdateAttempt.current === attempt) return;
+    autoUpdateAttempt.current = attempt;
+    const targetLimit = activeConcurso?.targetDate?.split('T')[0];
+    const lastAllowedDay = targetLimit ? getLocalDateString(new Date(`${targetLimit}T00:00:00`).getTime() - 1) : null;
+    const originalEnd = prefs.autoScheduleUntil || refreshWindow.through;
+    const through = lastAllowedDay && lastAllowedDay < originalEnd ? lastAllowedDay : originalEnd;
+    if (through >= refreshWindow.from) void handleGenerate(refreshWindow.from, through);
+  });
+
+  React.useEffect(() => {
+    if (!canAutoUpdate || !autoUpdate || !isCronogramaEnabled || !refreshWindow || showPrefsModal || completingTask || isGenerating) return;
+    const timer = window.setTimeout(() => refreshAutomatically(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [canAutoUpdate, autoUpdate, isCronogramaEnabled, refreshWindow, showPrefsModal, completingTask, isGenerating, performanceSignature, selectedConcursoId]);
+
+  const autoUpdatePreference = (
+    <label className="flex items-start gap-3 text-sm text-zinc-700 dark:text-zinc-200">
+      <input
+        type="checkbox"
+        checked={autoUpdate}
+        onChange={event => setAutoUpdate(event.target.checked)}
+        className="mt-0.5 accent-emerald-600"
+      />
+      <span>
+        <span className="block font-bold">Atualizar cronograma automaticamente</span>
+        <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+          Ao abrir o Cronograma, novos resultados reorganizam as pendências do curso sem ampliar o período do plano.
+        </span>
+      </span>
+    </label>
+  );
 
   // Reiniciar Cronograma: remove tarefas pendentes e regera aplicando os mesmos critérios a partir de hoje
   const handleRestartCronograma = async () => {
@@ -1142,6 +1224,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 </div>
               </div>
 
+              <div className="pb-6">{autoUpdatePreference}</div>
               <div className="border-t border-zinc-150 dark:border-zinc-800 pt-8 flex justify-center flex-wrap gap-4">
                 <button
                   type="button"
@@ -1243,6 +1326,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
           <button
             type="button"
             onClick={() => setShowPrefsModal(true)}
+            disabled={isGenerating}
             className="text-zinc-500 dark:text-zinc-450 hover:text-emerald-500 transition-colors p-2 text-xs font-black uppercase tracking-widest flex items-center gap-1.5"
             title="Ajustar Preferências de Estudo"
           >
@@ -1260,6 +1344,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
           <button
             type="button"
             onClick={handleDisableCronograma}
+            disabled={isGenerating}
             className="text-rose-500 hover:text-rose-600 transition-colors p-2 text-xs font-black uppercase tracking-widest flex items-center gap-1.5 border border-rose-500/20 rounded-xl px-3 hover:bg-rose-500/5"
             title="Desativar Cronograma e voltar para a tela inicial de preferências"
           >
@@ -2029,6 +2114,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               </div>
             </div>
 
+            <div className="px-6 pb-4">{autoUpdatePreference}</div>
             <div className="p-6 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row gap-3 bg-zinc-50/50 dark:bg-zinc-900/50">
               <button
                 type="button"

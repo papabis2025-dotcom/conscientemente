@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Subject, StudySession, Concurso, ScheduledStudy, DailyGoal, LogEntry, User, Simulado, ActivityType, isReviewTask } from '../types';
 import { supabase } from '../services/supabase';
 import { api } from '../services/api';
-import { createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isPendingGeneratedStudy, isScheduledStudyVisible } from '../utils/persistence';
+import { commitScheduleGeneration, createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isCourseScheduleEnabled, isCurrentScheduleGeneration, isGeneratedScheduleStudy, isPendingGeneratedStudy, isScheduledStudyVisible, mergeCourseSchedulePreferences, readStoredArray } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { parseNotesGroup } from '../utils/studyNotes';
 
@@ -31,6 +31,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [users, setUsers] = useState<User[]>([]); // Keeping for legacy/compatibility
     const [isLoading, setIsLoading] = useState(true);
+    const [hasLoadedSchedule, setHasLoadedSchedule] = useState(false);
 
     const [concursos, setConcursos] = useState<Concurso[]>([]);
     const concursoWrites = useRef(createSaveQueue());
@@ -547,24 +548,13 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
             });
         });
 
-        const expectedIds = new Set(expectedReviews.map(r => r.id));
-
-        // Limpar os IDs das revisões esperadas dos caches de exclusão para permitir sua criação
+        let deletedReviewIds = new Set<string>();
         try {
             const savedDeletedRev = localStorage.getItem('estudos_deleted_review_ids');
-            if (savedDeletedRev) {
-                const arr: string[] = JSON.parse(savedDeletedRev);
-                const filteredArr = arr.filter(id => !expectedIds.has(id));
-                localStorage.setItem('estudos_deleted_review_ids', JSON.stringify(filteredArr));
-                api.settings.update({ deletedReviewIds: filteredArr }).catch(() => {});
-            }
-            const savedDeletedSched = localStorage.getItem('cp_deleted_scheduled_ids');
-            if (savedDeletedSched) {
-                const arr: string[] = JSON.parse(savedDeletedSched);
-                const filteredArr = arr.filter(id => !expectedIds.has(id));
-                localStorage.setItem('cp_deleted_scheduled_ids', JSON.stringify(filteredArr));
-            }
+            if (savedDeletedRev) deletedReviewIds = new Set(JSON.parse(savedDeletedRev));
         } catch (e) {}
+        const activeExpectedReviews = expectedReviews.filter(review => !deletedReviewIds.has(review.id));
+        const expectedIds = new Set(activeExpectedReviews.map(review => review.id));
 
         // Deduplicação ativa por chave única (disciplina, tópico, data e origem) para evitar duplicidade de revisões planejadas
         const activeReviewKeysFound = new Set<string>();
@@ -588,6 +578,9 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         });
 
         const uniqueToDeleteMap = new Map<string, ScheduledStudy>();
+        for (const study of allSchedule) {
+            if (study.status !== 'realizado' && deletedReviewIds.has(study.id)) uniqueToDeleteMap.set(study.id, study);
+        }
 
         // 1. Apagar todas as revisões automáticas planejadas (ainda não realizadas) de concursos que não aplicam revisões
         allSchedule.forEach(s => {
@@ -651,7 +644,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         const currentIds = new Set(allSchedule.map(s => s.id));
         
         // Só criamos a revisão esperada se ela ainda não existir no cronograma ativo
-        const reviewsToCreate = expectedReviews.filter(r => {
+        const reviewsToCreate = activeExpectedReviews.filter(r => {
             const expectedKey = `${r.subjectId}_${r.topicId || 'geral'}_${r.date}`;
 
             return !currentIds.has(r.id) && 
@@ -662,7 +655,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
 
         const currentScheduleMap = new Map(allSchedule.map(s => [s.id, s]));
         const reviewsToUpdate: ScheduledStudy[] = [];
-        expectedReviews.forEach(expected => {
+        activeExpectedReviews.forEach(expected => {
             const current = currentScheduleMap.get(expected.id);
             if (current && current.status !== 'realizado') {
                 const notesChanged = current.notes !== expected.notes;
@@ -745,9 +738,6 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
     }, [getActivityTag]);
 
     const syncPlannedReviews = useCallback(async (forceRecalculate: boolean = false) => {
-        if (forceRecalculate) {
-            localStorage.removeItem('estudos_deleted_review_ids');
-        }
         await syncPlannedReviewsDb(sessions, scheduledStudies, concursos, forceRecalculate);
     }, [sessions, scheduledStudies, concursos, syncPlannedReviewsDb]);
 
@@ -835,9 +825,9 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 // Sync cronogramaPrefsMap from cloud
                 if (userSettings.cp_cronograma_prefs_map) {
                     try {
-                        const cronoMap = typeof userSettings.cp_cronograma_prefs_map === 'string' 
-                            ? JSON.parse(userSettings.cp_cronograma_prefs_map) 
-                            : userSettings.cp_cronograma_prefs_map;
+                        const cronoMap = mergeCourseSchedulePreferences(
+                            localStorage.getItem('cp_cronograma_prefs_map'), userSettings.cp_cronograma_prefs_map, true
+                        );
                         if (cronoMap && typeof cronoMap === 'object') {
                             localStorage.setItem('cp_cronograma_prefs_map', JSON.stringify(cronoMap));
                             Object.entries(cronoMap).forEach(([concId, prefs]) => {
@@ -995,7 +985,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 finalSchedule = finalScheduleRaw.map((s: any) => {
                     const localItem = localMap.get(s.id);
                     const concId = resolveConcursoId(s, localItem?.concursoId);
-                    const isGenerated = s.generatedByCronograma ?? localItem?.generatedByCronograma ?? false;
+                    const isGenerated = s.generatedByCronograma ?? (localItem?.generatedByCronograma === true || isGeneratedScheduleStudy(s));
 
                     // Prioridade de status: banco -> sessões existentes -> cache local -> default
                     const dbStatus = s.status as 'planejado' | 'realizado' | undefined;
@@ -1022,13 +1012,10 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 } catch (e) {}
 
                 const filteredFinalSchedule = finalSchedule.filter(s =>
-                    (s.status === 'realizado' || s.concursoId) && isScheduledStudyVisible(s, deletedIdsSet, concursoId => {
-                        try {
-                            return JSON.parse(localStorage.getItem(`cp_cronograma_prefs_${concursoId}`) || '{}').isCronogramaEnabled !== false;
-                        } catch {
-                            return true;
-                        }
-                    })
+                    (s.status === 'realizado' || s.concursoId) &&
+                    isScheduledStudyVisible(s, deletedIdsSet,
+                        concursoId => isCourseScheduleEnabled(concursoId, localStorage),
+                        (study, concursoId) => isCurrentScheduleGeneration(study, concursoId, localStorage))
                 );
 
                 const safeDeleteIds = Array.from(deletedIdsSet).filter(id => {
@@ -1036,7 +1023,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                     return task?.status !== 'realizado' && !isReviewTask(task);
                 });
                 if (safeDeleteIds.length > 0) {
-                    api.schedule.deleteBatch(safeDeleteIds).catch(() => {});
+                    api.schedule.deleteBatch(safeDeleteIds, { pendingOnly: true }).catch(() => {});
                 }
                 try {
                     localStorage.setItem('cp_deleted_scheduled_ids', JSON.stringify(safeDeleteIds));
@@ -1049,6 +1036,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                     if (scheduleWrites.current === 0 && scheduleVersion === scheduleRevision.current) {
                         setScheduledStudies(consolidatedSchedule);
                         localStorage.setItem('cp_scheduled_studies', JSON.stringify(consolidatedSchedule));
+                        setHasLoadedSchedule(true);
                     }
                 }
             }
@@ -1908,6 +1896,10 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         if (!existing) return;
 
         const merged = { ...existing, ...updates };
+        const scheduleMarker = existing.notes?.match(/\[schedule:[^\]]+\]/)?.[0];
+        if (scheduleMarker && !merged.notes?.includes(scheduleMarker)) {
+            merged.notes = `${scheduleMarker} ${merged.notes || ''}`.trim();
+        }
         if (updates.subjectId && updates.subjectId !== existing.subjectId) {
             merged.concursoId = concursos.find(course => course.subjects.some(subject => subject.id === updates.subjectId))?.id;
             merged.notes = merged.notes?.replace(/^((?:\[gen:crono\]\s*)?)\[cid:[^\]]+\]\s*/, '$1') || '';
@@ -2397,7 +2389,11 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         }
     };
 
-    const addScheduledStudiesBatch = useCallback(async (items: (Omit<ScheduledStudy, 'id' | 'status'> & { id?: string })[], concursoId: string) => {
+    const addScheduledStudiesBatch = useCallback(async (
+        items: (Omit<ScheduledStudy, 'id' | 'status'> & { id?: string })[],
+        concursoId: string,
+        activateGeneration: (generationId: string) => Promise<void>
+    ) => {
         if (scheduleWrites.current > 0) throw new Error('Já existe um cronograma sendo salvo.');
         scheduleRevision.current++;
         scheduleWrites.current++;
@@ -2432,6 +2428,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
 
             const targetSubjectIds = new Set(concursos.find(c => c.id === concursoId)?.subjects?.map(s => s.id));
 
+            const generationId = crypto.randomUUID();
             // Garante IDs definidos para todos os itens novos
             const itemsWithIds: ScheduledStudy[] = itemsWithTags.map(item => ({
                 id: item.id || crypto.randomUUID(),
@@ -2439,7 +2436,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 subjectId: item.subjectId,
                 topicId: item.topicId,
                 activityType: item.activityType,
-                notes: item.notes,
+                notes: `[schedule:${generationId}] ${item.notes || ''}`.trim(),
                 durationInMinutes: item.durationInMinutes,
                 questionsDone: item.questionsDone,
                 questionsCorrect: item.questionsCorrect,
@@ -2453,23 +2450,25 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
             const previous = scheduledStudies.filter(s => isPendingGeneratedStudy(s, concursoId, targetSubjectIds));
             const previousIds = new Set(previous.map(s => s.id));
             const newIds = new Set(itemsWithIds.map(s => s.id));
-            const replace = (schedule: ScheduledStudy[]) => [...schedule.filter(s => !previousIds.has(s.id)), ...itemsWithIds];
-            setScheduledStudies(replace);
+            const replace = (schedule: ScheduledStudy[]) => [
+                ...schedule.filter(study => !newIds.has(study.id) && (!previousIds.has(study.id) ||
+                    !isPendingGeneratedStudy(study, concursoId, targetSubjectIds))),
+                ...itemsWithIds
+            ];
+            await commitScheduleGeneration(
+                () => api.schedule.createBatch(itemsWithIds, { atomic: true }),
+                () => activateGeneration(generationId),
+                () => {
+                    setScheduledStudies(replace);
+                    const deletedIds = readStoredArray<string>(localStorage, 'cp_deleted_scheduled_ids');
+                    localStorage.setItem('cp_deleted_scheduled_ids', JSON.stringify([...new Set([...deletedIds, ...previousIds])]));
+                    const cached = readStoredArray(localStorage, 'cp_scheduled_studies', scheduledStudies);
+                    localStorage.setItem('cp_scheduled_studies', JSON.stringify(replace(cached)));
+                    window.dispatchEvent(new Event('local-settings-changed'));
+                }
+            );
             try {
-                await api.schedule.createBatch(itemsWithIds, { atomic: true });
-            } catch (error) {
-                setScheduledStudies(current => [...current.filter(s => !newIds.has(s.id) && !previousIds.has(s.id)), ...previous]);
-                throw error;
-            }
-
-            const deletedIds = new Set<string>(JSON.parse(localStorage.getItem('cp_deleted_scheduled_ids') || '[]'));
-            previousIds.forEach(id => deletedIds.add(id));
-            localStorage.setItem('cp_deleted_scheduled_ids', JSON.stringify([...deletedIds]));
-            const cached: ScheduledStudy[] = JSON.parse(localStorage.getItem('cp_scheduled_studies') || '[]');
-            localStorage.setItem('cp_scheduled_studies', JSON.stringify(replace(cached.filter(s => !newIds.has(s.id)))));
-            window.dispatchEvent(new Event('local-settings-changed'));
-            try {
-                await api.schedule.deleteBatch([...previousIds]);
+                await api.schedule.deleteBatch([...previousIds], { pendingOnly: true });
             } catch (error) {
                 console.error('Erro ao remover o cronograma anterior:', error);
                 setSaveError('Novo cronograma salvo. A remoção do plano anterior ainda está pendente na nuvem.');
@@ -2592,7 +2591,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         dailyGoals, setDailyGoals: updateDailyGoals,
         logs, setLogs: (s: any) => s, // Disabled direct set
         theme, toggleTheme,
-        lastSaved, isSaving, saveError,
+        lastSaved, isSaving, saveError, hasLoadedSchedule,
         filteredSubjects,
         allSubjects,
         activeConcurso,

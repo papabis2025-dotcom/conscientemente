@@ -66,7 +66,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
     sessions, setSessions, allSessions, simulados, setSimulados,
     scheduledStudies, setScheduledStudies, allScheduledStudies, deleteScheduledStudy, dailyGoals, setDailyGoals,
     logs, setLogs, theme, toggleTheme,
-    lastSaved, isSaving, saveError,
+    lastSaved, isSaving, saveError, hasLoadedSchedule,
     filteredSubjects,
     allSubjects,
     activeConcurso,
@@ -303,6 +303,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
         return <SimuladosView subjects={filteredSubjects} simulados={simulados} sessions={sessions} onAddSimulado={addSimulado} onDeleteSimulado={deleteSimulado} onUpdateSimulado={updateSimulado} />;
       case 'cronograma':
         return <CronogramaView
+          canAutoUpdate={hasLoadedSchedule && !isSaving}
           subjects={filteredSubjects}
           sessions={sessions}
           simulados={simulados}

@@ -6,6 +6,7 @@ import { Brain, Lock } from 'lucide-react';
 import GlobalSidebar from './components/GlobalSidebar';
 import FaviconIcon from './components/FaviconIcon';
 import { ToastContainer } from './components/Toast';
+import { mergeCourseSchedulePreferences } from './modules/estudos/utils/persistence';
 
 // Code-splitting dos módulos para carregamento sob demanda ultra-rápido
 const Login = React.lazy(() => import('./pages/Login'));
@@ -358,7 +359,9 @@ function mergeSettings(
       } catch {
         merged[key] = preferRemote ? remoteVal : localVal;
       }
-    } else if (key === 'cp_cronograma_prefs_map' || key === 'estudos_weights_by_course' || key === 'estudos_disabled_reviews_map' || key === 'gp_concurso_edulevels_map') {
+    } else if (key === 'cp_cronograma_prefs_map') {
+      merged[key] = JSON.stringify(mergeCourseSchedulePreferences(localVal, remoteVal, preferRemote));
+    } else if (key === 'estudos_weights_by_course' || key === 'estudos_disabled_reviews_map' || key === 'gp_concurso_edulevels_map') {
       try {
         let localObj = localVal ? JSON.parse(localVal) : {};
         if (typeof localObj === 'string') {

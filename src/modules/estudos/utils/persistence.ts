@@ -1,4 +1,5 @@
 import { isReviewTask, type Concurso, type ScheduledStudy } from '../types.ts';
+import { parseNotesGroup } from './studyNotes.ts';
 
 export function isMissingOptionalScheduleColumn(error: any) {
   if (!error) return false;
@@ -11,18 +12,83 @@ export function isMissingOptionalScheduleColumn(error: any) {
 }
 
 export function isPendingGeneratedStudy(study: ScheduledStudy, concursoId: string, subjectIds: ReadonlySet<string>) {
-  return study.generatedByCronograma === true && study.status !== 'realizado' && !isReviewTask(study) &&
+  return isGeneratedScheduleStudy(study) && study.status !== 'realizado' && !isReviewTask({ activityType: study.activityType }) &&
     (study.concursoId ? study.concursoId === concursoId : subjectIds.has(study.subjectId));
+}
+
+export function isGeneratedScheduleStudy(study: ScheduledStudy) {
+  if (study.generatedByCronograma !== undefined) return study.generatedByCronograma;
+  const { cleanNotes, groupId } = parseNotesGroup(study.notes);
+  return !groupId && (
+    (study.activityType === 'Leitura, Questões' && cleanNotes.startsWith('Leitura e Questões: ')) ||
+    (study.activityType === 'Simulado' && /^Simulado \(\d+ questões\): /.test(cleanNotes))
+  );
+}
+
+function parseSchedulePreference(value: unknown) {
+  try {
+    return typeof value === 'string' ? JSON.parse(value) : value;
+  } catch {
+    return undefined;
+  }
+}
+
+export function mergeCourseSchedulePreferences(local: unknown, remote: unknown, preferRemote: boolean) {
+  const localMap = parseSchedulePreference(local) || {};
+  const remoteMap = parseSchedulePreference(remote) || {};
+  const merged = preferRemote ? { ...localMap, ...remoteMap } : { ...remoteMap, ...localMap };
+  for (const courseId of Object.keys(localMap)) {
+    if (!remoteMap[courseId]) continue;
+    const localEntry = parseSchedulePreference(localMap[courseId]);
+    const remoteEntry = parseSchedulePreference(remoteMap[courseId]);
+    const localVersion = localEntry?.generationUpdatedAt || 0;
+    const remoteVersion = remoteEntry?.generationUpdatedAt || 0;
+    if (localVersion !== remoteVersion) {
+      const current = localVersion > remoteVersion ? localEntry : remoteEntry;
+      merged[courseId] = {
+        ...parseSchedulePreference(merged[courseId]),
+        isCronogramaEnabled: current.isCronogramaEnabled,
+        activeGenerationId: current.activeGenerationId,
+        generationUpdatedAt: current.generationUpdatedAt,
+        performanceSignature: current.performanceSignature,
+        autoScheduleUntil: current.autoScheduleUntil
+      };
+    }
+  }
+  return merged;
+}
+
+export function readCourseSchedulePreferences(courseId: string, storage: Pick<Storage, 'getItem'>) {
+  const direct = parseSchedulePreference(storage.getItem(`cp_cronograma_prefs_${courseId}`));
+  const savedMap = parseSchedulePreference(storage.getItem('cp_cronograma_prefs_map'));
+  const mapped = parseSchedulePreference(savedMap?.[courseId]);
+  return { ...mapped, ...direct };
+}
+
+export function isCourseScheduleEnabled(courseId: string, storage: Pick<Storage, 'getItem'>) {
+  return readCourseSchedulePreferences(courseId, storage).isCronogramaEnabled !== false;
+}
+
+export function isCurrentScheduleGeneration(study: ScheduledStudy, courseId: string, storage: Pick<Storage, 'getItem'>) {
+  const prefs = readCourseSchedulePreferences(courseId, storage);
+  const generation = study.notes?.match(/\[schedule:([^\]]+)\]/)?.[1];
+  if (generation || prefs.activeGenerationId) return generation === prefs.activeGenerationId;
+  return prefs.isCronogramaEnabled === true &&
+    typeof prefs.startDateStr === 'string' && study.date >= prefs.startDateStr;
 }
 
 export function isScheduledStudyVisible(
   study: ScheduledStudy,
   deletedIds: ReadonlySet<string>,
-  isScheduleEnabled: (concursoId: string) => boolean
+  isScheduleEnabled: (concursoId: string) => boolean,
+  isCurrentGeneration?: (study: ScheduledStudy, concursoId: string) => boolean
 ) {
-  if (study.status === 'realizado' || isReviewTask(study)) return true;
+  if (study.status === 'realizado') return true;
+  const isGenerated = isGeneratedScheduleStudy(study);
+  if (isReviewTask(isGenerated ? { activityType: study.activityType } : study)) return true;
   if (deletedIds.has(study.id)) return false;
-  return !study.generatedByCronograma || !study.concursoId || isScheduleEnabled(study.concursoId);
+  return !isGenerated || !study.concursoId ||
+    (isScheduleEnabled(study.concursoId) && (!isCurrentGeneration || isCurrentGeneration(study, study.concursoId)));
 }
 
 export function isAutomaticReview(study: ScheduledStudy) {
@@ -70,6 +136,7 @@ interface AgendaStudyOptions {
   deletedIds: ReadonlySet<string>;
   resolveConcursoId: ReturnType<typeof createScheduledStudyCourseResolver>;
   isScheduleEnabled: (concursoId: string) => boolean;
+  isCurrentGeneration?: (study: ScheduledStudy, concursoId: string) => boolean;
   areReviewsEnabled: (concursoId: string) => boolean;
 }
 
@@ -86,9 +153,9 @@ export function getPendingAgendaStudies(scheduled: readonly ScheduledStudy[], op
       ...study,
       status: 'planejado',
       concursoId,
-      generatedByCronograma: study.generatedByCronograma ?? local?.generatedByCronograma
+      generatedByCronograma: study.generatedByCronograma ?? (local?.generatedByCronograma === true || isGeneratedScheduleStudy(study))
     };
-    if (isScheduledStudyVisible(resolved, options.deletedIds, options.isScheduleEnabled)) visibleStudies.push(resolved);
+    if (isScheduledStudyVisible(resolved, options.deletedIds, options.isScheduleEnabled, options.isCurrentGeneration)) visibleStudies.push(resolved);
   }
   return visibleStudies;
 }
@@ -100,6 +167,26 @@ export function createSaveQueue() {
     tail = result.catch(() => undefined);
     return result;
   };
+}
+
+export async function commitScheduleGeneration(
+  saveActivities: () => Promise<void>,
+  activate: () => Promise<void>,
+  publish: () => void
+) {
+  await saveActivities();
+  await activate();
+  publish();
+}
+
+export function readStoredArray<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T[] = []): T[] {
+  try {
+    const raw = storage.getItem(key);
+    const data = raw ? JSON.parse(raw) : undefined;
+    return Array.isArray(data) ? data : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function confirmConcursoDeletion(

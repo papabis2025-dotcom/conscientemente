@@ -9,6 +9,7 @@ import LogView from '../modules/estudos/pages/LogView';
 import { api } from '../modules/estudos/services/api';
 import { supabase } from '../modules/estudos/services/supabase';
 import { playSound } from '../utils/audio';
+import { getLocalDateString } from '../utils/dateUtils';
 import FaviconIcon from './FaviconIcon';
 import { backupService } from '../services/backupService';
 
@@ -70,7 +71,6 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     });
   };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showNotificationsPopover, setShowNotificationsPopover] = useState(false);
@@ -216,11 +216,6 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     return () => window.removeEventListener('open-main-sidebar', handleOpenMainSidebar);
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   // Sync notification states from other tabs or actions
   useEffect(() => {
     const handleSync = () => {
@@ -283,12 +278,9 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
     }
   };
 
-  const todayStr = new Date(currentTime.getTime() - currentTime.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+  const todayStr = getLocalDateString();
   const displayedNotifications = notifications.filter(n => n.date === todayStr || !n.read);
   const unreadCount = displayedNotifications.filter(n => !n.read).length;
-
-  const timeStr = currentTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const dateStr = currentTime.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
 
   const handleMarkAsRead = (id: string) => {
     setNotifications(prev => {
@@ -540,7 +532,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
           >
             <FaviconIcon size={18} className="shrink-0" />
             {sidebarExpanded && (
-              <span className="text-[10px] font-black uppercase tracking-wider select-none animate-in fade-in duration-200">
+              <span className="select-none text-sm font-semibold tracking-tight">
                 Conscientemente
               </span>
             )}
@@ -564,68 +556,11 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
             )}
             {sidebarExpanded && (
               <span className="min-w-0 flex flex-col gap-0.5">
-                <span className="truncate text-xs font-black text-zinc-800 dark:text-zinc-200">{userName || 'Usuário'}</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Perfil</span>
+                <span className="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">{userName || 'Usuário'}</span>
+                <span className="text-xs text-zinc-600 dark:text-zinc-400">Perfil</span>
               </span>
             )}
           </button>
-
-          {/* Clock & Date — Flip Clock Style */}
-          {(() => {
-            const hoursStr = String(currentTime.getHours()).padStart(2, '0');
-            const minutesStr = String(currentTime.getMinutes()).padStart(2, '0');
-            const h1 = hoursStr[0];
-            const h2 = hoursStr[1];
-            const m1 = minutesStr[0];
-            const m2 = minutesStr[1];
-
-            const renderFlipTile = (digit: string) => (
-              <div className="relative w-7 h-10 md:w-8 md:h-11 bg-[#222226] rounded-md border border-zinc-800/80 shadow-sm flex items-center justify-center overflow-hidden select-none">
-                {/* Horizontal slit seam */}
-                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-[#111113] z-10" />
-                {/* Flip digit number */}
-                <span className="text-lg md:text-xl font-black text-white font-mono tracking-tighter z-0">
-                  {digit}
-                </span>
-              </div>
-            );
-
-            if (sidebarExpanded) {
-              return (
-                <div className="flex flex-col items-center gap-1.5 py-2 animate-in fade-in duration-200 select-none">
-                  <div className="flex items-center gap-1 justify-center">
-                    <div className="flex items-center gap-0.5">
-                      {renderFlipTile(h1)}
-                      {renderFlipTile(h2)}
-                    </div>
-                    <span className="text-zinc-500 font-mono font-black text-sm animate-pulse mx-0.5">:</span>
-                    <div className="flex items-center gap-0.5">
-                      {renderFlipTile(m1)}
-                      {renderFlipTile(m2)}
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-semibold text-zinc-400 capitalize tracking-wide">
-                    {dateStr}
-                  </span>
-                </div>
-              );
-            }
-
-            return (
-              <div 
-                className="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-850 border border-zinc-800 flex flex-col items-center justify-center shadow-md select-none relative overflow-hidden my-1 mx-auto"
-                title={`${timeStr} — ${dateStr}`}
-              >
-                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-black/90 z-10" />
-                <span className="text-[10px] font-black text-zinc-100 font-mono leading-none z-0">
-                  {hoursStr}
-                </span>
-                <span className="text-[9px] font-black text-zinc-400 font-mono leading-none z-0 mt-0.5">
-                  {minutesStr}
-                </span>
-              </div>
-            );
-          })()}
 
           {/* Divider */}
           <div className="h-px bg-zinc-200/60 dark:bg-zinc-800/60 w-full" />
@@ -645,7 +580,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                 title="Notificações"
               >
                 <div className="relative flex items-center justify-center shrink-0">
-                  <Bell size={16} className={unreadCount > 0 ? "animate-pulse text-rose-500" : ""} />
+                  <Bell size={16} className={unreadCount > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
                   {unreadCount > 0 && !sidebarExpanded && (
                     <span className="absolute -top-1 -right-1 flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>

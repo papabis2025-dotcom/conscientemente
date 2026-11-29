@@ -4,15 +4,48 @@ import { Module } from '../types';
 import type { LogEntry, ScheduledStudy } from '../modules/estudos/types';
 import { createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseScheduleEnabled, isCurrentScheduleGeneration } from '../modules/estudos/utils/persistence';
 import { parseNotesGroup } from '../modules/estudos/utils/studyNotes';
-import { getLocalDateString } from '../utils/dateUtils';
+import { formatDateBR, getLocalDateString } from '../utils/dateUtils';
 import { openAgendaTarget } from '../hooks/useAgendaTarget';
 import { useFlashcardsDueToday } from '../modules/estudos/hooks/useFlashcardsDueToday';
-import { Layers } from 'lucide-react';
-import { LogOut, Sun, ArrowUpRight, Lock, BookOpen, Wallet, ListTodo, Brain, ChevronRight, ChevronLeft, Sliders, Activity, TrendingUp, Settings, User, HeartPulse, Bell, Trash2, Check, Calendar, CheckCircle2, StickyNote, Flame, Clock, DollarSign, Database, Cloud, AlertTriangle, FileText, CalendarDays, Menu, Trophy, AlertCircle, Eye, EyeOff, Target } from 'lucide-react';
+import { Layers, type LucideIcon } from 'lucide-react';
+import { LogOut, Sun, ArrowUpRight, Lock, BookOpen, Wallet, ListTodo, Brain, ChevronRight, ChevronLeft, Sliders, Activity, TrendingUp, Settings, User, HeartPulse, Bell, Trash2, Check, Calendar, StickyNote, Flame, Clock, DollarSign, Database, Cloud, AlertTriangle, FileText, Menu, Trophy, AlertCircle, Eye, EyeOff, Target } from 'lucide-react';
 import { api } from '../modules/estudos/services/api';
 import { supabase } from '../modules/estudos/services/supabase';
 import FaviconIcon from '../components/FaviconIcon';
+import { workspaceAction, workspaceHeading, workspacePanel, workspaceSecondary } from '../components/workspaceStyles';
 import { backupService } from '../services/backupService';
+
+const agendaMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const agendaIconColor = {
+  study: 'text-violet-700 dark:text-violet-400',
+  review: 'text-amber-700 dark:text-amber-400',
+  task: 'text-zinc-500 dark:text-zinc-400',
+  priority: 'text-red-700 dark:text-red-400',
+  health: 'text-cyan-700 dark:text-cyan-400',
+  finance: 'text-emerald-700 dark:text-emerald-400',
+  note: 'text-amber-700 dark:text-amber-400',
+};
+
+function AgendaEntry({ icon: Icon, color, label, text, value, onClick }: {
+  icon: LucideIcon;
+  color: keyof typeof agendaIconColor;
+  label?: string;
+  text: string;
+  value?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick}
+      className="flex w-full items-start gap-2.5 px-2 py-2.5 text-left transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:hover:bg-zinc-800">
+      <Icon size={15} aria-hidden="true" className={`mt-0.5 shrink-0 ${agendaIconColor[color]}`} />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-xs font-semibold leading-snug text-zinc-900 dark:text-zinc-100">{text}</span>
+        {label && <span className="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-400">{label}</span>}
+      </span>
+      {value && <span className="shrink-0 text-xs font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">{value}</span>}
+    </button>
+  );
+}
 
 interface AppNotification {
   id: string;
@@ -42,73 +75,6 @@ function readWidgetVisibility(): Record<string, boolean> {
   }
 }
 
-const colorMap: Record<string, {
-  gradient: string;
-  glow: string;
-  badge: string;
-  icon: string;
-  border: string;
-  ring: string;
-}> = {
-  indigo: {
-    gradient: 'from-indigo-500 to-violet-600',
-    glow: 'hover:shadow-indigo-500/25 dark:hover:shadow-indigo-500/20',
-    badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
-    icon: 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400',
-    border: 'hover:border-indigo-400/50 dark:hover:border-indigo-500/40',
-    ring: 'group-hover:ring-indigo-400/30 dark:group-hover:ring-indigo-500/20',
-  },
-  emerald: {
-    gradient: 'from-emerald-500 to-teal-600',
-    glow: 'hover:shadow-emerald-500/25 dark:hover:shadow-emerald-500/20',
-    badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-    icon: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400',
-    border: 'hover:border-emerald-400/50 dark:hover:border-emerald-500/40',
-    ring: 'group-hover:ring-emerald-400/30 dark:group-hover:ring-emerald-500/20',
-  },
-  cyan: {
-    gradient: 'from-cyan-500 to-sky-600',
-    glow: 'hover:shadow-cyan-500/25 dark:hover:shadow-cyan-500/20',
-    badge: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
-    icon: 'bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400',
-    border: 'hover:border-cyan-400/50 dark:hover:border-cyan-500/40',
-    ring: 'group-hover:ring-cyan-400/30 dark:group-hover:ring-cyan-500/20',
-  },
-  rose: {
-    gradient: 'from-rose-500 to-pink-600',
-    glow: 'hover:shadow-rose-500/25 dark:hover:shadow-rose-500/20',
-    badge: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
-    icon: 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400',
-    border: 'hover:border-rose-400/50 dark:hover:border-rose-500/40',
-    ring: 'group-hover:ring-rose-400/30 dark:group-hover:ring-rose-500/20',
-  },
-  amber: {
-    gradient: 'from-amber-500 to-orange-600',
-    glow: 'hover:shadow-amber-500/25 dark:hover:shadow-amber-500/20',
-    badge: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-    icon: 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400',
-    border: 'hover:border-amber-400/50 dark:hover:border-amber-500/40',
-    ring: 'group-hover:ring-amber-400/30 dark:group-hover:ring-amber-500/20',
-  },
-  violet: {
-    gradient: 'from-violet-500 to-fuchsia-600',
-    glow: 'hover:shadow-violet-500/25 dark:hover:shadow-violet-500/20',
-    badge: 'bg-violet-100 text-violet-750 dark:bg-violet-500/15 dark:text-violet-300',
-    icon: 'bg-violet-100 dark:bg-violet-500/20 text-violet-650 dark:text-violet-400',
-    border: 'hover:border-violet-400/50 dark:hover:border-violet-500/40',
-    ring: 'group-hover:ring-violet-400/30 dark:group-hover:ring-violet-500/20',
-  },
-  spacegray: {
-    gradient: 'from-slate-500 to-zinc-700',
-    glow: 'hover:shadow-slate-500/25 dark:hover:shadow-slate-500/20',
-    badge: 'bg-slate-100 text-slate-700 dark:bg-slate-500/15 dark:text-slate-300',
-    icon: 'bg-slate-100 dark:bg-slate-500/20 text-slate-600 dark:text-slate-400',
-    border: 'hover:border-slate-400/50 dark:hover:border-slate-500/40',
-    ring: 'group-hover:ring-slate-400/30 dark:group-hover:ring-slate-500/20',
-  },
-};
-
-
 const iconMap: Record<string, React.ReactNode> = {
   estudos: <BookOpen size={20} strokeWidth={2} />,
   financas: <Wallet size={20} strokeWidth={2} />,
@@ -120,7 +86,6 @@ const iconMap: Record<string, React.ReactNode> = {
 
 interface ModuleCardProps {
   module: Module;
-  index: number;
   size?: 'normal' | 'wide' | 'full';
   isEditMode: boolean;
   onCycleSize?: () => void;
@@ -131,10 +96,8 @@ interface ModuleCardProps {
 }
 
 const ModuleCard: React.FC<ModuleCardProps> = ({ 
-  module, index, isEditMode, onDragStart, onDragOver, onDragEnd, isDragged 
+  module, isEditMode, onDragStart, onDragOver, onDragEnd, isDragged
 }) => {
-  const colors = colorMap[module.color] ?? colorMap.indigo;
-
   const handleClick = () => {
     if (isEditMode) return;
     if (!module.available) return;
@@ -142,41 +105,40 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      disabled={!module.available}
       onClick={handleClick}
       draggable={isEditMode}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       title={module.description}
-      style={{ animationDelay: `${index * 50}ms` }}
       className={[
-        'group relative w-full flex flex-col items-center justify-center p-2 rounded-2xl transition-all duration-200 select-none',
+        'group flex w-full min-w-0 select-none flex-col items-center justify-center rounded-lg p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500',
         module.available && !isEditMode
-          ? 'cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80 active:scale-95'
+          ? 'cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800'
           : '',
-        isEditMode ? 'cursor-move ring-2 ring-emerald-500/30' : '',
-        isDragged ? 'opacity-40 scale-90' : 'opacity-100',
-        !module.available ? 'opacity-40 cursor-not-allowed' : '',
-        'animate-in fade-in duration-300',
+        isEditMode ? 'cursor-move border border-dashed border-zinc-300 dark:border-zinc-700' : '',
+        isDragged ? 'opacity-40' : '',
+        !module.available ? 'cursor-not-allowed opacity-50' : '',
       ].join(' ')}
     >
-      {/* Ícone com a cor definida para o módulo */}
-      <div className={`relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${colors.icon} transition-all duration-300 group-hover:scale-110 shadow-xs ${colors.glow}`}>
-        {iconMap[module.id] && React.cloneElement(iconMap[module.id] as any, { size: 20, strokeWidth: 2 })}
+      <span className="relative flex size-8 items-center justify-center text-zinc-600 dark:text-zinc-400">
+        {iconMap[module.id]}
 
         {!module.available && (
           <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 shadow-xs">
             <Lock size={9} />
           </span>
         )}
-      </div>
+      </span>
 
       {/* Legenda minimalista */}
-      <span className="mt-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors tracking-tight text-center truncate max-w-full leading-tight">
+      <span className="max-w-full truncate text-center text-[11px] font-medium leading-tight text-zinc-700 dark:text-zinc-300">
         {module.label}
       </span>
-    </div>
+    </button>
   );
 };
 
@@ -185,7 +147,7 @@ const HubHome: React.FC<HubHomeProps> = ({
   theme, toggleTheme, onLogout, bgType,
   isHomeEditMode, setIsHomeEditMode 
 }) => {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [todayStr, setTodayStr] = useState(() => getLocalDateString());
   const [pendingTarefas, setPendingTarefas] = useState(0);
   const [pendingEstudos, setPendingEstudos] = useState(0);
   const [pendingSaude, setPendingSaude] = useState(0);
@@ -675,8 +637,21 @@ const HubHome: React.FC<HubHomeProps> = ({
   const popoverRef = useRef<HTMLDivElement>(null);
 
 
-  const todayStr = new Date(currentTime.getTime() - currentTime.getTimezoneOffset() * 60000).toISOString().split('T')[0];
   const selectedNotes = calendarEvents.notes.filter(note => note.date === selectedCalendarDate);
+  const selectedExams = concursoExamDates.filter(exam => exam.date === selectedCalendarDate);
+  const selectedStudies = calendarEvents.studies.filter(study => study.date === selectedCalendarDate)
+    .sort((a, b) => (a.text || '').localeCompare(b.text || '', 'pt-BR'));
+  const taskPriority: Record<string, number> = { urgente: 1, importante: 2 };
+  const selectedTasks = calendarEvents.tasks
+    .filter(task => task.due_date <= selectedCalendarDate && selectedCalendarDate <= (task.endDate || task.due_date))
+    .sort((a, b) => Number(String(a.completed).toLowerCase() === 'true') - Number(String(b.completed).toLowerCase() === 'true') ||
+      (a.due_time || '99:99').localeCompare(b.due_time || '99:99') ||
+      (taskPriority[String(a.category).trim().toLowerCase()] ?? 3) - (taskPriority[String(b.category).trim().toLowerCase()] ?? 3) ||
+      a.text.localeCompare(b.text, 'pt-BR'));
+  const selectedWorkouts = calendarEvents.workouts.filter(workout => workout.date === selectedCalendarDate);
+  const selectedFinances = calendarEvents.finances.filter(transaction => transaction.date === selectedCalendarDate);
+  const selectedAgendaItems = selectedExams.length + selectedStudies.length + selectedTasks.length +
+    selectedWorkouts.length + selectedFinances.length + selectedNotes.length + Number(selectedFlashcardsDue > 0);
 
   const requestNotificationPermission = async () => {
     if (!('Notification' in window)) return false;
@@ -1013,12 +988,13 @@ const HubHome: React.FC<HubHomeProps> = ({
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    const updateClock = () => {
+    const refreshToday = () => {
       const now = new Date();
-      setCurrentTime(now);
-      timer = setTimeout(updateClock, 60_000 - now.getTime() % 60_000);
+      setTodayStr(getLocalDateString(now));
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(refreshToday, tomorrow.getTime() - now.getTime());
     };
-    updateClock();
+    refreshToday();
     return () => clearTimeout(timer);
   }, []);
 
@@ -1311,8 +1287,6 @@ const HubHome: React.FC<HubHomeProps> = ({
   }, [pushEnabled]);
 
 
-  const timeStr = currentTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const dateStr = currentTime.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const displayedNotifications = notifications.filter(n => n.date === todayStr || !n.read);
   const unreadCount = displayedNotifications.filter(n => !n.read).length;
@@ -1392,9 +1366,9 @@ const HubHome: React.FC<HubHomeProps> = ({
                 className="w-full min-w-0 lg:col-start-1"
               >
                 {/* Lista de Módulos */}
-                <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-2xl lg:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 p-2 lg:p-2.5 shadow-sm flex flex-row lg:flex-col items-center justify-between lg:justify-start gap-1 lg:gap-2">
-                  <div className="hidden lg:flex items-center justify-center py-1 w-full border-b border-zinc-100 dark:border-zinc-800/80 mb-0.5">
-                    <span className="text-[9px] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Módulos</span>
+                <div className={`${workspacePanel} flex items-center justify-between gap-1 p-2 lg:flex-col lg:justify-start`}>
+                  <div className="hidden w-full border-b border-zinc-200 pb-2 text-center text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 lg:block">
+                    Módulos
                   </div>
                   {homeCards.map((card, i) => {
                     const mod = MODULES.find(m => m.id === card.id);
@@ -1403,7 +1377,6 @@ const HubHome: React.FC<HubHomeProps> = ({
                       <ModuleCard 
                         key={mod.id} 
                         module={mod} 
-                        index={i} 
                         size={card.size}
                         isEditMode={isHomeEditMode}
                         onCycleSize={() => cycleCardSize(mod.id)}
@@ -1422,27 +1395,22 @@ const HubHome: React.FC<HubHomeProps> = ({
                   onMouseEnter={() => setIsCalendarHovered(true)}
                   onMouseLeave={() => setIsCalendarHovered(false)}
                   style={{ opacity: !isCalendarVisible ? 0.4 : (isCalendarHovered ? 1 : calendarOpacity) }}
-                  className={`w-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 p-6 md:p-8 shadow-xl transition-all duration-300 ${!isCalendarVisible ? 'ring-2 ring-dashed ring-rose-500/30' : ''}`}
+                  className={`${workspacePanel} w-full p-3 transition-opacity sm:p-5 ${!isCalendarVisible ? 'ring-1 ring-dashed ring-rose-500/40' : ''}`}
                 >
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     
                     {/* Calendário Mensal (Grade Principal) */}
                     <div className="lg:col-span-8 flex flex-col gap-4">
                       {/* Header do calendário com botões de navegação e atalho Hoje */}
-                      <div className="flex justify-between items-center px-1">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-800 dark:text-white shadow-xs">
-                            <CalendarDays size={18} />
-                          </div>
-                          <div>
-                            <span className="text-[9px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest block">Agenda Unificada</span>
-                            <h3 className="text-base md:text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">
-                              {calendarMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
-                            </h3>
-                          </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <div>
+                          <h2 className={workspaceHeading}>Agenda unificada</h2>
+                          <p className="mt-1 text-xs text-zinc-600 first-letter:uppercase dark:text-zinc-400">
+                            {calendarMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                          </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1">
                           {/* Botão Atalho "Hoje" */}
                           <button
                             type="button"
@@ -1451,7 +1419,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                               setCalendarMonth(new Date());
                               setSelectedCalendarDate(todayStr);
                             }}
-                            className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs"
+                            className={workspaceSecondary}
                           >
                             Hoje
                           </button>
@@ -1496,9 +1464,9 @@ const HubHome: React.FC<HubHomeProps> = ({
                               changeAgendaMonth(-1);
                             }}
                             type="button"
-                            className={`p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer ${
-                              hasPastPendingEvents ? 'animate-pulse text-amber-500 dark:text-amber-400 font-black' : ''
-                            }`}
+                            className={`${workspaceAction} hover:bg-zinc-100 dark:hover:bg-zinc-800 ${hasPastPendingEvents ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-600 dark:text-zinc-300'}`}
+                            aria-label="Mês anterior"
+                            title={hasPastPendingEvents ? 'Mês anterior. Há pendências em datas anteriores.' : 'Mês anterior'}
                           >
                             <ChevronLeft size={16} />
                           </button>
@@ -1508,7 +1476,8 @@ const HubHome: React.FC<HubHomeProps> = ({
                               changeAgendaMonth(1);
                             }}
                             type="button"
-                            className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
+                            className={`${workspaceAction} text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800`}
+                            aria-label="Próximo mês"
                           >
                             <ChevronRight size={16} />
                           </button>
@@ -1521,10 +1490,10 @@ const HubHome: React.FC<HubHomeProps> = ({
                         </p>
                       )}
                       {/* Grade Ampliada do Calendário */}
-                      <div className="grid grid-cols-7 gap-2">
+                      <div className="grid grid-cols-7 gap-1">
                         {/* Dias da semana */}
                         {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day, idx) => (
-                          <div key={idx} className="text-center text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase py-2 tracking-wider">{day}</div>
+                          <div key={idx} className="py-2 text-center text-xs font-medium text-zinc-600 dark:text-zinc-400">{day}</div>
                         ))}
 
                         {/* Células dos dias do mês */}
@@ -1546,132 +1515,26 @@ const HubHome: React.FC<HubHomeProps> = ({
                             const isToday = dateStr === todayStr;
                             const isSelected = dateStr === selectedCalendarDate;
 
-                            const dayExams = concursoExamDates.filter(ed => ed.date === dateStr);
-                            const isExamDay = dayExams.length > 0;
-
-                            // Filtrar eventos do dia
-                            const dayTasks = calendarEvents.tasks.filter(t => {
-                              if (t.endDate) {
-                                return t.due_date <= dateStr && dateStr <= t.endDate;
-                              }
-                              return t.due_date === dateStr;
-                            });
-                            const dayStudies = calendarEvents.studies.filter(s => s.date === dateStr);
-                            const dayWorkouts = calendarEvents.workouts.filter(w => w.date === dateStr);
-                            const dayFinances = calendarEvents.finances.filter(f => f.date === dateStr);
-
-                            const hasRangeTask = dayTasks.some(t => !!t.endDate);
-                            const isHealthProvaDay = dayWorkouts.some(w => {
-                              const type = String(w.type || '').trim().toLowerCase();
-                              return type.startsWith('prova') || type === 'prova';
-                            });
-                            const hasImportantTask = dayTasks.some(t => {
-                              const isComp = t.completed === true || String(t.completed).toLowerCase() === 'true';
-                              const cat = String(t.category || '').trim().toLowerCase();
-                              return !isComp && (cat === 'importante' || cat === 'urgente');
-                            });
-
-                            const todayBorderClass = isExamDay
-                              ? 'border-2 border-purple-500 dark:border-purple-400'
-                              : isHealthProvaDay
-                                ? 'border-2 border-blue-500 dark:border-blue-400'
-                                : hasImportantTask
-                                  ? 'border-2 border-red-500 dark:border-red-400'
-                                  : 'border-zinc-300 dark:border-zinc-700';
+                            const hasItems = concursoExamDates.some(exam => exam.date === dateStr) ||
+                              calendarEvents.tasks.some(task => task.due_date <= dateStr && dateStr <= (task.endDate || task.due_date)) ||
+                              calendarEvents.studies.some(study => study.date === dateStr) ||
+                              calendarEvents.workouts.some(workout => workout.date === dateStr) ||
+                              calendarEvents.finances.some(transaction => transaction.date === dateStr) ||
+                              calendarEvents.notes.some(note => note.date === dateStr) ||
+                              (flashcardsDue?.date === dateStr && flashcardsDue.count > 0);
 
                             cells.push(
-                              <div
-                                key={`day-${day}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedCalendarDate(dateStr);
-                                }}
-                                className={`py-2.5 md:py-3.5 px-1 rounded-2xl border flex flex-col items-center justify-between min-h-[52px] md:min-h-[62px] relative cursor-pointer transition-all hover:scale-105 active:scale-95 shadow-xs ${
-                                  isSelected
-                                    ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-zinc-900 dark:border-white shadow-md font-black scale-105 z-10'
-                                    : isToday
-                                      ? `bg-zinc-100 dark:bg-zinc-800/80 ${todayBorderClass} text-zinc-900 dark:text-white font-extrabold`
-                                      : isExamDay
-                                        ? 'bg-purple-500/10 dark:bg-purple-500/15 border-2 border-purple-500 dark:border-purple-400 text-purple-900 dark:text-purple-300 font-extrabold shadow-sm'
-                                        : isHealthProvaDay
-                                          ? 'bg-blue-500/10 dark:bg-blue-500/15 border-2 border-blue-500 dark:border-blue-400 text-blue-900 dark:text-blue-300 font-extrabold shadow-sm'
-                                          : hasImportantTask
-                                            ? 'bg-red-500/10 dark:bg-red-500/15 border-2 border-red-500 dark:border-red-400 text-red-900 dark:text-red-300 font-bold'
-                                            : hasRangeTask
-                                              ? 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-500/30 dark:border-rose-900/50 text-rose-800 dark:text-rose-200'
-                                              : 'bg-zinc-50/80 dark:bg-zinc-900/60 border-zinc-200/80 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-600'
-                                }`}
-                              >
-                                <span className="text-xs md:text-sm font-black leading-none">{day}</span>
-                                
-                                {/* Bolas elegantes indicadoras sob o dia */}
-                                <div className="flex gap-1 mt-1 shrink-0 flex-wrap justify-center max-w-full">
-                                  {flashcardsDue?.date === dateStr && flashcardsDue.count > 0 && (
-                                    <span className="size-2 shrink-0 rounded-full bg-indigo-500" title="Flashcards para revisar" />
-                                  )}
-                                  {dayStudies.map((s, idx) => {
-                                    const isAtrasado = dateStr < todayStr;
-                                    return (
-                                      <div 
-                                        key={`study-${s.id || idx}`}
-                                        className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full shrink-0 transition-all ${
-                                          isAtrasado 
-                                            ? 'bg-purple-600 dark:bg-purple-400 shadow-[0_0_6px_rgba(168,85,247,0.85)] scale-110 animate-pulse' 
-                                            : 'bg-purple-500/80 dark:bg-purple-400/80'
-                                        }`} 
-                                      />
-                                    );
-                                  })}
-                                  {dayTasks.filter(t => !t.endDate).map((t, idx) => {
-                                    const cat = String(t.category || '').trim().toLowerCase();
-                                    const isImportant = cat === 'importante' || cat === 'urgente';
-                                    const isAtrasado = dateStr < todayStr && !t.completed;
-                                    return (
-                                      <div 
-                                        key={`task-${t.id || idx}`}
-                                        className={`rounded-full shrink-0 transition-all ${
-                                          isImportant
-                                            ? 'w-2 h-2 md:w-2.5 md:h-2.5 bg-red-600 dark:bg-red-400 ring-2 ring-red-400/50'
-                                            : `w-1.5 h-1.5 md:w-2 md:h-2 ${
-                                                isAtrasado 
-                                                  ? 'bg-red-600 dark:bg-red-400 shadow-[0_0_6px_rgba(239,68,68,0.85)] scale-110 animate-pulse' 
-                                                  : 'bg-red-500/80 dark:bg-red-400/80'
-                                              }`
-                                        }`} 
-                                      />
-                                    );
-                                  })}
-                                  {dayFinances.map((f, idx) => {
-                                    const isAtrasado = dateStr < todayStr;
-                                    return (
-                                      <div 
-                                        key={`finance-${f.id || idx}`}
-                                        className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full shrink-0 transition-all ${
-                                          isAtrasado 
-                                            ? 'bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_6px_rgba(10,185,129,0.85)] scale-110 animate-pulse' 
-                                            : 'bg-emerald-500/80 dark:bg-emerald-400/80'
-                                        }`} 
-                                      />
-                                    );
-                                  })}
-                                  {dayWorkouts.map((w, idx) => {
-                                    const isAtrasado = dateStr < todayStr;
-                                    return (
-                                      <div 
-                                        key={`workout-${w.id || idx}`}
-                                        className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full shrink-0 transition-all ${
-                                          isAtrasado 
-                                            ? 'bg-cyan-600 dark:bg-cyan-400 shadow-[0_0_6px_rgba(59,130,246,0.85)] scale-110 animate-pulse' 
-                                            : 'bg-cyan-500/80 dark:bg-cyan-400/80'
-                                        }`} 
-                                      />
-                                    );
-                                  })}
-                                  {calendarEvents.notes.some(note => note.date === dateStr) && (
-                                    <span className="size-2 rounded-full bg-amber-500" title="Anotações" />
-                                  )}
-                                </div>
-                              </div>
+                              <button key={day} type="button"
+                                onClick={() => setSelectedCalendarDate(dateStr)}
+                                aria-label={`${formatDateBR(dateStr)}${hasItems ? ', com compromissos' : ''}`}
+                                aria-current={isToday ? 'date' : undefined}
+                                aria-pressed={isSelected}
+                                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500 md:min-h-14 md:text-sm ${isSelected
+                                  ? 'border-zinc-500 bg-zinc-100 font-semibold text-zinc-950 dark:border-zinc-400 dark:bg-zinc-800 dark:text-white'
+                                  : 'border-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'} ${isToday ? 'font-semibold' : ''}`}>
+                                <span className={isToday ? 'underline decoration-zinc-400 underline-offset-4' : undefined}>{day}</span>
+                                <span aria-hidden="true" className={`size-1 rounded-full ${hasItems ? 'bg-zinc-500 dark:bg-zinc-400' : 'invisible'}`} />
+                              </button>
                             );
                           }
 
@@ -1680,260 +1543,65 @@ const HubHome: React.FC<HubHomeProps> = ({
                       </div>
                     </div>
 
-                    {/* Lista de Compromissos do Dia (Direita - Painel Destacado) */}
-                    <div className="lg:col-span-4 flex flex-col gap-4 min-w-0 bg-zinc-50/80 dark:bg-zinc-800/40 p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-inner">
-                      <div className="flex justify-between items-center pb-2 border-b border-zinc-200/60 dark:border-zinc-700/50">
+                    <section className="flex min-w-0 flex-col lg:col-span-4 lg:border-l lg:border-zinc-200 lg:pl-5 dark:lg:border-zinc-800">
+                      <header className="flex items-start justify-between gap-2 border-b border-zinc-200 px-2 pb-3 dark:border-zinc-800">
                         <div>
-                          <h4 className="text-xs font-black text-zinc-900 dark:text-white uppercase tracking-wider">
-                            Compromissos
-                          </h4>
-                          <p className="text-[10px] font-bold text-zinc-400 mt-0.5">
-                            {(() => {
-                              const parts = selectedCalendarDate.split('-');
-                              if (parts.length === 3) {
-                                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-                              }
-                              return selectedCalendarDate;
-                            })()}
-                          </p>
+                          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Compromissos</h3>
+                          <p className="mt-0.5 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{formatDateBR(selectedCalendarDate)}</p>
                         </div>
-                        <span className="text-[9px] font-black text-zinc-500 dark:text-zinc-300 uppercase tracking-widest bg-zinc-200/60 dark:bg-zinc-700/60 px-2.5 py-1 rounded-xl">
-                          {(() => {
-                            const dayExams = concursoExamDates.filter(ed => ed.date === selectedCalendarDate);
-                            const dayTasks = calendarEvents.tasks.filter(t => t.endDate ? (t.due_date <= selectedCalendarDate && selectedCalendarDate <= t.endDate) : t.due_date === selectedCalendarDate);
-                            const dayStudies = calendarEvents.studies.filter(s => s.date === selectedCalendarDate);
-                            const dayWorkouts = calendarEvents.workouts.filter(w => w.date === selectedCalendarDate);
-                            const dayFinances = calendarEvents.finances.filter(f => f.date === selectedCalendarDate);
-                            return dayExams.length + dayTasks.length + dayStudies.length + dayWorkouts.length + dayFinances.length +
-                              selectedNotes.length + Number(selectedFlashcardsDue > 0);
-                          })()} itens
+                        <span className="text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                          {selectedAgendaItems} {selectedAgendaItems === 1 ? 'item' : 'itens'}
                         </span>
+                      </header>
+                      <div className="max-h-[360px] min-w-0 divide-y divide-zinc-200 overflow-y-auto dark:divide-zinc-800">
+                        {selectedAgendaItems === 0 && (
+                          <p className="px-2 py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">Nenhum compromisso para este dia.</p>
+                        )}
+                        {selectedFlashcardsDue > 0 && (
+                          <AgendaEntry icon={Layers} color="study" text="Flashcards para revisar hoje"
+                            value={selectedFlashcardsDue.toLocaleString('pt-BR')}
+                            onClick={() => openAgendaTarget('estudos', { date: selectedCalendarDate, studyTab: 'flashcards' })} />
+                        )}
+                        {selectedExams.map(exam => (
+                          <AgendaEntry key={`exam-${exam.id}`} icon={Target} color="study" text={exam.name} label="Prova do concurso"
+                            onClick={() => openAgendaTarget('estudos', { date: exam.date, id: exam.id, studyTab: 'concursos' })} />
+                        ))}
+                        {selectedStudies.map(study => {
+                          const isReview = /revis[aã]o/i.test(study.text || '');
+                          return <AgendaEntry key={`study-${study.id}`} icon={BookOpen}
+                            color={isReview ? 'review' : 'study'} text={study.text}
+                            label={study.isSimulado ? 'Simulado' : isReview ? 'Revisão' : 'Estudo'}
+                            onClick={() => openAgendaTarget('estudos', { date: study.date, id: study.id, concursoId: study.concursoId, studyTab: 'calendar' })} />;
+                        })}
+                        {selectedTasks.map(task => {
+                          const important = ['urgente', 'importante'].includes(String(task.category || '').trim().toLowerCase());
+                          const completed = String(task.completed).toLowerCase() === 'true';
+                          return <AgendaEntry key={`task-${task.id}`} icon={important && !completed ? AlertCircle : ListTodo}
+                            color={important && !completed ? 'priority' : 'task'} text={task.text}
+                            label={completed ? 'Tarefa concluída' : important ? 'Tarefa prioritária' : 'Tarefa'}
+                            value={task.due_time?.slice(0, 5)}
+                            onClick={() => openAgendaTarget('tarefas', { date: selectedCalendarDate, id: task.id })} />;
+                        })}
+                        {selectedWorkouts.map(workout => (
+                          <AgendaEntry key={`workout-${workout.id}`} icon={Activity} color="health" label="Treino"
+                            text={workout.muscles?.length ? `${workout.type} (${workout.muscles.join(', ')})` : workout.type}
+                            onClick={() => {
+                              sessionStorage.setItem('saude_active_tab', 'planner');
+                              openAgendaTarget('saude', { date: workout.date, id: workout.id });
+                            }} />
+                        ))}
+                        {selectedFinances.map(transaction => (
+                          <AgendaEntry key={`finance-${transaction.id}`} icon={Wallet} color="finance" text={transaction.name}
+                            label="Despesa pendente" value={agendaMoney.format(transaction.amount)}
+                            onClick={() => openAgendaTarget('financas', { date: transaction.date, id: transaction.id })} />
+                        ))}
+                        {selectedNotes.map(note => (
+                          <AgendaEntry key={`note-${note.id}`} icon={StickyNote} color="note" text={note.title || 'Sem título'}
+                            label={note.category || 'Anotação'}
+                            onClick={() => openAgendaTarget('anotacoes', { date: note.date, id: note.id })} />
+                        ))}
                       </div>
-
-                      <div className="flex-1 overflow-y-auto pr-1 space-y-2 flex flex-col max-h-[360px] custom-scrollbar">
-                        {(() => {
-                          const dayExams = concursoExamDates.filter(ed => ed.date === selectedCalendarDate);
-                          const dayTasks = [...calendarEvents.tasks.filter(t => {
-                            if (t.endDate) {
-                              return t.due_date <= selectedCalendarDate && selectedCalendarDate <= t.endDate;
-                            }
-                            return t.due_date === selectedCalendarDate;
-                          })].sort((a, b) => {
-                            const isCompA = a.completed === true || String(a.completed).toLowerCase() === 'true';
-                            const isCompB = b.completed === true || String(b.completed).toLowerCase() === 'true';
-                            if (isCompA !== isCompB) return isCompA ? 1 : -1;
-                            if (a.due_time && b.due_time) return a.due_time.localeCompare(b.due_time);
-                            if (a.due_time) return -1;
-                            if (b.due_time) return 1;
-                            const priorityMap: Record<string, number> = { 'Urgente': 1, 'Importante': 2, 'Tarefa': 3 };
-                            const pA = priorityMap[a.category] || 4;
-                            const pB = priorityMap[b.category] || 4;
-                            if (pA !== pB) return pA - pB;
-                            return a.text.localeCompare(b.text);
-                          });
-                          const dayStudies = [...calendarEvents.studies.filter(s => s.date === selectedCalendarDate)].sort((a, b) => {
-                            return (a.text || '').localeCompare(b.text || '');
-                          });
-                          const dayWorkouts = calendarEvents.workouts.filter(w => w.date === selectedCalendarDate);
-                          const dayFinances = calendarEvents.finances.filter(f => f.date === selectedCalendarDate);
-
-                          const totalCount = dayExams.length + dayTasks.length + dayStudies.length + dayWorkouts.length + dayFinances.length +
-                            selectedNotes.length + Number(selectedFlashcardsDue > 0);
-
-                          if (totalCount === 0) {
-                            return (
-                              <div className="flex-1 flex flex-col items-center justify-center text-center py-10 opacity-60">
-                                <CheckCircle2 size={24} className="text-emerald-500 mb-2" />
-                                <p className="text-xs font-black text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Dia Livre</p>
-                                <p className="text-[10px] text-zinc-400 mt-1">Nenhum compromisso pendente neste dia</p>
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <>
-                               {selectedFlashcardsDue > 0 && (
-                                 <button type="button"
-                                   onClick={() => openAgendaTarget('estudos', { date: selectedCalendarDate, studyTab: 'flashcards' })}
-                                   className="flex w-full items-center gap-2.5 rounded-xl border-2 border-indigo-500/50 bg-indigo-500/15 p-2.5 text-left text-indigo-950 transition-colors hover:bg-indigo-500/25 dark:border-indigo-400/60 dark:text-white">
-                                   <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
-                                     <Layers size={16} aria-hidden="true" />
-                                   </span>
-                                   <span className="flex-1 text-xs font-bold">Flashcards para revisar hoje</span>
-                                   <span className="rounded-lg bg-white/80 px-2.5 py-1 text-xs font-black tabular-nums dark:bg-zinc-900/70">
-                                     {selectedFlashcardsDue.toLocaleString('pt-BR')}
-                                   </span>
-                                 </button>
-                               )}
-                               {/* Prova de Concurso (Destaque em Roxo) */}
-                               {dayExams.map(exam => (
-                                 <button type="button"
-                                   key={`exam-${exam.id}`}
-                                   onClick={() => {
-                                     openAgendaTarget('estudos', { date: exam.date, id: exam.id, studyTab: 'concursos' });
-                                   }}
-                                   title="Abrir no Módulo de Estudos"
-                                   className="flex w-full items-center gap-2.5 text-left p-2.5 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] bg-purple-500/15 dark:bg-purple-500/20 border-2 border-purple-500/50 dark:border-purple-400/60 shadow-sm"
-                                 >
-                                   <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-purple-500 text-white shadow-xs">
-                                     <Target size={16} strokeWidth={2.5} />
-                                   </div>
-                                   <div className="min-w-0 flex-1">
-                                     <p className="text-[9px] font-black uppercase tracking-wider leading-none text-purple-700 dark:text-purple-300 flex items-center gap-1">
-                                       🎯 Prova do Concurso
-                                     </p>
-                                     <p className="text-xs font-black text-purple-950 dark:text-white truncate mt-0.5 leading-none">
-                                       {exam.name}
-                                     </p>
-                                   </div>
-                                 </button>
-                               ))}
-                               {/* Estudos */}
-                               {dayStudies.map(s => {
-                                 const isRevisao = s.text && (s.text.toLowerCase().includes('revisão') || s.text.toLowerCase().includes('revisao'));
-                                 return (
-                                   <button type="button"
-                                     key={s.id} 
-                                     onClick={() => {
-                                       openAgendaTarget('estudos', {
-                                         date: s.date,
-                                         id: s.id,
-                                         concursoId: s.concursoId,
-                                         studyTab: 'calendar'
-                                       });
-                                     }}
-                                     title="Abrir no módulo de Estudos"
-                                     className={`flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] ${
-                                       isRevisao
-                                         ? 'bg-amber-500/10 dark:bg-amber-500/10 border-2 border-amber-500/40 dark:border-amber-400/50 shadow-xs'
-                                         : 'bg-purple-500/10 dark:bg-purple-500/10 border-2 border-purple-500/40 dark:border-purple-400/50 shadow-xs'
-                                     }`}
-                                   >
-                                     <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                                       isRevisao
-                                         ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                                         : 'bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400'
-                                     }`}>
-                                       <BookOpen size={13} strokeWidth={2.2} />
-                                     </div>
-                                     <div className="min-w-0 flex-1">
-                                       <p className={`text-[9px] font-black uppercase tracking-wider leading-none ${
-                                         isRevisao ? 'text-amber-600 dark:text-amber-400' : 'text-purple-600 dark:text-purple-400'
-                                       }`}>
-                                         {s.isSimulado ? 'Simulado' : isRevisao ? 'Revisão' : 'Estudo'} • Pendente
-                                       </p>
-                                       <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{s.text}</p>
-                                     </div>
-                                   </button>
-                                 );
-                               })}
-
-                               {/* Tarefas */}
-                               {dayTasks.map(t => {
-                                 const isCompleted = t.completed === true || String(t.completed).toLowerCase() === 'true';
-                                 const cat = String(t.category || '').trim().toLowerCase();
-                                 const isImportant = cat === 'importante' || cat === 'urgente';
-                                 return (
-                                   <button type="button"
-                                     key={t.id} 
-                                     onClick={() => openAgendaTarget('tarefas', { date: selectedCalendarDate, id: t.id })}
-                                     title="Abrir no módulo de Tarefas"
-                                     className={`flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] ${
-                                       isCompleted
-                                         ? 'bg-zinc-100/40 dark:bg-zinc-800/20 border border-zinc-200/25 dark:border-zinc-800/30 opacity-40'
-                                         : isImportant
-                                           ? 'bg-red-500/15 dark:bg-red-500/20 border-l-4 border-l-red-500 border-t border-r border-b border-red-500/35 dark:border-red-400/40 shadow-sm font-black'
-                                           : 'bg-red-500/10 dark:bg-red-500/10 border border-red-500/20 dark:border-red-400/30 shadow-xs'
-                                     }`}
-                                   >
-                                     <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                                       isCompleted
-                                         ? 'bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-400 dark:text-zinc-500'
-                                         : 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400'
-                                     }`}>
-                                       {isImportant ? (
-                                         <AlertCircle size={13} strokeWidth={2.2} />
-                                       ) : (
-                                         <ListTodo size={13} strokeWidth={2.2} />
-                                       )}
-                                     </div>
-                                     <div className="min-w-0 flex-1">
-                                       <p className={`text-[9px] font-black uppercase tracking-wider leading-none ${
-                                         isCompleted ? 'text-zinc-400 dark:text-zinc-550' : 'text-red-600 dark:text-red-400'
-                                       }`}>
-                                         {isImportant ? '⚠️ Tarefa Importante' : 'Tarefa'} {!isCompleted && '• Pendente'}
-                                       </p>
-                                       <p className={`text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none ${
-                                         isCompleted ? 'line-through opacity-50' : ''
-                                       }`}>{t.text}</p>
-                                     </div>
-                                   </button>
-                                 );
-                               })}
-
-                               {/* Treinos */}
-                               {dayWorkouts.map(w => (
-                                   <button type="button"
-                                     key={w.id} 
-                                     onClick={() => {
-                                       sessionStorage.setItem('saude_active_tab', 'planner');
-                                       openAgendaTarget('saude', { date: w.date, id: w.id });
-                                     }}
-                                     title="Abrir no módulo de Saúde"
-                                     className="flex w-full items-center gap-2.5 text-left p-2 rounded-xl transition-all duration-200 cursor-pointer hover:scale-[1.01] bg-blue-500/10 border-2 border-blue-500/40 dark:border-blue-400/50 shadow-xs"
-                                   >
-                                     <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400">
-                                       <Activity size={13} strokeWidth={2.2} />
-                                     </div>
-                                     <div className="min-w-0 flex-1">
-                                       <p className="text-[9px] font-black uppercase tracking-wider leading-none text-blue-600 dark:text-blue-400">
-                                         Treino • Pendente
-                                       </p>
-                                       <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{w.type}{w.muscles && w.muscles.length > 0 ? ` (${w.muscles.join(', ')})` : ''}</p>
-                                     </div>
-                                   </button>
-                               ))}
-
-                               {/* Finanças */}
-                               {dayFinances.map(f => (
-                                 <button type="button"
-                                   key={f.id} 
-                                   onClick={() => openAgendaTarget('financas', { date: f.date, id: f.id })}
-                                   title="Abrir no módulo de Finanças"
-                                   className="flex w-full items-center gap-2.5 text-left p-2 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/10 border border-emerald-500/30 dark:border-emerald-400/45 shadow-xs cursor-pointer hover:scale-[1.01] transition-all duration-200"
-                                 >
-                                   <div className="w-7 h-7 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                     <Wallet size={13} strokeWidth={2.2} />
-                                   </div>
-                                   <div className="min-w-0 flex-1">
-                                     <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider leading-none">
-                                       Despesa • Pendente
-                                     </p>
-                                     <p className="text-[10px] font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">
-                                       {f.name}
-                                     </p>
-                                   </div>
-                                   <span className="text-[9px] font-bold text-emerald-650 dark:text-emerald-400 shrink-0">
-                                     {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(f.amount)}
-                                   </span>
-                                 </button>
-                               ))}
-                               {selectedNotes.map(note => (
-                                 <button key={`note-${note.id}`} type="button"
-                                   onClick={() => openAgendaTarget('anotacoes', { date: note.date, id: note.id })}
-                                   className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2 text-left">
-                                   <StickyNote size={16} className="shrink-0 text-amber-600 dark:text-amber-400" />
-                                   <span className="min-w-0">
-                                     <span className="block text-[9px] font-black uppercase text-amber-700 dark:text-amber-400">{note.category || 'Anotação'}</span>
-                                     <span className="block truncate text-[10px] font-bold">{note.title || 'Sem título'}</span>
-                                   </span>
-                                 </button>
-                               ))}
-                            </>
-                          );
-                        })()}
-                      </div>
-                    </div>
+                    </section>
 
                   </div>
                 </div>

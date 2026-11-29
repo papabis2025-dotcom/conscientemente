@@ -804,7 +804,7 @@ const AnotacoesApp: React.FC = () => {
                 value={editorContent}
                 onChange={e => setEditorContent(e.target.value)}
                 className="w-full flex-1 bg-transparent py-4 text-[12px] leading-relaxed font-sans text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none resize-none custom-scrollbar focus:ring-0"
-                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSize: '12px' }}
+                style={{ fontSize: '12px' }}
               />
             </div>
             

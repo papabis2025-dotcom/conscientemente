@@ -1,4 +1,6 @@
 import React, { useMemo, useState, useRef } from 'react';
+import { Plus, Settings } from 'lucide-react';
+import { workspacePanel, workspacePrimary, workspaceSecondary } from '../../../../components/workspaceStyles';
 import { FlashcardDeck } from '../../types/flashcards';
 import { Subject } from '../../types';
 import { ColorPickerPalette } from '../ColorPickerPalette';
@@ -17,11 +19,15 @@ interface FlashcardDeckManagerProps {
   onUpdateDeck: (id: string, deckData: Partial<FlashcardDeck>) => Promise<void>;
   onDeleteDeck: (id: string) => Promise<void>;
   onStudyDeck: (deckId: string, deckName: string) => void;
+  onAddCard: (deckId?: string) => void;
+  isLoading?: boolean;
   onStartGeneralReview?: () => void;
+  onStartTodayReview: () => void;
   totalDueCount?: number;
 }
 
-const countsClass = 'grid shrink-0 grid-cols-[repeat(4,2.5rem)_1.5rem] items-center text-center sm:grid-cols-[repeat(4,4.75rem)_1.5rem]';
+const countsClass = 'grid shrink-0 grid-cols-[repeat(4,2.5rem)_3.75rem] items-center text-center sm:grid-cols-[repeat(4,4.75rem)_3.75rem]';
+const rowActionClass = 'inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:hover:bg-zinc-700';
 
 export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   decks,
@@ -32,7 +38,10 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   onUpdateDeck,
   onDeleteDeck,
   onStudyDeck,
+  onAddCard,
+  isLoading = false,
   onStartGeneralReview,
+  onStartTodayReview,
   totalDueCount = 0
 }) => {
   const [showModal, setShowModal] = useState(false);
@@ -230,15 +239,25 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
               {deck.card_count ?? 0}
             </span>
 
-            {/* BOTÃO OPÇÕES (ENGRENAGEM ANKI) */}
-            <div className="w-6 flex items-center justify-center relative" onClick={e => e.stopPropagation()}>
+            <div className="relative flex items-center justify-end gap-0.5" onClick={e => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => onAddCard(deck.id)}
+                aria-label={`Adicionar flashcard em ${deck.name}`}
+                title="Adicionar flashcard"
+                className={`${rowActionClass} text-zinc-900 dark:text-zinc-100`}
+              >
+                <Plus size={16} aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveMenuDeckId(activeMenuDeckId === deck.id ? null : deck.id)}
-                className="opacity-0 group-hover:opacity-100 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-md transition-opacity text-sm cursor-pointer"
-                title="Opções do Baralho"
+                className={`${rowActionClass} text-zinc-600 dark:text-zinc-400`}
+                aria-label={`Ajustes de ${deck.name}`}
+                aria-expanded={activeMenuDeckId === deck.id}
+                title="Ajustes do baralho"
               >
-                ⚙
+                <Settings size={15} aria-hidden="true" />
               </button>
 
               {activeMenuDeckId === deck.id && (
@@ -280,16 +299,16 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   };
 
   return (
-    <div className="w-full space-y-4 pb-8">
+    <div className="mx-auto w-full max-w-3xl space-y-4 pb-8">
       {/* TABELA PRINCIPAL ESTILO ANKI */}
-      <div className="space-y-1 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-4">
+      <div className={`${workspacePanel} space-y-1 p-2 sm:p-4`}>
         {/* CABEÇALHO DA TABELA */}
         <div className="flex items-center justify-between pb-3 mb-1 border-b border-zinc-200/80 dark:border-zinc-800/80 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200">
           <span className="flex-1">Baralho</span>
           <div className={`${countsClass} text-[10px] sm:text-xs`}>
-            <span className="text-blue-600 dark:text-blue-400" title="Novos cartões hoje">Novo</span>
-            <span className="text-rose-600 dark:text-rose-400" title="Em aprendizagem hoje">Aprender</span>
-            <span className="text-emerald-600 dark:text-emerald-400" title="Revisões pendentes hoje">Revisar</span>
+            <span className="text-zinc-600 dark:text-zinc-400" title="Novos cartões hoje">Novos</span>
+            <span className="text-zinc-600 dark:text-zinc-400" title="Em aprendizagem hoje">Aprender</span>
+            <span className="text-zinc-600 dark:text-zinc-400" title="Revisões pendentes hoje">Revisar</span>
             <span className="font-bold text-zinc-700 dark:text-zinc-300" title="Quantidade total de cartões no baralho">Total</span>
           </div>
         </div>
@@ -297,7 +316,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
         {/* LINHAS DE BARALHO */}
         {decks.length === 0 ? (
           <div className="py-12 text-center text-zinc-400 text-xs">
-            Nenhum baralho criado ainda. Clique em "Criar Baralho" abaixo para começar.
+            {isLoading ? 'Carregando baralhos…' : 'Nenhum baralho criado ainda.'}
           </div>
         ) : (
           <div className="space-y-0.5">
@@ -316,20 +335,30 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
         <button
           type="button"
           onClick={() => handleOpenCreate()}
-          className="px-5 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-all shadow-xs cursor-pointer border border-zinc-200/60 dark:border-zinc-700/60"
+          className={workspaceSecondary}
         >
-          Criar Baralho
+          Criar baralho
         </button>
 
-        {totalDueCount > 0 && onStartGeneralReview && (
-          <button
-            type="button"
-            onClick={onStartGeneralReview}
-            className="px-5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
-          >
-            Revisar Todos ({totalDueCount})
+        {!isLoading && decks.length === 0 && (
+          <button type="button" onClick={() => onAddCard()}
+            className={workspacePrimary}>
+            <Plus size={15} aria-hidden="true" /> Adicionar primeiro flashcard
           </button>
         )}
+
+        <div className="flex flex-wrap justify-center gap-3">
+          {onStartGeneralReview && (
+            <button type="button" onClick={onStartGeneralReview} disabled={isLoading || totalDueCount === 0}
+              className={workspaceSecondary}>
+              Revisar todos ({totalDueCount})
+            </button>
+          )}
+          <button type="button" onClick={onStartTodayReview} disabled={isLoading}
+            className={decks.length > 0 ? workspacePrimary : workspaceSecondary}>
+            Revisar hoje
+          </button>
+        </div>
       </div>
 
       {/* MODAL DE CRIAÇÃO / EDIÇÃO DE BARALHO COM CORES DE DISCIPLINAS */}

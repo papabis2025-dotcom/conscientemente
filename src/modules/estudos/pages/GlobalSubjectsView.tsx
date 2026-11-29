@@ -3,7 +3,7 @@ import { ChevronRight, FileSpreadsheet } from 'lucide-react';
 import type { Concurso, StudySession, Subject } from '../types';
 import { getColorHex } from '../utils/colors';
 import { exportToXlsx } from '../utils/exportUtils';
-import { groupSubjectsByName } from '../utils/subjectGroups';
+import { groupSubjectsByName, groupTopicsByName } from '../utils/subjectGroups';
 
 interface GlobalSubjectsViewProps {
   subjects: Subject[];
@@ -13,7 +13,16 @@ interface GlobalSubjectsViewProps {
 }
 
 export default function GlobalSubjectsView({ subjects, sessions, concursos, onSelectCourse }: GlobalSubjectsViewProps) {
-  const groups = useMemo(() => groupSubjectsByName(subjects), [subjects]);
+  const groups = useMemo(() => groupSubjectsByName(subjects).map(group => ({
+    ...group,
+    topics: groupTopicsByName(group.subjects)
+      .map(({ key, name, topics }) => ({
+        key,
+        name,
+        order: topics.reduce((order, topic) => Math.min(order, topic.order ?? Infinity), Infinity),
+      }))
+      .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'pt-BR', { numeric: true })),
+  })), [subjects]);
   const coursesBySubject = useMemo(() => {
     const courses = new Map<string, Concurso[]>();
     for (const course of concursos) {
@@ -61,7 +70,9 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
       {groups.length === 0 && <p className="rounded-2xl border border-zinc-200 p-8 text-center text-sm text-zinc-500 dark:border-zinc-800">Nenhuma disciplina encontrada.</p>}
       <div className="space-y-2">
         {groups.map(group => {
-          const courseCount = new Set(group.subjects.flatMap(subject => (coursesBySubject.get(subject.id) || []).map(course => course.id))).size;
+          const courses = new Map(group.subjects.flatMap(subject =>
+            (coursesBySubject.get(subject.id) ?? []).map(course => [course.id, course] as const)));
+          const courseCount = courses.size;
           const total = group.subjects.reduce((acc, subject) => {
             const value = stats.get(subject.id);
             return {
@@ -81,27 +92,38 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
                   {total.questions} questões · {total.minutes} min · {total.questions ? `${Math.min(100, Math.round(total.correct / total.questions * 100))}% de acerto` : 'sem questões'}
                 </span>
               </summary>
-              <ul className="divide-y divide-zinc-100 border-t border-zinc-100 px-4 dark:divide-zinc-800 dark:border-zinc-800">
-                {group.subjects.flatMap(subject => {
-                  const courses = coursesBySubject.get(subject.id) || [];
-                  return (courses.length ? courses : [undefined]).map(course => (
-                    <li key={`${course?.id || 'sem-edital'}:${subject.id}`} className="py-3 pl-7">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-zinc-700 dark:text-zinc-200">{course?.name || 'Sem edital'}</span>
-                        {course && onSelectCourse && (
-                          <button type="button" onClick={() => onSelectCourse(course.id)}
-                            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                            Selecionar edital
-                          </button>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        {subject.topics?.map(topic => topic.title).join(' · ') || 'Sem assuntos cadastrados'}
-                      </p>
-                    </li>
-                  ));
-                })}
-              </ul>
+              <div className="border-t border-zinc-100 dark:border-zinc-800">
+                {group.topics.length > 0 ? (
+                  <ol aria-label={`Assuntos de ${group.name}`}
+                    className="list-none divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                    {group.topics.map((topic, index) => (
+                      <li key={topic.key}
+                        className="flex items-center gap-2.5 px-4 py-1.5 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                        <span aria-hidden="true"
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-black text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 break-words font-semibold text-zinc-700 dark:text-zinc-300">{topic.name}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="px-4 py-4 text-center text-xs italic text-zinc-400">
+                    Nenhum assunto cadastrado para esta disciplina.
+                  </p>
+                )}
+                {onSelectCourse && courseCount > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-zinc-100 px-4 py-2 dark:border-zinc-800">
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400">Abrir edital</span>
+                    {[...courses.values()].map(course => (
+                      <button key={course.id} type="button" onClick={() => onSelectCourse(course.id)}
+                        className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                        {course.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </details>
           );
         })}

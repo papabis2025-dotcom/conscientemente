@@ -1,6 +1,6 @@
 import type { Subject } from '../types.ts';
 import type { Flashcard, FlashcardDeck } from '../types/flashcards.ts';
-import { groupSubjectsByName, normalizeSubjectName } from './subjectGroups.ts';
+import { groupSubjectsByName, groupTopicsByName } from './subjectGroups.ts';
 
 export function getDeckLineage(deckId: string, decks: ReadonlyMap<string, FlashcardDeck>) {
   const lineage: FlashcardDeck[] = [];
@@ -69,21 +69,12 @@ export function indexCurriculumGroups(groups: ReturnType<typeof getCurriculumGro
 }
 
 export function getCurriculumGroups(subjects: readonly Subject[]) {
-  return groupSubjectsByName(subjects).map(group => {
-    const topics = new Map<string, { key: string; name: string; ids: string[] }>();
-    for (const subject of group.subjects) {
-      for (const topic of subject.topics ?? []) {
-        const key = normalizeSubjectName(topic.title) || topic.id;
-        const existing = topics.get(key);
-        if (existing) existing.ids.push(topic.id);
-        else topics.set(key, { key, name: topic.title.trim(), ids: [topic.id] });
-      }
-    }
-    return {
-      key: group.key,
-      name: group.name,
-      ids: group.subjects.map(subject => subject.id),
-      topics: [...topics.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
-    };
-  });
+  return groupSubjectsByName(subjects).map(group => ({
+    key: group.key,
+    name: group.name,
+    ids: group.subjects.map(subject => subject.id),
+    topics: groupTopicsByName(group.subjects)
+      .map(({ key, name, topics }) => ({ key, name, ids: topics.map(topic => topic.id) }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+  }));
 }

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Subject, StudySession, Concurso, ScheduledStudy, DailyGoal, LogEntry, User, Simulado, ActivityType, isReviewTask } from '../types';
 import { supabase } from '../services/supabase';
 import { api } from '../services/api';
-import { commitScheduleGeneration, createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isCourseScheduleEnabled, isCurrentScheduleGeneration, isGeneratedScheduleStudy, isPendingGeneratedStudy, isScheduledStudyVisible, mergeCourseSchedulePreferences, readStoredArray } from '../utils/persistence';
+import { commitScheduleGeneration, createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isCourseScheduleEnabled, isCurrentScheduleGeneration, isGeneratedScheduleStudy, isPendingGeneratedStudy, isScheduledStudyVisible, isScheduledStudyWithinExamDate, isWithinExamDate, mergeCourseSchedulePreferences, readStoredArray } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { parseNotesGroup } from '../utils/studyNotes';
 
@@ -516,10 +516,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                                 const dd = String(plannedDate.getDate()).padStart(2, '0');
                                 const dateStr = `${yyyy}-${mm}-${dd}`;
 
-                                if (concurso.targetDate) {
-                                    const examDateStr = concurso.targetDate.split('T')[0];
-                                    if (dateStr > examDateStr) return;
-                                }
+                                if (!isWithinExamDate(dateStr, concurso.targetDate)) return;
 
                                 const reviewId = getDeterministicReviewId(subject.id, topic.id === 'geral' ? undefined : topic.id, latestSession.id, idx);
                                 
@@ -1195,6 +1192,19 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         return () => window.removeEventListener('local-settings-changed', handleSettingsChanged);
     }, []);
 
+    const getExamDateForStudy = useMemo(() => {
+        const resolveConcurso = createScheduledStudyCourseResolver(concursos);
+        const examDates = new Map(concursos.map(course => [course.id, course.targetDate]));
+        return (study: Pick<ScheduledStudy, 'concursoId' | 'subjectId' | 'topicId'>) => {
+            const courseId = resolveConcurso(study) || study.concursoId;
+            return courseId ? examDates.get(courseId) : undefined;
+        };
+    }, [concursos]);
+
+    const scheduledStudiesWithinExamDates = useMemo(() =>
+        scheduledStudies.filter(study => isScheduledStudyWithinExamDate(study, getExamDateForStudy(study))),
+        [scheduledStudies, getExamDateForStudy]);
+
     const filteredScheduledStudies = useMemo(() => {
         const activeSimDates = new Set((simulados || []).map(sim => sim.date?.split('T')[0]).filter(Boolean));
 
@@ -1218,7 +1228,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
             return true;
         };
 
-        const validScheduled = scheduledStudies.filter(s => {
+        const validScheduled = scheduledStudiesWithinExamDates.filter(s => {
             if (s.activityType === 'Simulado' && s.status === 'realizado') {
                 const sDate = s.date?.split('T')[0];
                 if (!activeSimDates.has(sDate)) return false;
@@ -1240,7 +1250,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         if (selectedConcursoId === 'all') return validScheduled;
         const subIds = new Set((activeConcurso?.subjects || []).map(s => s.id));
         return validScheduled.filter(s => subIds.has(s.subjectId) || s.concursoId === selectedConcursoId);
-    }, [scheduledStudies, simulados, selectedConcursoId, activeConcurso, concursos, settingsTick]);
+    }, [scheduledStudiesWithinExamDates, simulados, selectedConcursoId, activeConcurso, concursos, settingsTick]);
 
     const filteredStudyTasks = useMemo(() => {
         if (selectedConcursoId === 'all') return studyTasks;
@@ -1642,6 +1652,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         setIsSaving(true);
         return concursoWrites.current(async () => {
             const failures: unknown[] = [];
+            let examDateChanged = false;
             try {
                 for (const id of deletedIds) {
                     await api.concursos.delete(id);
@@ -1772,6 +1783,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                         try {
                             const upserted = await api.concursos.upsert(newConc);
                             if (!upserted) throw new Error('Salvamento do edital não confirmado.');
+                            if (oldConc && oldConc.targetDate !== newConc.targetDate) examDateChanged = true;
                             if (phaseChanges.has(newConc.id)) {
                                 const confirmed = { ...newConc, id: upserted.id };
                                 setConcursos(current => current.some(c => c.id === newConc.id)
@@ -1814,6 +1826,9 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
                 if (--pendingConcursos.current === 0) {
                     concursoRevision.current++;
                     if (scheduleWrites.current === 0) setIsSaving(false);
+                }
+                if (examDateChanged && pendingConcursos.current === 0) {
+                    void fetchDataRef.current(true);
                 }
             }
         });
@@ -1903,6 +1918,12 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         if (updates.subjectId && updates.subjectId !== existing.subjectId) {
             merged.concursoId = concursos.find(course => course.subjects.some(subject => subject.id === updates.subjectId))?.id;
             merged.notes = merged.notes?.replace(/^((?:\[gen:crono\]\s*)?)\[cid:[^\]]+\]\s*/, '$1') || '';
+        }
+        if (!isScheduledStudyWithinExamDate(merged, getExamDateForStudy(merged))) {
+            const message = 'A atividade precisa ser agendada até a data da prova do edital.';
+            setSaveError(message);
+            alert(message);
+            return;
         }
 
         setScheduledStudies(prev => {
@@ -1999,6 +2020,11 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         if (!selectedDayKey) {
             alert('Data inválida selecionada.');
             return;
+        }
+        if (formData.status === 'planejado' && selectedSubjects.some(subjectId =>
+            !isWithinExamDate(selectedDayKey, getExamDateForStudy({ subjectId }))
+        )) {
+            throw new Error('A atividade precisa ser agendada até a data da prova do edital.');
         }
 
         const durationVal = parseInt(formData.duration) || 0;
@@ -2447,6 +2473,10 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
             }));
 
             if (itemsWithIds.length === 0) throw new Error('O cronograma não gerou atividades.');
+            const examDate = concursos.find(course => course.id === concursoId)?.targetDate;
+            if (itemsWithIds.some(item => !isWithinExamDate(item.date, examDate))) {
+                throw new Error('As atividades do cronograma precisam terminar até a data da prova.');
+            }
             const previous = scheduledStudies.filter(s => isPendingGeneratedStudy(s, concursoId, targetSubjectIds));
             const previousIds = new Set(previous.map(s => s.id));
             const newIds = new Set(itemsWithIds.map(s => s.id));
@@ -2587,7 +2617,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         allSessions: sessions,
         simulados: filteredSimulados, setSimulados: (s: any) => s, // Disabled direct set
         scheduledStudies: filteredScheduledStudies, setScheduledStudies: updateScheduledStudies, deleteScheduledStudy, updateScheduledStudy, saveCalendarActivity,
-        allScheduledStudies: scheduledStudies,
+        allScheduledStudies: scheduledStudiesWithinExamDates,
         dailyGoals, setDailyGoals: updateDailyGoals,
         logs, setLogs: (s: any) => s, // Disabled direct set
         theme, toggleTheme,

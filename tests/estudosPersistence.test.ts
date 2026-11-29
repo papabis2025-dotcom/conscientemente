@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { commitScheduleGeneration, confirmConcursoDeletion, createSaveQueue, createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseScheduleEnabled, isCurrentScheduleGeneration, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible, mergeCourseSchedulePreferences, readSchedulePages, readStoredArray } from '../src/modules/estudos/utils/persistence.ts';
+import { commitScheduleGeneration, confirmConcursoDeletion, createSaveQueue, createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseScheduleEnabled, isCurrentScheduleGeneration, isMissingOptionalScheduleColumn, isPendingGeneratedStudy, isScheduledStudyVisible, isScheduledStudyWithinExamDate, mergeCourseSchedulePreferences, readSchedulePages, readStoredArray } from '../src/modules/estudos/utils/persistence.ts';
 import type { ScheduledStudy } from '../src/modules/estudos/types.ts';
 import { parseNotesGroup } from '../src/modules/estudos/utils/studyNotes.ts';
 import { getSchedulePerformanceSignature, getScheduleRefreshWindow, summarizeScheduleSimulados } from '../src/modules/estudos/utils/schedulePerformance.ts';
@@ -296,4 +296,31 @@ test('as questões e o tempo de um simulado são distribuídos por disciplina', 
   }]);
   assert.deepEqual(summary.get('direito'), { done: 15, correct: 9, minutes: 75 });
   assert.deepEqual(summary.get('portugues'), { done: 5, correct: 4, minutes: 25 });
+});
+
+test('a Agenda respeita a data da prova de cada edital mesmo com o cronograma desativado', () => {
+  const review: ScheduledStudy = {
+    id: 'no-dia', date: '2026-11-27', concursoId: 'pcpr', subjectId: 'direitos-humanos',
+    activityType: 'Revisão', status: 'planejado', notes: '[groupId:rev_direitos-humanos]'
+  };
+  const postponedReview = { ...review, id: 'apos-prova', date: '2026-11-28' };
+  const manualAfterExam = { ...postponedReview, id: 'manual-apos-prova', activityType: 'Leitura', notes: '' };
+  const otherCourse = { ...postponedReview, id: 'outro-edital', concursoId: 'pcmg' };
+  const examDates = new Map([['pcpr', '2026-11-27T15:00:00.000Z'], ['pcmg', '2026-11-29']]);
+  const options = {
+    localStudies: [],
+    sessionIds: new Set<string>(),
+    deletedIds: new Set<string>(),
+    resolveConcursoId: (study: Pick<ScheduledStudy, 'concursoId'>) => study.concursoId,
+    getExamDate: (courseId: string) => examDates.get(courseId),
+    isScheduleEnabled: () => false,
+    areReviewsEnabled: () => true
+  };
+  const activities = [review, postponedReview, manualAfterExam, otherCourse];
+  assert.deepEqual(getPendingAgendaStudies(activities, options).map(study => study.id), ['no-dia', 'outro-edital']);
+  assert.equal(isScheduledStudyWithinExamDate(postponedReview, examDates.get('pcpr')), false);
+  assert.equal(isScheduledStudyWithinExamDate({ ...postponedReview, status: 'realizado' }, examDates.get('pcpr')), true);
+  examDates.set('pcpr', '2026-11-28');
+  assert.deepEqual(getPendingAgendaStudies(activities, options).map(study => study.id),
+    ['no-dia', 'apos-prova', 'manual-apos-prova', 'outro-edital']);
 });

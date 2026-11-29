@@ -77,6 +77,14 @@ export function isCurrentScheduleGeneration(study: ScheduledStudy, courseId: str
     typeof prefs.startDateStr === 'string' && study.date >= prefs.startDateStr;
 }
 
+export function isWithinExamDate(activityDate: string, examDate?: string | null) {
+  return !examDate || activityDate.split('T')[0] <= examDate.split('T')[0];
+}
+
+export function isScheduledStudyWithinExamDate(study: ScheduledStudy, examDate?: string | null) {
+  return study.status === 'realizado' || isWithinExamDate(study.date, examDate);
+}
+
 export function isScheduledStudyVisible(
   study: ScheduledStudy,
   deletedIds: ReadonlySet<string>,
@@ -135,6 +143,7 @@ interface AgendaStudyOptions {
   sessionIds: ReadonlySet<string>;
   deletedIds: ReadonlySet<string>;
   resolveConcursoId: ReturnType<typeof createScheduledStudyCourseResolver>;
+  getExamDate?: (concursoId: string) => string | null | undefined;
   isScheduleEnabled: (concursoId: string) => boolean;
   isCurrentGeneration?: (study: ScheduledStudy, concursoId: string) => boolean;
   areReviewsEnabled: (concursoId: string) => boolean;
@@ -149,6 +158,7 @@ export function getPendingAgendaStudies(scheduled: readonly ScheduledStudy[], op
     if (study.status === 'realizado' || local?.status === 'realizado' || options.sessionIds.has(study.id)) continue;
     const concursoId = options.resolveConcursoId(study, local?.concursoId);
     if (!concursoId || (isAutomaticReview(study) && !options.areReviewsEnabled(concursoId))) continue;
+    if (!isWithinExamDate(study.date, options.getExamDate?.(concursoId))) continue;
     const resolved: ScheduledStudy = {
       ...study,
       status: 'planejado',

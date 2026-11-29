@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffectEvent, useRef } from 'react';
 import { Subject, Topic, StudySession, Concurso, ScheduledStudy, Simulado, ActivityType } from '../types';
-import { isPendingGeneratedStudy, readCourseSchedulePreferences } from '../utils/persistence';
+import { isPendingGeneratedStudy, isWithinExamDate, readCourseSchedulePreferences } from '../utils/persistence';
 import { api } from '../services/api';
 import { getLocalDateString } from '../../../utils/dateUtils';
 import { getSchedulePerformanceSignature, getScheduleRefreshWindow, isScheduleStudySession, summarizeScheduleSimulados } from '../utils/schedulePerformance';
@@ -408,6 +408,11 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
   // Handle generating new schedule
   const handleGenerate = async (overrideStartDateStr?: string, autoThrough?: string) => {
     if (generating.current || !activeConcurso || subjects.length === 0) return false;
+    const effectiveStartDateStr = overrideStartDateStr || startDateStr || getLocalDateString();
+    if (!isWithinExamDate(effectiveStartDateStr, activeConcurso.targetDate)) {
+      if (!autoThrough) alert('A data de início do cronograma precisa ser anterior ou igual à data da prova.');
+      return false;
+    }
     const { weights, errors } = calculatePhaseWeights(activeConcurso.phaseWeighting, subjects);
     if (errors.length) {
       if (!autoThrough) alert(`Revise Fases e pesos em Editais. ${errors[0]}`);
@@ -419,8 +424,6 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
     try {
       setIsCronogramaEnabled(true);
-      const todayStr = getLocalDateString();
-      const effectiveStartDateStr = overrideStartDateStr || startDateStr || todayStr;
 
       // 1. Carrega os pesos customizados definidos na guia Análise Estatística para o concurso ativo (ou global)
       let weightAcc = 50, weightSubj = 25, weightQtd = 15, weightTime = 10;
@@ -649,6 +652,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
         const currentDate = new Date(start);
         currentDate.setDate(start.getDate() + dayOffset);
         const dateStr = getLocalDateString(currentDate);
+        if (!isWithinExamDate(dateStr, activeConcurso.targetDate)) break;
 
         // Incrementa o contador de simulado SEMPRE (independente de atividades realizadas)
         daysSinceSimulado++;

@@ -276,7 +276,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       });
     } catch (e) {
       console.error('Error saving activity:', e);
-      alert('Erro ao salvar a atividade. Verifique os dados e tente novamente.');
+      alert(e instanceof Error ? e.message : 'Erro ao salvar a atividade. Verifique os dados e tente novamente.');
     } finally {
       savingActivity.current = false;
       setIsSavingActivity(false);

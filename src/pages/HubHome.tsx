@@ -375,6 +375,7 @@ const HubHome: React.FC<HubHomeProps> = ({
         sessionIds: new Set((dbSessions || []).map(session => session.id)),
         deletedIds,
         resolveConcursoId: createScheduledStudyCourseResolver(dbConcursos || []),
+        getExamDate: concursoId => concursoById.get(concursoId)?.target_date,
         areReviewsEnabled: concursoId => {
           if (localStorage.getItem(`estudos_disabled_reviews_${concursoId}`) === 'true') return false;
           try {

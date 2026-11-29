@@ -296,7 +296,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
       case 'concursos':
         return <ConcursosView concursos={concursos} targetConcursoId={agendaTarget?.studyTab === 'concursos' ? agendaTarget.id : undefined} onUpdateConcursos={setConcursos} onSelectConcurso={(c) => { setSelectedConcursoId(c.id); setActiveTab('dashboard'); }} scheduledStudies={allScheduledStudies || scheduledStudies} sessions={allSessions || sessions} />;
       case 'subjects':
-        return <SubjectsView phaseWeights={phaseWeights} subjects={selectedConcursoId === 'all' ? filteredSubjects : (activeConcurso?.subjects || [])} sessions={sessions} onUpdateSubjects={(subs) => { void setConcursos(concursos.map(c => c.id === selectedConcursoId ? { ...c, subjects: subs } : c)).catch(() => {}); }} selectedConcursoId={selectedConcursoId} concursos={concursos} scheduledStudies={scheduledStudies} onToggleScheduledStudyStatus={toggleScheduledStudyStatus} onNavigateToFlashcards={(subId) => { setSelectedFlashcardSubjectId(subId); setActiveTab('flashcards'); }} />;
+        return <SubjectsView phaseWeights={phaseWeights} subjects={filteredSubjects} sessions={sessions} onUpdateSubjects={(subs) => { void setConcursos(concursos.map(c => c.id === selectedConcursoId ? { ...c, subjects: subs } : c)).catch(() => {}); }} selectedConcursoId={selectedConcursoId} concursos={concursos} scheduledStudies={scheduledStudies} onSelectCourse={setSelectedConcursoId} onToggleScheduledStudyStatus={toggleScheduledStudyStatus} onNavigateToFlashcards={(subId) => { setSelectedFlashcardSubjectId(subId); setActiveTab('flashcards'); }} />;
       case 'questions':
         return <QuestionsView subjects={filteredSubjects} sessions={sessions} dailyGoals={dailyGoals} onUpdateDailyGoals={setDailyGoals} onAddSession={addSession} onDeleteSession={deleteSession} />;
       case 'simulados':
@@ -363,7 +363,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
           onUpdateTasks={setStudyTasks}
         />;
       case 'statistics':
-        return <StatisticsView phaseWeights={phaseWeights} subjects={filteredSubjects} sessions={sessions} simulados={simulados} concursos={concursos} selectedConcursoId={selectedConcursoId} />;
+        return <StatisticsView key={selectedConcursoId} phaseWeights={phaseWeights} subjects={filteredSubjects} sessions={sessions} simulados={simulados} concursos={concursos} selectedConcursoId={selectedConcursoId} />;
       case 'settings':
         return <SettingsView
           currentUserEmail={currentUser?.email || ''}

@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight, PieChart as PieChartIcon, Table, Lock, Unloc
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { exportToXlsx, exportToCsv } from '../utils/exportUtils';
 import { calculatePhaseWeights, EXAM_PHASES, getRankedSubjectWeight, getSubjectWeight, PHASE_LABELS, type CalculatedWeight } from '../utils/phaseWeights';
+import { normalizeSubjectName as normalizeName } from '../utils/subjectGroups';
 
 interface StatisticsViewProps {
   phaseWeights: ReadonlyMap<string, CalculatedWeight>;
@@ -35,11 +36,12 @@ function getAccuracyText(accuracy: number, hasData: boolean): string {
 }
 
 const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, simulados, concursos, selectedConcursoId, phaseWeights }) => {
+  const showWeights = Boolean(selectedConcursoId && selectedConcursoId !== 'all');
   const weighting = concursos?.find(course => course.id === selectedConcursoId)?.phaseWeighting;
   const isPhaseMode = weighting?.mode === 'phases';
   const phaseErrors = useMemo(() => calculatePhaseWeights(weighting, subjects).errors, [weighting, subjects]);
-  const [sortBy, setSortBy] = useState<'name' | 'questions' | 'correct' | 'questionsGoal' | 'time' | 'accuracy' | 'weight' | 'priority'>('priority');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [sortBy, setSortBy] = useState<'name' | 'questions' | 'correct' | 'questionsGoal' | 'time' | 'accuracy' | 'weight' | 'priority'>(showWeights ? 'priority' : 'name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(showWeights ? 'desc' : 'asc');
   const [showTopics, setShowTopics] = useState(false);
   const [expandedSubjectIds, setExpandedSubjectIds] = useState<Set<string>>(new Set());
   const [viewTab, setViewTab] = useState<'table' | 'chart'>('table');
@@ -56,7 +58,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
   const activeCourseKey = (!selectedConcursoId || selectedConcursoId === 'all') ? 'global' : selectedConcursoId;
 
   // Carrega o mapa de pesos por concurso do localStorage
-  const getWeightsMapFromStorage = (): Record<string, { acc: number; subj: number; qtd: number; time: number }> => {
+  const getWeightsMapFromStorage = (): Record<string, { acc: number; subj: number; qtd: number; time: number; locked?: boolean }> => {
     try {
       const saved = localStorage.getItem('estudos_weights_by_course');
       if (!saved) return {};
@@ -99,7 +101,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
   const [weightTime, setWeightTime] = useState(initialWeights.time);
 
   const [isWeightsLocked, setIsWeightsLocked] = useState(() => {
-    return localStorage.getItem('estudos_weights_locked') === 'true';
+    return getWeightsMapFromStorage()[activeCourseKey]?.locked ?? localStorage.getItem('estudos_weights_locked') === 'true';
   });
 
   // Atualiza os estados quando o concurso selecionado (activeCourseKey) muda
@@ -119,10 +121,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
       setWeightSubj(w.subj);
       setWeightQtd(w.qtd);
       setWeightTime(w.time);
-      const lockedVal = localStorage.getItem('estudos_weights_locked');
-      if (lockedVal !== null) {
-        setIsWeightsLocked(lockedVal === 'true');
-      }
+      setIsWeightsLocked(getWeightsMapFromStorage()[activeCourseKey]?.locked ?? localStorage.getItem('estudos_weights_locked') === 'true');
     };
     window.addEventListener('local-storage-sync', handleSync);
     window.addEventListener('local-settings-changed', handleSync);
@@ -133,20 +132,18 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
   }, [activeCourseKey]);
 
   const toggleWeightsLock = () => {
-    setIsWeightsLocked(prev => {
-      const next = !prev;
-      localStorage.setItem('estudos_weights_locked', String(next));
-      window.dispatchEvent(new Event('local-settings-changed'));
-      api.settings.update({
-        estudos_weights_locked: next
-      }).catch(err => console.error('Error saving weights locked state to DB:', err));
-      return next;
-    });
+    if (!showWeights) return;
+    const next = !isWeightsLocked;
+    setIsWeightsLocked(next);
+    saveWeightsForCourse({ acc: weightAcc, subj: weightSubj, qtd: weightQtd, time: weightTime }, next);
   };
 
   // Sincroniza com Supabase ao montar / quando activeCourseKey muda
   useEffect(() => {
+    if (!showWeights) return;
+    let active = true;
     api.settings.get().then(meta => {
+      if (!active) return;
       if (meta && meta.estudos_weights_by_course) {
         let weightsMap = meta.estudos_weights_by_course;
         if (typeof weightsMap === 'string') {
@@ -156,7 +153,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
           try { weightsMap = JSON.parse(weightsMap); } catch { weightsMap = {}; }
         }
         if (weightsMap && typeof weightsMap === 'object') {
-          localStorage.setItem('estudos_weights_by_course', JSON.stringify(weightsMap));
+          localStorage.setItem('estudos_weights_by_course', JSON.stringify({ ...getWeightsMapFromStorage(), ...weightsMap }));
           const w = weightsMap[activeCourseKey] || weightsMap['global'];
           if (w) {
             setWeightAcc(w.acc ?? 50);
@@ -165,57 +162,35 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
             setWeightTime(w.time ?? 10);
           }
         }
-      } else if (meta && meta.estudos_weights && activeCourseKey === 'global') {
-        setWeightAcc(meta.estudos_weights.acc ?? 50);
-        setWeightSubj(meta.estudos_weights.subj ?? 25);
-        setWeightQtd(meta.estudos_weights.qtd ?? 15);
-        setWeightTime(meta.estudos_weights.time ?? 10);
       }
-
-      if (meta && meta.estudos_weights_locked !== undefined) {
-        const locked = meta.estudos_weights_locked === true || meta.estudos_weights_locked === 'true';
-        setIsWeightsLocked(locked);
-        localStorage.setItem('estudos_weights_locked', String(locked));
-      }
+      const courseLock = getWeightsMapFromStorage()[activeCourseKey]?.locked;
+      const legacyLock = meta?.estudos_weights_locked;
+      setIsWeightsLocked(courseLock ?? (legacyLock === undefined ? localStorage.getItem('estudos_weights_locked') === 'true' : legacyLock === true || legacyLock === 'true'));
     }).catch(err => console.error('Error loading weights from DB:', err));
-  }, [activeCourseKey]);
+    return () => { active = false; };
+  }, [activeCourseKey, showWeights]);
 
-  const saveWeightsForCourse = (newWeights: { acc: number; subj: number; qtd: number; time: number }) => {
+  const saveWeightsForCourse = (weights: { acc: number; subj: number; qtd: number; time: number }, locked = isWeightsLocked) => {
+    if (!showWeights) return;
     const map = getWeightsMapFromStorage();
-    map[activeCourseKey] = newWeights;
+    const courseWeights = { ...weights, locked };
+    map[activeCourseKey] = courseWeights;
     localStorage.setItem('estudos_weights_by_course', JSON.stringify(map));
-
-    if (activeCourseKey === 'global') {
-      localStorage.setItem('estudos_weight_acc', String(newWeights.acc));
-      localStorage.setItem('estudos_weight_subj', String(newWeights.subj));
-      localStorage.setItem('estudos_weight_qtd', String(newWeights.qtd));
-      localStorage.setItem('estudos_weight_time', String(newWeights.time));
-    }
-
-    // Dispara eventos locais para o CronogramaView e outras partes reagirem dinamicamente
     window.dispatchEvent(new CustomEvent('estudos-criteria-updated', {
-      detail: { courseKey: activeCourseKey, weights: newWeights }
+      detail: { courseKey: activeCourseKey, weights: courseWeights }
     }));
     window.dispatchEvent(new Event('local-settings-changed'));
-
-    api.settings.update({
-      estudos_weights_by_course: map,
-      estudos_weights: newWeights,
-      ...(activeCourseKey === 'global' ? {
-        estudos_weight_acc: String(newWeights.acc),
-        estudos_weight_subj: String(newWeights.subj),
-        estudos_weight_qtd: String(newWeights.qtd),
-        estudos_weight_time: String(newWeights.time),
-      } : {})
-    }).catch(err => console.error('Error saving weights to DB:', err));
+    api.settings.update({ estudos_weights_by_course: { [activeCourseKey]: courseWeights } })
+      .catch(err => console.error('Error saving weights to DB:', err));
   };
+
+  const saveCurrentWeights = () => saveWeightsForCourse({ acc: weightAcc, subj: weightSubj, qtd: weightQtd, time: weightTime });
 
   const handleWeightAccChange = (val: number) => {
     const safeVal = Math.max(0, Math.min(100, val));
     const sumOthers = weightSubj + weightQtd + weightTime;
     const finalVal = safeVal + sumOthers > 100 ? 100 - sumOthers : safeVal;
     setWeightAcc(finalVal);
-    saveWeightsForCourse({ acc: finalVal, subj: weightSubj, qtd: weightQtd, time: weightTime });
   };
 
   const handleWeightSubjChange = (val: number) => {
@@ -223,7 +198,6 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     const sumOthers = weightAcc + weightQtd + weightTime;
     const finalVal = safeVal + sumOthers > 100 ? 100 - sumOthers : safeVal;
     setWeightSubj(finalVal);
-    saveWeightsForCourse({ acc: weightAcc, subj: finalVal, qtd: weightQtd, time: weightTime });
   };
 
   const handleWeightQtdChange = (val: number) => {
@@ -231,7 +205,6 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     const sumOthers = weightAcc + weightSubj + weightTime;
     const finalVal = safeVal + sumOthers > 100 ? 100 - sumOthers : safeVal;
     setWeightQtd(finalVal);
-    saveWeightsForCourse({ acc: weightAcc, subj: weightSubj, qtd: finalVal, time: weightTime });
   };
 
   const handleWeightTimeChange = (val: number) => {
@@ -239,17 +212,8 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     const sumOthers = weightAcc + weightSubj + weightQtd;
     const finalVal = safeVal + sumOthers > 100 ? 100 - sumOthers : safeVal;
     setWeightTime(finalVal);
-    saveWeightsForCourse({ acc: weightAcc, subj: weightSubj, qtd: weightQtd, time: finalVal });
   };
 
-  const normalizeName = (name: string): string => {
-    return (name || '')
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, ' ');
-  };
 
   interface MergedSubject extends Subject {
     baseWeight: number;
@@ -374,7 +338,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
       let accuracy = 0;
       if (questions > 0) {
         const subTopics = sub.topics || [];
-        const hasTopicWeights = subTopics.some(t => t.weight !== undefined && t.weight > 0);
+        const hasTopicWeights = showWeights && subTopics.some(t => t.weight !== undefined && t.weight > 0);
 
         if (hasTopicWeights) {
           let weightedSum = 0;
@@ -451,7 +415,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
 
       return { sub, questions, correct, accuracy, weight, questionsGoal, minutes };
     });
-  }, [effectiveSubjects, sessions, simulados]);
+  }, [effectiveSubjects, sessions, simulados, showWeights]);
 
 
   const maxWeight = useMemo(() => Math.max(1, ...subjectData.map(d => d.weight)), [subjectData]);
@@ -688,7 +652,8 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
     });
 
     const concursoName = (concursos || []).find(c => c.id === selectedConcursoId)?.name || 'Visao_Global';
-    exportToXlsx(`Analise_Estatistica_${concursoName.replace(/[^a-zA-Z0-9_-]/g, '_')}`, 'Análise Estatística', headers, rows)
+    exportToXlsx(`Analise_Estatistica_${concursoName.replace(/[^a-zA-Z0-9_-]/g, '_')}`, 'Análise Estatística',
+      showWeights ? headers : headers.slice(0, 7), showWeights ? rows : rows.map(row => row.slice(0, 7)))
       .catch(() => alert('Não foi possível exportar a planilha.'));
   };
 
@@ -727,6 +692,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               Exportar Planilha
             </button>
 
+            {showWeights && (
             <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl shadow-inner border border-zinc-200/20 dark:border-zinc-800/50 select-none">
               <button
                 type="button"
@@ -751,10 +717,12 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                 <PieChartIcon size={12} /> Calor (Pizza)
               </button>
             </div>
+            )}
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Prioridade é um cálculo balanceado para focar no que mais precisa de atenção.</p>
+          {showWeights && <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Prioridade é um cálculo balanceado para focar no que mais precisa de atenção.</p>}
         </div>
 
+        {showWeights && (
         <div className="flex flex-wrap items-center gap-3 bg-white dark:bg-zinc-900 p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
           <button
             onClick={toggleWeightsLock}
@@ -773,27 +741,28 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
           
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Aproveitamento
-            <input type="number" min="0" max="100" value={weightAcc} disabled={isWeightsLocked} onChange={e => handleWeightAccChange(Number(e.target.value))} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
+            <input type="number" min="0" max="100" value={weightAcc} disabled={isWeightsLocked} onChange={e => handleWeightAccChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
           </label>
           
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Peso
-            <input type="number" min="0" max="100" value={weightSubj} disabled={isWeightsLocked} onChange={e => handleWeightSubjChange(Number(e.target.value))} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
+            <input type="number" min="0" max="100" value={weightSubj} disabled={isWeightsLocked} onChange={e => handleWeightSubjChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
           </label>
 
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Volume Qs
-            <input type="number" min="0" max="100" value={weightQtd} disabled={isWeightsLocked} onChange={e => handleWeightQtdChange(Number(e.target.value))} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
+            <input type="number" min="0" max="100" value={weightQtd} disabled={isWeightsLocked} onChange={e => handleWeightQtdChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
           </label>
 
           <label className={`flex items-center gap-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 ${isWeightsLocked ? 'opacity-50' : ''}`}>
             Tempo Dedicado
-            <input type="number" min="0" max="100" value={weightTime} disabled={isWeightsLocked} onChange={e => handleWeightTimeChange(Number(e.target.value))} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
+            <input type="number" min="0" max="100" value={weightTime} disabled={isWeightsLocked} onChange={e => handleWeightTimeChange(Number(e.target.value))} onBlur={saveCurrentWeights} className="w-14 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1 text-center font-mono dark:text-white disabled:cursor-not-allowed" />
           </label>
         </div>
+        )}
       </header>
 
-      {viewTab === 'table' ? (
+      {!showWeights || viewTab === 'table' ? (
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
           <table className="w-full text-sm border-collapse bg-white dark:bg-zinc-900">
             <thead>
@@ -804,8 +773,8 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                 {th('questionsGoal', 'Previstas', 'text-right')}
                 {th('time', 'Tempo', 'text-right')}
                 {th('accuracy', 'Aproveitamento', 'text-right')}
-                {th('weight', isPhaseMode ? 'Peso por fases' : 'Peso', 'text-right')}
-                {th('priority', 'Prioridade', 'text-right')}
+                {showWeights && th('weight', isPhaseMode ? 'Peso por fases' : 'Peso', 'text-right')}
+                {showWeights && th('priority', 'Prioridade', 'text-right')}
               </tr>
             </thead>
             <tbody>
@@ -846,6 +815,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                           {hasData ? `${accuracy}%` : '-'}
                         </span>
                       </td>
+                      {showWeights && <>
                       <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono font-bold">
                         {phaseWeight ? <>
                           <div>{formatPhasePercent(phaseWeight.percentage)}</div>
@@ -862,6 +832,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                           {priorityPct}%
                         </span>
                       </td>
+                      </>}
                     </tr>
 
                     {isSubjectExpanded && sub.topics && sub.topics.length > 0 && (
@@ -916,6 +887,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                                     {tHasData ? `${tAccuracy}%` : '-'}
                                   </span>
                                 </td>
+                                {showWeights && <>
                                 <td className="px-4 py-2.5 text-right text-zinc-400 dark:text-zinc-500 font-mono">
                                   {topic.weight !== undefined ? `${topic.weight.toFixed(2).replace('.', ',')}%` : '—'}
                                 </td>
@@ -932,6 +904,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                                     <span className="text-[10px] text-zinc-400">({topic.priority})</span>
                                   </div>
                                 </td>
+                                </>}
                               </tr>
                             );
                           })}
@@ -943,7 +916,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
 
               {subjects.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-5 py-16 text-center text-zinc-400 text-sm">
+                  <td colSpan={showWeights ? 8 : 6} className="px-5 py-16 text-center text-zinc-400 text-sm">
                     Nenhuma disciplina encontrada. Adicione disciplinas e registre sessões de estudo para ver a análise.
                   </td>
                 </tr>

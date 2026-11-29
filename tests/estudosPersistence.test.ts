@@ -4,6 +4,8 @@ import { commitScheduleGeneration, confirmConcursoDeletion, createSaveQueue, cre
 import type { ScheduledStudy } from '../src/modules/estudos/types.ts';
 import { parseNotesGroup } from '../src/modules/estudos/utils/studyNotes.ts';
 import { getSchedulePerformanceSignature, getScheduleRefreshWindow, summarizeScheduleSimulados } from '../src/modules/estudos/utils/schedulePerformance.ts';
+import { groupSubjectsByName } from '../src/modules/estudos/utils/subjectGroups.ts';
+import { COURSE_REVIEW_PREFS_KEY, getCourseReviewPreferences, mergeCourseReviewPreferencesMaps } from '../src/modules/estudos/utils/reviewPreferences.ts';
 
 test('gravações rápidas chegam à nuvem na mesma ordem das alterações', async () => {
   const queue = createSaveQueue();
@@ -323,4 +325,28 @@ test('a Agenda respeita a data da prova de cada edital mesmo com o cronograma de
   examDates.set('pcpr', '2026-11-28');
   assert.deepEqual(getPendingAgendaStudies(activities, options).map(study => study.id),
     ['no-dia', 'apos-prova', 'manual-apos-prova', 'outro-edital']);
+});
+
+test('a visão global agrupa nomes equivalentes e mantém os assuntos de cada disciplina original', () => {
+  const first = { id: 'curso-a', name: '  Direito Constitucional ', color: '', topics: [] };
+  const second = { id: 'curso-b', name: 'DIREITO   CONSTITUCIONÁL', color: '', topics: [] };
+  const distinct = { id: 'curso-c', name: 'Direito Administrativo', color: '', topics: [] };
+  const groups = groupSubjectsByName([first, second, distinct]);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups.find(group => group.key === 'direito constitucional')?.subjects, [first, second]);
+});
+
+test('os intervalos e o bloqueio de revisão são isolados por edital com fallback legado', () => {
+  const prefs = mergeCourseReviewPreferencesMaps({
+    pcpr: { days: [10, 20], locked: true }, pcmg: { days: [7, 35] }
+  }, { pcpr: { days: [11, 22] } });
+  const value = {
+    [COURSE_REVIEW_PREFS_KEY]: JSON.stringify(prefs),
+    estudos_custom_review_days: JSON.stringify([4, 8]),
+    estudos_review_days_locked: 'false'
+  };
+  const storage = { getItem: (key: string) => value[key as keyof typeof value] || null };
+  assert.deepEqual(getCourseReviewPreferences(storage, 'pcpr'), { days: [11, 22], locked: true });
+  assert.deepEqual(getCourseReviewPreferences(storage, 'pcmg'), { days: [7, 35], locked: false });
+  assert.deepEqual(getCourseReviewPreferences(storage, 'legado'), { days: [4, 8], locked: false });
 });

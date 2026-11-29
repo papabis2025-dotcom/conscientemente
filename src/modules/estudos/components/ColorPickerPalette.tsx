@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PRESET_PALETTE_COLORS, getColorHex } from '../utils/colors';
-import { Check, Pipette } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 interface ColorPickerPaletteProps {
   selectedColor: string;
@@ -81,7 +81,7 @@ export const ColorPickerPalette: React.FC<ColorPickerPaletteProps> = ({
         {/* Linha de cor personalizada */}
         <div className="mt-3 pt-2.5 border-t border-zinc-200/60 dark:border-zinc-700/60 flex items-center justify-between gap-3">
           <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-            <Pipette size={11} /> Personalizar cor:
+            Personalizar cor:
           </span>
           <div className="flex items-center gap-2">
             <input

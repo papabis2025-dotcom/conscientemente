@@ -7,6 +7,8 @@ import { api } from '../services/api';
 import { COLORS } from '../constants';
 import { getColorHex, getBadgeStyle } from '../utils/colors';
 import ColorPickerPalette from '../components/ColorPickerPalette';
+import { COURSE_REVIEW_PREFS_KEY, getCourseReviewPreferences, readCourseReviewPreferencesMap } from '../utils/reviewPreferences';
+import GlobalSubjectsView from './GlobalSubjectsView';
 import {
   ChevronDown,
   ChevronRight,
@@ -22,7 +24,6 @@ import {
   Lock,
   Unlock,
   FileSpreadsheet,
-  Palette,
   Layers
 } from 'lucide-react';
 import { exportToXlsx, exportToCsv } from '../utils/exportUtils';
@@ -38,6 +39,7 @@ interface SubjectsViewProps {
   concursos?: Concurso[];
   onToggleScheduledStudyStatus?: (idOrIds: string | string[]) => void;
   onNavigateToFlashcards?: (subjectId?: string) => void;
+  onSelectCourse?: (id: string) => void;
 }
 
 const isTopicCompletedHelper = (subjectId: string, topicId: string, isCompletedFlag: boolean, scheduledStudies: any[], sessions: StudySession[]) => {
@@ -59,7 +61,7 @@ const isTopicCompletedHelper = (subjectId: string, topicId: string, isCompletedF
   return reviews.every(r => r.status === 'realizado');
 };
 
-const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, sessions, onUpdateSubjects, selectedConcursoId, concursos, scheduledStudies, onToggleScheduledStudyStatus, onNavigateToFlashcards }) => {
+const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, sessions, onUpdateSubjects, selectedConcursoId, concursos, scheduledStudies, onToggleScheduledStudyStatus, onNavigateToFlashcards }) => {
   const [newSubjectName, setNewSubjectName] = useState('');
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
@@ -95,10 +97,7 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
   const [topicSortOrder, setTopicSortOrder] = useState<'asc' | 'desc'>('desc');
   const [showColorPicker, setShowColorPicker] = useState(false);
 
-  const [customReviewDays, setCustomReviewDays] = useState<number[]>(() => {
-    const saved = localStorage.getItem('estudos_custom_review_days');
-    return saved ? JSON.parse(saved) : [7, 30, 90, 15, 45];
-  });
+  const [customReviewDays, setCustomReviewDays] = useState(() => getCourseReviewPreferences(localStorage, selectedConcursoId || '').days);
 
   const sortedReviewIndices = React.useMemo(() => {
     return customReviewDays
@@ -122,18 +121,21 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
     }
   }, [selectedConcursoId]);
 
-  const [isReviewDaysLocked, setIsReviewDaysLocked] = useState(() => {
-    return localStorage.getItem('estudos_review_days_locked') === 'true';
-  });
+  const [isReviewDaysLocked, setIsReviewDaysLocked] = useState(() => getCourseReviewPreferences(localStorage, selectedConcursoId || '').locked);
+
+  const saveCourseReviewPreferences = (updates: { days?: number[]; locked?: boolean }) => {
+    if (!selectedConcursoId || selectedConcursoId === 'all') return;
+    const map = readCourseReviewPreferencesMap(localStorage.getItem(COURSE_REVIEW_PREFS_KEY));
+    map[selectedConcursoId] = { ...map[selectedConcursoId], ...updates };
+    localStorage.setItem(COURSE_REVIEW_PREFS_KEY, JSON.stringify(map));
+    api.settings.update({ [COURSE_REVIEW_PREFS_KEY]: { [selectedConcursoId]: updates } }).catch(() => {});
+    window.dispatchEvent(new Event('local-settings-changed'));
+  };
 
   const toggleReviewDaysLock = () => {
-    setIsReviewDaysLocked(prev => {
-      const next = !prev;
-      localStorage.setItem('estudos_review_days_locked', String(next));
-      api.settings.update({ estudos_review_days_locked: String(next) }).catch(() => {});
-      window.dispatchEvent(new Event('local-settings-changed'));
-      return next;
-    });
+    const next = !isReviewDaysLocked;
+    setIsReviewDaysLocked(next);
+    saveCourseReviewPreferences({ locked: next });
   };
 
   const [localTopicWeights, setLocalTopicWeights] = useState<Record<string, string>>({});
@@ -159,13 +161,9 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
   useEffect(() => {
     const handleSettingsSync = () => {
       try {
-        const saved = localStorage.getItem('estudos_custom_review_days');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setCustomReviewDays(parsed);
-          }
-        }
+        const prefs = getCourseReviewPreferences(localStorage, selectedConcursoId || '');
+        setCustomReviewDays(prefs.days);
+        setIsReviewDaysLocked(prefs.locked);
         if (selectedConcursoId && selectedConcursoId !== 'all') {
           let disabled = localStorage.getItem('estudos_disabled_reviews_' + selectedConcursoId) === 'true';
           try {
@@ -179,7 +177,6 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
           } catch (e) {}
           setReviewsDisabled(disabled);
         }
-        setIsReviewDaysLocked(localStorage.getItem('estudos_review_days_locked') === 'true');
       } catch (e) {}
     };
     window.addEventListener('local-settings-changed', handleSettingsSync);
@@ -269,32 +266,9 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
 
     // 3. Salvar no Supabase e localStorage
     onUpdateSubjects(updatedSubjects);
-    localStorage.setItem('estudos_custom_review_days', JSON.stringify(customReviewDays));
-
-    let map: Record<string, boolean> = {};
-    try {
-      const rawMap = localStorage.getItem('estudos_disabled_reviews_map');
-      if (rawMap) map = JSON.parse(rawMap);
-    } catch (err) {}
-    if (selectedConcursoId && selectedConcursoId !== 'all') {
-      map[selectedConcursoId] = reviewsDisabled;
-      localStorage.setItem('estudos_disabled_reviews_map', JSON.stringify(map));
-      if (reviewsDisabled) {
-        localStorage.setItem('estudos_disabled_reviews_' + selectedConcursoId, 'true');
-      } else {
-        localStorage.removeItem('estudos_disabled_reviews_' + selectedConcursoId);
-      }
-    }
-
-    api.settings.update({
-      customReviewDays,
-      disabledReviewsMap: map,
-      estudos_review_days_locked: String(isReviewDaysLocked)
-    }).catch(() => {});
-
-    window.dispatchEvent(new Event('local-reviews-toggled'));
-    window.dispatchEvent(new Event('local-settings-changed'));
     if (showToast) {
+      saveCourseReviewPreferences({ days: customReviewDays });
+      window.dispatchEvent(new CustomEvent('local-reviews-toggled', { detail: { courseId: selectedConcursoId } }));
       alert('Configurações e pesos dos assuntos salvos com sucesso!');
     }
     return true;
@@ -908,14 +882,8 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
                   value={days}
                   disabled={reviewsDisabled || isReviewDaysLocked}
                   onChange={(e) => {
-                    const newVal = Math.max(0, parseInt(e.target.value) || 0);
-                    const updated = [...customReviewDays];
-                    updated[idx] = newVal;
-                    setCustomReviewDays(updated);
-                    localStorage.setItem('estudos_custom_review_days', JSON.stringify(updated));
-                    api.settings.update({ customReviewDays: updated }).catch(() => {});
-                    window.dispatchEvent(new Event('local-settings-changed'));
-                    window.dispatchEvent(new Event('local-reviews-toggled'));
+                    const newVal = Math.min(365, Math.max(0, parseInt(e.target.value) || 0));
+                    setCustomReviewDays(previous => previous.map((value, index) => index === idx ? newVal : value));
                   }}
                   className={`w-14 px-1.5 py-1 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg text-center text-xs font-mono font-bold text-zinc-800 dark:text-white outline-none focus:ring-1 focus:ring-zinc-400 ${
                     reviewsDisabled || isReviewDaysLocked ? 'cursor-not-allowed opacity-60' : ''
@@ -974,7 +942,6 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
                     className="w-8 h-8 rounded-xl border-2 border-white dark:border-zinc-700 shadow-xs flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
                     style={{ backgroundColor: getColorHex(selectedColor) }}
                   >
-                    <Palette size={13} className="text-white drop-shadow-sm opacity-90" />
                   </button>
                   {showColorPicker && (
                     <div
@@ -1080,7 +1047,6 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
                               style={{ backgroundColor: getColorHex(editingSubjectId === subject.id ? editColor : subject.color) }}
                               title="Alterar cor da disciplina"
                             >
-                              <Palette size={10} className="text-white drop-shadow-sm opacity-85" />
                             </button>
 
                             {/* Popover de paleta de cor no modo edição rápida */}
@@ -1607,4 +1573,9 @@ const SubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subjects, ses
   );
 };
 
-export default SubjectsView;
+export default function SubjectsView(props: SubjectsViewProps) {
+  if (!props.selectedConcursoId || props.selectedConcursoId === 'all') {
+    return <GlobalSubjectsView subjects={props.subjects} sessions={props.sessions} concursos={props.concursos || []} onSelectCourse={props.onSelectCourse} />;
+  }
+  return <CourseSubjectsView key={props.selectedConcursoId} {...props} />;
+}

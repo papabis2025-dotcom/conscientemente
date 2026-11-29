@@ -15,6 +15,8 @@ import {
   FlashcardSessionSummary
 } from '../../types/flashcards';
 import { defaultScheduler } from './scheduler/fsrs';
+import { api as studyApi } from '../api';
+import { getCardCurriculum, getCurriculumGroups, indexCurriculumGroups } from '../../utils/flashcardCurriculum';
 
 // Helper leve para obter o usuário da sessão local sem chamadas de rede extras
 const getAuthUser = async () => {
@@ -55,6 +57,27 @@ export const hydrateCardMeta = (c: any): Flashcard => {
     deck_ids: deckIds,
     subject_ids: subjectIds
   };
+};
+
+const filterCardsByCurriculum = async (
+  cards: Flashcard[],
+  userId: string,
+  options?: { subjectId?: string; topicId?: string },
+) => {
+  if ((!options?.subjectId && !options?.topicId) || cards.length === 0) return cards;
+
+  const [{ data, error }, concursos] = await Promise.all([
+    supabase.from('flashcard_decks').select('*').eq('user_id', userId),
+    studyApi.concursos.list(),
+  ]);
+  if (error) throw error;
+  const decks = new Map<string, FlashcardDeck>((data ?? []).map(deck => [deck.id, deck]));
+  const catalog = indexCurriculumGroups(getCurriculumGroups(concursos.flatMap(concurso => concurso.subjects ?? [])));
+  return cards.filter(card => {
+    const { subjectIds, topicIds } = getCardCurriculum(card, decks, catalog);
+    return (!options.subjectId || subjectIds.has(options.subjectId)) &&
+      (!options.topicId || topicIds.has(options.topicId));
+  });
 };
 
 export const flashcardsApi = {
@@ -166,6 +189,8 @@ export const flashcardsApi = {
         concurso_id: deck.concurso_id || null,
         subject_id: deck.subject_id || null,
         topic_id: deck.topic_id || null,
+        ...(deck.subject_ids != null && { subject_ids: deck.subject_ids }),
+        ...(deck.topic_ids != null && { topic_ids: deck.topic_ids }),
         user_id: user.id,
       };
 
@@ -245,7 +270,6 @@ export const flashcardsApi = {
         .eq('user_id', user.id)
         .eq('is_deleted', false);
 
-      if (options?.topicId) query = query.eq('topic_id', options.topicId);
       if (options?.isSuspended !== undefined) query = query.eq('is_suspended', options.isSuspended);
 
       const { data: rawCards, error } = await query.order('created_at', { ascending: false });
@@ -266,13 +290,7 @@ export const flashcardsApi = {
         );
       }
 
-      if (options?.subjectId) {
-        const subjectId = options.subjectId;
-        cards = cards.filter(c =>
-          c.subject_id === subjectId ||
-          (Array.isArray(c.subject_ids) && c.subject_ids.includes(subjectId))
-        );
-      }
+      cards = await filterCardsByCurriculum(cards, user.id, options);
 
       const cardIds = cards.map(c => c.id);
       if (cardIds.length === 0) return [];
@@ -423,14 +441,9 @@ export const flashcardsApi = {
 
       const primaryDeckId = updates.deck_id || (updates.deck_ids && updates.deck_ids[0]) || '';
       const deckIdsList = updates.deck_ids && updates.deck_ids.length > 0 ? updates.deck_ids : (primaryDeckId ? [primaryDeckId] : []);
-      const primarySubjectId = updates.subject_id !== undefined ? updates.subject_id : ((updates.subject_ids && updates.subject_ids[0]) || null);
-      const subjectIdsList = updates.subject_ids && updates.subject_ids.length > 0 ? updates.subject_ids : (primarySubjectId ? [primarySubjectId] : []);
-
-      const metaJson = JSON.stringify({
-        deck_ids: deckIdsList,
-        subject_ids: subjectIdsList,
-        orig_source_id: updates.source_id || null
-      });
+      const changesSubjects = updates.subject_id !== undefined || updates.subject_ids !== undefined;
+      const primarySubjectId = updates.subject_id !== undefined ? updates.subject_id : (updates.subject_ids?.[0] ?? null);
+      const subjectIdsList = updates.subject_ids ?? (primarySubjectId ? [primarySubjectId] : []);
 
       const safePayload: any = {
         updated_at: new Date().toISOString()
@@ -443,18 +456,18 @@ export const flashcardsApi = {
       if (updates.cloze_text !== undefined) safePayload.cloze_text = updates.cloze_text?.trim() || null;
       if (updates.tags !== undefined) safePayload.tags = updates.tags;
       if (updates.concurso_id !== undefined) safePayload.concurso_id = updates.concurso_id;
-      if (primarySubjectId !== undefined) safePayload.subject_id = primarySubjectId;
+      if (changesSubjects) safePayload.subject_id = primarySubjectId;
       if (updates.topic_id !== undefined) safePayload.topic_id = updates.topic_id;
       if (updates.is_suspended !== undefined) safePayload.is_suspended = updates.is_suspended;
       if (updates.is_deleted !== undefined) safePayload.is_deleted = updates.is_deleted;
-      safePayload.source_id = metaJson;
+      if (updates.source_id !== undefined) safePayload.source_id = updates.source_id;
 
       let result = await supabase
         .from('flashcard_cards')
         .update({
           ...safePayload,
-          deck_ids: deckIdsList,
-          subject_ids: subjectIdsList
+          ...(primaryDeckId && { deck_ids: deckIdsList }),
+          ...(changesSubjects && { subject_ids: subjectIdsList })
         })
         .eq('id', id)
         .eq('user_id', user.id)
@@ -472,6 +485,29 @@ export const flashcardsApi = {
           errMsg.includes('schema cache');
 
         if (isMissingCol) {
+          const { data: previous, error } = await supabase
+            .from('flashcard_cards')
+            .select('*')
+            .eq('id', id)
+            .eq('user_id', user.id)
+            .single();
+          if (error) throw error;
+
+          const previousCard = hydrateCardMeta(previous);
+          let sourceId = previousCard.source_id;
+          if (sourceId?.startsWith('{')) {
+            try {
+              const metadata = JSON.parse(sourceId);
+              if ('orig_source_id' in metadata) sourceId = metadata.orig_source_id;
+            } catch {
+              // Preserva o valor original se não for o JSON de metadados.
+            }
+          }
+          safePayload.source_id = JSON.stringify({
+            deck_ids: primaryDeckId ? deckIdsList : previousCard.deck_ids,
+            subject_ids: changesSubjects ? subjectIdsList : previousCard.subject_ids,
+            orig_source_id: updates.source_id !== undefined ? updates.source_id : sourceId ?? null,
+          });
           result = await supabase
             .from('flashcard_cards')
             .update(safePayload)
@@ -546,14 +582,12 @@ export const flashcardsApi = {
       }
 
       // 1. Obter cartões não suspensos e não deletados
-      let query = supabase
+      const query = supabase
         .from('flashcard_cards')
         .select('*')
         .eq('user_id', user.id)
         .eq('is_deleted', false)
         .eq('is_suspended', false);
-
-      if (options?.topicId) query = query.eq('topic_id', options.topicId);
 
       const { data: rawCards } = await query;
       if (!rawCards || rawCards.length === 0) {
@@ -571,13 +605,7 @@ export const flashcardsApi = {
           (Array.isArray(c.deck_ids) && c.deck_ids.includes(deckId))
         );
       }
-      if (options?.subjectId) {
-        const subjectId = options.subjectId;
-        cards = cards.filter(c =>
-          c.subject_id === subjectId ||
-          (Array.isArray(c.subject_ids) && c.subject_ids.includes(subjectId))
-        );
-      }
+      cards = await filterCardsByCurriculum(cards, user.id, options);
 
       if (cards.length === 0) {
         return {

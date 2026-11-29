@@ -1,15 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { FlashcardDeck, FlashcardType, Flashcard, CardWithState } from '../../types/flashcards';
-import { Subject, Topic } from '../../types';
 import { RichTextToolbar } from './RichTextToolbar';
-import { getColorHex } from '../../utils/colors';
+import { getDeckLineage } from '../../utils/flashcardCurriculum';
 
 interface FlashcardEditorProps {
   decks: FlashcardDeck[];
-  subjects: Subject[];
   initialDeckId?: string;
-  initialSubjectId?: string;
-  initialTopicId?: string;
   editingCard?: CardWithState | Flashcard | null;
   onSave: (cardData: {
     id?: string;
@@ -20,20 +16,13 @@ interface FlashcardEditorProps {
     back: string;
     cloze_text?: string;
     tags: string[];
-    subject_id?: string;
-    subject_ids?: string[];
-    topic_id?: string;
-    topic_ids?: string[];
   }, createAnother: boolean) => Promise<void>;
   onClose: () => void;
 }
 
 export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
   decks,
-  subjects,
   initialDeckId,
-  initialSubjectId,
-  initialTopicId,
   editingCard,
   onSave,
   onClose,
@@ -51,15 +40,6 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     return [];
   });
 
-  // Disciplinas selecionadas (permite múltiplas disciplinas tanto na criação quanto na edição)
-  const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>(() => {
-    if (targetCard?.subject_ids && targetCard.subject_ids.length > 0) return targetCard.subject_ids;
-    if (targetCard?.subject_id) return [targetCard.subject_id];
-    if (initialSubjectId) return [initialSubjectId];
-    return [];
-  });
-
-  const [topicId, setTopicId] = useState(targetCard?.topic_id || initialTopicId || '');
   const [cardType, setCardType] = useState<FlashcardType>(targetCard?.card_type || 'basic');
   const [front, setFront] = useState(targetCard?.front || '');
   const [back, setBack] = useState(targetCard?.back || '');
@@ -71,32 +51,11 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const isEditMode = !!targetCard;
+  const deckMap = useMemo(() => new Map(decks.map(deck => [deck.id, deck])), [decks]);
 
   const clozeTextareaRef = useRef<HTMLTextAreaElement>(null);
   const frontTextareaRef = useRef<HTMLTextAreaElement>(null);
   const backTextareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // Sincronizar estados locais caso targetCard mude
-  useEffect(() => {
-    if (targetCard) {
-      const dIds = targetCard.deck_ids && targetCard.deck_ids.length > 0
-        ? targetCard.deck_ids
-        : (targetCard.deck_id ? [targetCard.deck_id] : (decks.length > 0 ? [decks[0].id] : []));
-      const sIds = targetCard.subject_ids && targetCard.subject_ids.length > 0
-        ? targetCard.subject_ids
-        : (targetCard.subject_id ? [targetCard.subject_id] : []);
-
-      setSelectedDeckIds(dIds);
-      setSelectedSubjectIds(sIds);
-      setTopicId(targetCard.topic_id || '');
-      setCardType(targetCard.card_type || 'basic');
-      setFront(targetCard.front || '');
-      setBack(targetCard.back || '');
-      setClozeText(targetCard.cloze_text || targetCard.front || '');
-      setTags(targetCard.tags || []);
-      setSaveError(null);
-    }
-  }, [targetCard?.id]);
 
   // Selecionar o primeiro deck disponível caso a lista inicial esteja vazia
   useEffect(() => {
@@ -104,24 +63,6 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
       setSelectedDeckIds([decks[0].id]);
     }
   }, [decks, selectedDeckIds]);
-
-  // Se o primeiro baralho selecionado tiver subject_id vinculado e nenhuma disciplina foi escolhida ainda
-  useEffect(() => {
-    if (selectedDeckIds.length > 0 && selectedSubjectIds.length === 0 && !targetCard) {
-      const primaryDeck = decks.find(d => d.id === selectedDeckIds[0]);
-      if (primaryDeck?.subject_id) {
-        setSelectedSubjectIds([primaryDeck.subject_id]);
-        if (primaryDeck.topic_id && !topicId) {
-          setTopicId(primaryDeck.topic_id);
-        }
-      }
-    }
-  }, [selectedDeckIds, decks, selectedSubjectIds.length, targetCard, topicId]);
-
-  // Tópicos disponíveis a partir das disciplinas selecionadas
-  const availableTopics: Topic[] = subjects
-    .filter(s => selectedSubjectIds.includes(s.id))
-    .flatMap(s => s.topics || []);
 
   // Inserir lacuna (Cloze): insere marcador {{c1::palavra}}
   const handleInsertCloze = () => {
@@ -160,7 +101,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [front, back, clozeText, cardType, selectedDeckIds, selectedSubjectIds, tags, topicId]);
+  }, [front, back, clozeText, cardType, selectedDeckIds, tags, isSaving, onSave, targetCard]);
 
   const handleAddTag = () => {
     const clean = tagInput.trim().replace(/^#/, '');
@@ -184,16 +125,8 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     }
   };
 
-  const handleToggleSubject = (id: string) => {
-    if (selectedSubjectIds.includes(id)) {
-      setSelectedSubjectIds(selectedSubjectIds.filter(sId => sId !== id));
-    } else {
-      setSelectedSubjectIds([...selectedSubjectIds, id]);
-    }
-  };
-
   const handleSubmit = async (createAnother: boolean) => {
-    if (selectedDeckIds.length === 0) return;
+    if (isSaving || selectedDeckIds.length === 0) return;
 
     if (cardType === 'cloze') {
       if (!clozeText.trim()) return;
@@ -213,9 +146,6 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
         back: cardType === 'cloze' ? 'Cloze revelado' : back,
         cloze_text: cardType === 'cloze' ? clozeText : undefined,
         tags,
-        subject_id: selectedSubjectIds[0] || undefined,
-        subject_ids: selectedSubjectIds,
-        topic_id: topicId || undefined,
       }, createAnother);
 
       if (createAnother) {
@@ -328,10 +258,13 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
               ) : (
                 decks.map(d => {
                   const isSelected = selectedDeckIds.includes(d.id);
+                  const path = getDeckLineage(d.id, deckMap).reverse().map(ancestor => ancestor.name).join(' › ');
                   return (
                     <button
                       key={d.id}
                       type="button"
+                      aria-pressed={isSelected}
+                      title={path}
                       onClick={() => handleToggleDeck(d.id)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                         isSelected
@@ -343,7 +276,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: d.color || '#3b82f6' }}
                       />
-                      <span className="truncate max-w-[190px]">{d.name}</span>
+                      <span className="truncate max-w-[250px]">{path}</span>
                       {isSelected && (
                         <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-black ml-0.5">
                           ✓
@@ -355,85 +288,6 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
               )}
             </div>
           </div>
-
-          {/* VINCULAÇÃO A MÚLTIPLAS DISCIPLINAS */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
-                Disciplinas Vinculadas (Opcional - {selectedSubjectIds.length} selecionada{selectedSubjectIds.length === 1 ? '' : 's'})
-              </label>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-zinc-400">Você pode vincular a mais de uma disciplina</span>
-                {selectedSubjectIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSubjectIds([]);
-                      setTopicId('');
-                    }}
-                    className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
-                  >
-                    Limpar
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-3 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/80 rounded-2xl custom-scrollbar">
-              {subjects.length === 0 ? (
-                <span className="text-xs text-zinc-400">Nenhuma disciplina cadastrada.</span>
-              ) : (
-                subjects.map(s => {
-                  const isSelected = selectedSubjectIds.includes(s.id);
-                  const subColor = s.color ? getColorHex(s.color) : '#6366f1';
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => handleToggleSubject(s.id)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                        isSelected
-                          ? 'bg-white dark:bg-zinc-900 border-indigo-500 text-zinc-900 dark:text-white shadow-xs ring-1 ring-indigo-500/30 font-bold'
-                          : 'bg-zinc-100/70 dark:bg-zinc-800/80 border-zinc-200/80 dark:border-zinc-700/60 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300'
-                      }`}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: subColor }}
-                      />
-                      <span className="truncate max-w-[190px]">{s.name}</span>
-                      {isSelected && (
-                        <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-black ml-0.5">
-                          ✓
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* ASSUNTO ESPECÍFICO (OPCIONAL) */}
-          {availableTopics.length > 0 && (
-            <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1.5 block">
-                Assunto Específico (Opcional)
-              </label>
-              <select
-                value={topicId}
-                onChange={e => setTopicId(e.target.value)}
-                className="w-full p-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-1 focus:ring-indigo-500"
-              >
-                <option value="">Geral da(s) disciplina(s)</option>
-                {availableTopics.map(t => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
           {/* CAMPOS DE CONTEÚDO COM EDITOR RICO */}
           {cardType === 'cloze' ? (

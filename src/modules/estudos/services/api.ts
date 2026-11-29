@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { confirmConcursoDeletion, isMissingOptionalScheduleColumn, mergeCourseSchedulePreferences, readSchedulePages } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
+import { COURSE_REVIEW_PREFS_KEY, mergeCourseReviewPreferencesMaps } from '../utils/reviewPreferences';
 import { Concurso, StudySession, Simulado, ScheduledStudy, DailyGoal, LogEntry, Profile } from '../types';
 
 // Generic helper to get user from local session cache without HTTP network requests
@@ -136,11 +137,6 @@ export const api = {
                 if (metadataUpdates.deletedReviewIds) {
                     currentSettings['estudos_deleted_review_ids'] = JSON.stringify(metadataUpdates.deletedReviewIds);
                 }
-                if (metadataUpdates.estudos_weights_by_course) {
-                    currentSettings['estudos_weights_by_course'] = typeof metadataUpdates.estudos_weights_by_course === 'string'
-                        ? metadataUpdates.estudos_weights_by_course
-                        : JSON.stringify(metadataUpdates.estudos_weights_by_course);
-                }
                 if (metadataUpdates.estudos_weights_locked !== undefined) {
                     currentSettings['estudos_weights_locked'] = String(metadataUpdates.estudos_weights_locked);
                 }
@@ -155,6 +151,20 @@ export const api = {
                     if (val === null || val === undefined) return;
                     if (k === 'cp_cronograma_prefs_map') {
                         currentSettings[k] = JSON.stringify(mergeCourseSchedulePreferences(currentSettings[k], val, true));
+                        return;
+                    }
+                    if (k === COURSE_REVIEW_PREFS_KEY) {
+                        currentSettings[k] = JSON.stringify(mergeCourseReviewPreferencesMaps(currentSettings[k], val));
+                        return;
+                    }
+                    if (k === 'estudos_weights_by_course') {
+                        let previousWeights = {};
+                        try {
+                            previousWeights = JSON.parse(currentSettings[k] || '{}');
+                            if (typeof previousWeights === 'string') previousWeights = JSON.parse(previousWeights);
+                        } catch {}
+                        const updatedWeights = typeof val === 'string' ? JSON.parse(val) : val;
+                        currentSettings[k] = JSON.stringify({ ...previousWeights, ...updatedWeights });
                         return;
                     }
                     if (typeof val === 'string') {
@@ -188,6 +198,18 @@ export const api = {
             const profile = await handleRequest<any>(supabase.from('profiles').select('metadata').eq('id', user.id).single()).catch(() => null);
             const currentMetadata = profile?.metadata || {};
             const newMetadata = { ...currentMetadata, ...metadataUpdates };
+            if (metadataUpdates[COURSE_REVIEW_PREFS_KEY]) {
+                newMetadata[COURSE_REVIEW_PREFS_KEY] = mergeCourseReviewPreferencesMaps(
+                    currentMetadata[COURSE_REVIEW_PREFS_KEY], metadataUpdates[COURSE_REVIEW_PREFS_KEY]
+                );
+            }
+            if (metadataUpdates.estudos_weights_by_course &&
+                typeof metadataUpdates.estudos_weights_by_course === 'object' &&
+                typeof currentMetadata.estudos_weights_by_course !== 'string') {
+                newMetadata.estudos_weights_by_course = {
+                    ...currentMetadata.estudos_weights_by_course, ...metadataUpdates.estudos_weights_by_course
+                };
+            }
             return handleRequest(supabase.from('profiles').update({ metadata: newMetadata }).eq('id', user.id)).catch(() => null);
         }
     },

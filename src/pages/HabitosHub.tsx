@@ -3,7 +3,7 @@ import {
   Flame, Plus, Trash2, Check, ClipboardList, 
   BarChart3, Calendar, Award, TrendingUp, 
   ChevronLeft, ChevronRight, Moon, Sun, LayoutGrid, CheckCircle2,
-  LayoutTemplate, Menu, CalendarDays, CalendarRange, Palette,
+  LayoutTemplate, Menu, CalendarDays, CalendarRange,
   X, Filter, Sparkles, CheckCheck
 } from 'lucide-react';
 import { api } from '../modules/estudos/services/api';
@@ -879,7 +879,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                                 className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                                 title="Alterar cor do hábito"
                               >
-                                <Palette size={15} />
+                                <span aria-hidden="true" className="block size-4 rounded-full border border-zinc-300/60 dark:border-zinc-600" style={{ backgroundColor: habitColor }} />
                               </button>
 
                               {/* Popover Seletor de Cores */}

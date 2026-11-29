@@ -7,6 +7,7 @@ import GlobalSidebar from './components/GlobalSidebar';
 import FaviconIcon from './components/FaviconIcon';
 import { ToastContainer } from './components/Toast';
 import { mergeCourseSchedulePreferences } from './modules/estudos/utils/persistence';
+import { COURSE_REVIEW_PREFS_KEY, mergeCourseReviewPreferencesMaps } from './modules/estudos/utils/reviewPreferences';
 
 // Code-splitting dos módulos para carregamento sob demanda ultra-rápido
 const Login = React.lazy(() => import('./pages/Login'));
@@ -65,6 +66,7 @@ const SYNC_KEYS = [
   'estudos_deleted_review_ids',
   'cn_sound_enabled',
   'estudos_custom_review_days',
+  COURSE_REVIEW_PREFS_KEY,
   'estudos_disabled_reviews_map',
   'cp_cronograma_prefs_map',
   'cp_deleted_scheduled_ids',
@@ -361,6 +363,10 @@ function mergeSettings(
       }
     } else if (key === 'cp_cronograma_prefs_map') {
       merged[key] = JSON.stringify(mergeCourseSchedulePreferences(localVal, remoteVal, preferRemote));
+    } else if (key === COURSE_REVIEW_PREFS_KEY) {
+      merged[key] = JSON.stringify(preferRemote
+        ? mergeCourseReviewPreferencesMaps(localVal, remoteVal)
+        : mergeCourseReviewPreferencesMaps(remoteVal, localVal));
     } else if (key === 'estudos_weights_by_course' || key === 'estudos_disabled_reviews_map' || key === 'gp_concurso_edulevels_map') {
       try {
         let localObj = localVal ? JSON.parse(localVal) : {};

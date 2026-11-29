@@ -2,11 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { CardWithState, FlashcardDeck, State } from '../../types/flashcards';
 import { Subject } from '../../types';
 import { sanitizeFlashcardHtml } from '../../utils/sanitizeFlashcardHtml';
+import { getCardCurriculum, getCurriculumGroups, getDeckLineage, indexCurriculumGroups } from '../../utils/flashcardCurriculum';
 
 interface FlashcardBrowserProps {
   cardsWithState: CardWithState[];
   decks: FlashcardDeck[];
   subjects: Subject[];
+  allSubjects: Subject[];
   initialSubjectId?: string;
   onToggleSuspend: (id: string, currentSuspended: boolean) => Promise<void>;
   onDeleteCard: (id: string) => Promise<void>;
@@ -17,6 +19,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
   cardsWithState,
   decks,
   subjects,
+  allSubjects,
   initialSubjectId,
   onToggleSuspend,
   onDeleteCard,
@@ -24,9 +27,29 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [selectedDeckId, setSelectedDeckId] = useState<string>('all');
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialSubjectId || 'all');
+  const [subjectSelection, setSubjectSelection] = useState<string | null>(null);
+  const [topicSelection, setTopicSelection] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string>('all');
+
+  const deckMap = useMemo(() => new Map(decks.map(deck => [deck.id, deck])), [decks]);
+  const groups = useMemo(() => getCurriculumGroups(allSubjects), [allSubjects]);
+  const filterGroups = useMemo(() => getCurriculumGroups(subjects), [subjects]);
+  const catalog = useMemo(() => indexCurriculumGroups(groups), [groups]);
+  const activeSubject = filterGroups.find(group => group.key === subjectSelection ||
+    (subjectSelection === null && initialSubjectId && group.ids.includes(initialSubjectId)));
+  const topicOptions = (activeSubject ? [activeSubject] : filterGroups).flatMap(group => group.topics.map(topic => ({
+    ...topic,
+    key: JSON.stringify([group.key, topic.key]),
+    name: activeSubject ? topic.name : `${group.name} · ${topic.name}`,
+  })));
+  const activeTopic = topicOptions.find(topic => topic.key === topicSelection);
+  const cardCurricula = useMemo(() => new Map(cardsWithState.map(({ card }) => [
+    card.id, getCardCurriculum(card, deckMap, catalog),
+  ])), [cardsWithState, deckMap, catalog]);
+  const deckPaths = useMemo(() => new Map(decks.map(deck => [
+    deck.id, getDeckLineage(deck.id, deckMap).reverse().map(ancestor => ancestor.name).join(' › '),
+  ])), [decks, deckMap]);
 
   // Mapear todas as tags existentes
   const allTags = useMemo(() => {
@@ -46,12 +69,10 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
         if (!matchesDeck) return false;
       }
 
-      // 2. Disciplina
-      if (selectedSubjectId !== 'all') {
-        const matchesSubject = item.card.subject_id === selectedSubjectId ||
-          (Array.isArray(item.card.subject_ids) && item.card.subject_ids.includes(selectedSubjectId));
-        if (!matchesSubject) return false;
-      }
+      // 2. Disciplina e assunto
+      const curriculum = cardCurricula.get(item.card.id);
+      if (activeSubject && !activeSubject.ids.some(id => curriculum?.subjectIds.has(id))) return false;
+      if (activeTopic && !activeTopic.ids.some(id => curriculum?.topicIds.has(id))) return false;
 
       // 3. Tag
       if (selectedTag !== 'all' && !item.card.tags.includes(selectedTag)) return false;
@@ -83,19 +104,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
 
       return true;
     });
-  }, [cardsWithState, selectedDeckId, selectedSubjectId, selectedStatus, selectedTag, search]);
-
-  const deckMap = useMemo(() => {
-    const map = new Map<string, string>();
-    decks.forEach(d => map.set(d.id, d.name));
-    return map;
-  }, [decks]);
-
-  const subjectMap = useMemo(() => {
-    const map = new Map<string, string>();
-    subjects.forEach(s => map.set(s.id, s.name));
-    return map;
-  }, [subjects]);
+  }, [cardsWithState, cardCurricula, selectedDeckId, activeSubject, activeTopic, selectedStatus, selectedTag, search]);
 
   const getStateBadge = (state: State, isSuspended: boolean) => {
     if (isSuspended) {
@@ -144,7 +153,7 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {/* BARALHO */}
           <select
             value={selectedDeckId}
@@ -154,23 +163,37 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
             <option value="all">Todos os Baralhos</option>
             {decks.map(d => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {deckPaths.get(d.id)}
               </option>
             ))}
           </select>
 
           {/* DISCIPLINA */}
           <select
-            value={selectedSubjectId}
-            onChange={e => setSelectedSubjectId(e.target.value)}
+            aria-label="Filtrar por disciplina"
+            value={activeSubject?.key ?? ''}
+            onChange={e => {
+              setSubjectSelection(e.target.value);
+              setTopicSelection('');
+            }}
             className="p-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 outline-none"
           >
-            <option value="all">Todas as Disciplinas</option>
-            {subjects.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+            <option value="">Todas as Disciplinas</option>
+            {filterGroups.map(group => (
+              <option key={group.key} value={group.key}>
+                {group.name}
               </option>
             ))}
+          </select>
+
+          <select
+            aria-label="Filtrar por assunto"
+            value={activeTopic?.key ?? ''}
+            onChange={e => setTopicSelection(e.target.value)}
+            className="p-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 outline-none"
+          >
+            <option value="">Todos os Assuntos</option>
+            {topicOptions.map(topic => <option key={topic.key} value={topic.key}>{topic.name}</option>)}
           </select>
 
           {/* STATUS */}
@@ -219,12 +242,8 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
               const cardDecks = (item.card.deck_ids && item.card.deck_ids.length > 0)
                 ? item.card.deck_ids
                 : [item.card.deck_id];
-              const deckNames = cardDecks.map(id => deckMap.get(id)).filter(Boolean);
-
-              const cardSubjects = (item.card.subject_ids && item.card.subject_ids.length > 0)
-                ? item.card.subject_ids
-                : (item.card.subject_id ? [item.card.subject_id] : []);
-              const subjectNames = cardSubjects.map(id => subjectMap.get(id)).filter(Boolean);
+              const curriculum = cardCurricula.get(item.card.id);
+              const subjectGroups = groups.filter(group => group.ids.some(id => curriculum?.subjectIds.has(id)));
               const dueDate = new Date(item.scheduling.due_at).toLocaleDateString('pt-BR');
 
               return (
@@ -236,14 +255,14 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {getStateBadge(item.scheduling.state, item.card.is_suspended)}
-                      {deckNames.map(name => (
-                        <span key={name} className="text-[10px] font-black uppercase text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded">
-                          {name}
+                      {cardDecks.filter(id => deckPaths.has(id)).map(id => (
+                        <span key={id} className="text-[10px] font-black uppercase text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded">
+                          {deckPaths.get(id)}
                         </span>
                       ))}
-                      {subjectNames.map(name => (
-                        <span key={name} className="text-[10px] font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
-                          {name}
+                      {subjectGroups.map(group => (
+                        <span key={group.key} className="text-[10px] font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
+                          {group.name}
                         </span>
                       ))}
                       {item.card.card_type === 'cloze' && (
@@ -252,6 +271,12 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                         </span>
                       )}
                     </div>
+                    {groups.flatMap(group => group.topics.filter(topic => topic.ids.some(id => curriculum?.topicIds.has(id)))
+                      .map(topic => (
+                        <span key={JSON.stringify([group.key, topic.key])} title={group.name} className="mr-2 text-[10px] text-zinc-500">
+                          {topic.name}
+                        </span>
+                      )))}
 
                     <div
                       className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"

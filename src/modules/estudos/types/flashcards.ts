@@ -27,7 +27,9 @@ export interface FlashcardDeck {
   color?: string;
   concurso_id?: string | null;
   subject_id?: string | null;
+  subject_ids?: string[] | null;
   topic_id?: string | null;
+  topic_ids?: string[] | null;
   is_archived: boolean;
   created_at: string;
   updated_at: string;

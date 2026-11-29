@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Edit2, Trash2, BookOpen, Image as ImageIcon, X, GraduationCap, Palette, Check, Trophy, XCircle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, Edit2, Trash2, BookOpen, Image as ImageIcon, X, GraduationCap, Check, Trophy, XCircle, CheckCircle2 } from 'lucide-react';
 import { Concurso, PhaseWeighting, Subject, StudySession } from '../types';
 import ColorPickerPalette from '../components/ColorPickerPalette';
 import PhaseWeightsEditor from '../components/PhaseWeightsEditor';
@@ -487,7 +487,6 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                   title="Escolher cor"
                 >
                   <div className="w-4 h-4 rounded-full border border-black/10" style={{ backgroundColor: getColorHex(tempSubColor) }} />
-                  <Palette size={14} className="text-zinc-500" />
                 </button>
                 {showTempColorPicker && (
                   <div className="absolute right-0 top-12 z-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl p-4 w-72 animate-in zoom-in-95">
@@ -882,7 +881,6 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                           style={{ backgroundColor: getColorHex(sub.color) }}
                           title="Alterar cor da disciplina"
                         >
-                          <Palette size={11} className="text-white drop-shadow-sm opacity-80" />
                         </button>
                         {editingSubjectIndexForColor === idx && (
                           <div className="absolute left-0 top-9 z-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl p-4 w-72 animate-in zoom-in-95">
@@ -995,7 +993,6 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
                         title="Cor da nova disciplina"
                       >
                         <div className="w-4 h-4 rounded-full border border-black/10" style={{ backgroundColor: getColorHex(modalNewSubColor) }} />
-                        <Palette size={13} className="text-zinc-400" />
                       </button>
                       {showModalNewColorPicker && (
                         <div className="absolute right-0 bottom-12 z-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl p-4 w-72 animate-in zoom-in-95">

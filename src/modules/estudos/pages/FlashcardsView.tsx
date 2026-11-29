@@ -155,7 +155,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     loadData();
   };
 
-  // Salvar ou atualizar cartão no Supabase (suporta múltiplos baralhos e múltiplas disciplinas)
   const handleSaveCard = async (
     cardData: {
       id?: string;
@@ -166,10 +165,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       back: string;
       cloze_text?: string;
       tags: string[];
-      subject_id?: string;
-      subject_ids?: string[];
-      topic_id?: string;
-      topic_ids?: string[];
     },
     createAnother: boolean
   ) => {
@@ -178,36 +173,24 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         ? cardData.deck_ids
         : [cardData.deck_id];
 
-      const targetSubjectIds = cardData.subject_ids && cardData.subject_ids.length > 0
-        ? cardData.subject_ids
-        : (cardData.subject_id ? [cardData.subject_id] : []);
+      const changes = {
+        deck_id: targetDeckIds[0],
+        deck_ids: targetDeckIds,
+        card_type: cardData.card_type,
+        front: cardData.front,
+        back: cardData.back,
+        cloze_text: cardData.cloze_text || null,
+        tags: cardData.tags,
+      };
 
       if (cardData.id) {
-        await flashcardsApi.cards.update(cardData.id, {
-          deck_id: targetDeckIds[0],
-          deck_ids: targetDeckIds,
-          card_type: cardData.card_type,
-          front: cardData.front,
-          back: cardData.back,
-          cloze_text: cardData.cloze_text || null,
-          tags: cardData.tags || [],
-          subject_id: targetSubjectIds[0] || null,
-          subject_ids: targetSubjectIds,
-          topic_id: cardData.topic_id || null,
-        });
+        if (!await flashcardsApi.cards.update(cardData.id, changes)) {
+          throw new Error('Não foi possível salvar o cartão.');
+        }
       } else {
-        await flashcardsApi.cards.create({
-          deck_id: targetDeckIds[0],
-          deck_ids: targetDeckIds,
-          card_type: cardData.card_type,
-          front: cardData.front,
-          back: cardData.back,
-          cloze_text: cardData.cloze_text || null,
-          tags: cardData.tags || [],
-          subject_id: targetSubjectIds[0] || null,
-          subject_ids: targetSubjectIds,
-          topic_id: cardData.topic_id || null,
-        });
+        if ((await flashcardsApi.cards.create(changes)).length === 0) {
+          throw new Error('Não foi possível criar o cartão.');
+        }
       }
 
       if (!createAnother) {
@@ -229,14 +212,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
   // Criar baralho
   const handleCreateDeck = async (deckData: Partial<FlashcardDeck>) => {
-    await flashcardsApi.decks.create(deckData);
-    loadData();
+    if (!await flashcardsApi.decks.create(deckData)) throw new Error('Sessão indisponível.');
+    await loadData();
   };
 
   // Atualizar baralho
   const handleUpdateDeck = async (id: string, deckData: Partial<FlashcardDeck>) => {
-    await flashcardsApi.decks.update(id, deckData);
-    loadData();
+    if (!await flashcardsApi.decks.update(id, deckData)) throw new Error('Sessão indisponível.');
+    await loadData();
   };
 
   // Deletar baralho
@@ -374,7 +357,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       {subTab === 'baralhos' && (
         <FlashcardDeckManager
           decks={decks}
-          subjects={subjects}
+          subjects={allSubjects}
           reviewedToday={statsSummary.reviewedToday}
           studyTimeSecondsToday={statsSummary.reviewedToday * 12}
           onCreateDeck={handleCreateDeck}
@@ -392,6 +375,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           cardsWithState={cardsWithState}
           decks={decks}
           subjects={subjects}
+          allSubjects={allSubjects}
           initialSubjectId={initialSubjectId}
           onToggleSuspend={handleToggleSuspend}
           onDeleteCard={handleDeleteCard}
@@ -412,7 +396,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         <FlashcardEditor
           key={editingCard ? editingCard.card.id : 'new-card'}
           decks={decks}
-          subjects={subjects}
           editingCard={editingCard}
           onSave={handleSaveCard}
           onClose={() => {

@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { FlashcardDeck } from '../../types/flashcards';
 import { Subject } from '../../types';
 import { ColorPickerPalette } from '../ColorPickerPalette';
 import { getColorHex } from '../../utils/colors';
+import { getCurriculumGroups, getDeckLineage, getDeckSubjectIds } from '../../utils/flashcardCurriculum';
 import { RichTextToolbar } from './RichTextToolbar';
 import { ConfirmModal } from '../../../../components/ConfirmModal';
 import { showToast } from '../../../../components/Toast';
@@ -39,18 +40,29 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [parentId, setParentId] = useState<string>('');
-  const [subjectId, setSubjectId] = useState<string>('');
+  const [subjectIds, setSubjectIds] = useState<string[]>([]);
+  const [topicIds, setTopicIds] = useState<string[]>([]);
+  const [linksChanged, setLinksChanged] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const [color, setColor] = useState('#3b82f6');
   const [activeMenuDeckId, setActiveMenuDeckId] = useState<string | null>(null);
   const [deckToDelete, setDeckToDelete] = useState<FlashcardDeck | null>(null);
   const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const deckMap = useMemo(() => new Map(decks.map(deck => [deck.id, deck])), [decks]);
+  const groups = useMemo(() => getCurriculumGroups(subjects), [subjects]);
+  const inheritedIds = getDeckSubjectIds(getDeckLineage(parentId, deckMap)) ?? [];
+  const inheritedGroups = groups.filter(group => group.ids.some(id => inheritedIds.includes(id)));
 
   const handleOpenCreate = (parentDeckId?: string) => {
     setEditingDeck(null);
     setName('');
     setDescription('');
     setParentId(parentDeckId || '');
-    setSubjectId('');
+    setSubjectIds([]);
+    setTopicIds([]);
+    setLinksChanged(false);
+    setSaveError('');
     setColor('#3b82f6');
     setActiveMenuDeckId(null);
     setShowModal(true);
@@ -61,7 +73,10 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
     setName(deck.name);
     setDescription(deck.description || '');
     setParentId(deck.parent_id || '');
-    setSubjectId(deck.subject_id || '');
+    setSubjectIds(deck.subject_ids ?? (deck.subject_id ? [deck.subject_id] : []));
+    setTopicIds(deck.topic_ids ?? (deck.topic_id ? [deck.topic_id] : []));
+    setLinksChanged(false);
+    setSaveError('');
     setColor(deck.color || '#3b82f6');
     setActiveMenuDeckId(null);
     setShowModal(true);
@@ -69,26 +84,58 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || isSaving) return;
 
-    if (editingDeck) {
-      await onUpdateDeck(editingDeck.id, {
-        name: name.trim(),
-        description: description.trim() || undefined,
-        parent_id: parentId || null,
-        subject_id: subjectId || null,
-        color
-      });
-    } else {
-      await onCreateDeck({
-        name: name.trim(),
-        description: description.trim() || undefined,
-        parent_id: parentId || null,
-        subject_id: subjectId || null,
-        color
-      });
+    const changes: Partial<FlashcardDeck> = {
+      name: name.trim(),
+      description: description.trim(),
+      parent_id: parentId || null,
+      color,
+    };
+    if (linksChanged || (editingDeck && (editingDeck.parent_id || '') !== parentId)) {
+      if (parentId) {
+        changes.topic_ids = inheritedGroups
+          .flatMap(group => group.topics)
+          .filter(topic => topic.ids.some(id => topicIds.includes(id)))
+          .flatMap(topic => topic.ids);
+        changes.topic_id = changes.topic_ids[0] ?? null;
+        if (editingDeck && !editingDeck.parent_id) {
+          changes.subject_ids = [];
+          changes.subject_id = null;
+        }
+      } else {
+        changes.subject_ids = groups
+          .filter(group => group.ids.some(id => subjectIds.includes(id)))
+          .flatMap(group => group.ids);
+        changes.subject_id = changes.subject_ids[0] ?? null;
+        if (editingDeck?.parent_id) {
+          changes.topic_ids = [];
+          changes.topic_id = null;
+        }
+      }
     }
-    setShowModal(false);
+
+    setIsSaving(true);
+    setSaveError('');
+    try {
+      if (editingDeck) await onUpdateDeck(editingDeck.id, changes);
+      else await onCreateDeck(changes);
+      setShowModal(false);
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      setSaveError(code === 'PGRST204' || code === '42703'
+        ? 'A atualização dos vínculos de flashcards precisa ser aplicada no Supabase.'
+        : 'Não foi possível salvar o baralho. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const toggleGroup = (ids: string[], update: React.Dispatch<React.SetStateAction<string[]>>) => {
+    setLinksChanged(true);
+    update(current => ids.some(id => current.includes(id))
+      ? current.filter(id => !ids.includes(id))
+      : [...current, ...ids]);
   };
 
   // Separar baralhos raízes e sub-baralhos
@@ -115,7 +162,8 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
     const reviewCount = deck.due_count ?? 0;
 
     // Cor definida pelo usuário (com fallback para a disciplina)
-    const linkedSubject = subjects.find(s => s.id === deck.subject_id);
+    const linkedIds = getDeckSubjectIds(getDeckLineage(deck.id, deckMap));
+    const linkedSubject = subjects.find(subject => linkedIds?.includes(subject.id));
     const deckColor = deck.color || (linkedSubject?.color ? getColorHex(linkedSubject.color) : '#3b82f6');
 
     return (
@@ -308,6 +356,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
 
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => setShowModal(false)}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-sm font-bold"
               >
@@ -331,32 +380,6 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
                 />
               </div>
 
-              {/* VINCULAÇÃO COM DISCIPLINA */}
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1 block">
-                  Disciplina Vinculada (Opcional)
-                </label>
-                <select
-                  value={subjectId}
-                  onChange={e => {
-                    const selId = e.target.value;
-                    setSubjectId(selId);
-                    const sub = subjects.find(s => s.id === selId);
-                    if (sub?.color) {
-                      setColor(getColorHex(sub.color));
-                    }
-                  }}
-                  className="w-full p-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 outline-none"
-                >
-                  <option value="">Nenhuma disciplina vinculada</option>
-                  {subjects.map(s => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               {/* SUB-BARALHO / HIERARQUIA */}
               <div>
                 <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1 block">
@@ -369,7 +392,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
                 >
                   <option value="">Nenhum (Baralho Principal)</option>
                   {decks
-                    .filter(d => !editingDeck || d.id !== editingDeck.id)
+                    .filter(d => !editingDeck || !getDeckLineage(d.id, deckMap).some(ancestor => ancestor.id === editingDeck.id))
                     .map(d => (
                       <option key={d.id} value={d.id}>
                         {d.name}
@@ -377,6 +400,38 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
                     ))}
                 </select>
               </div>
+
+              <fieldset>
+                <legend className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1">
+                  {parentId ? 'Assuntos vinculados (opcional)' : 'Disciplinas vinculadas (opcional)'}
+                </legend>
+                <div className="max-h-48 overflow-y-auto space-y-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-2.5 text-xs">
+                  {parentId ? (
+                    inheritedGroups.some(group => group.topics.length > 0) ? inheritedGroups.map(group => group.topics.length > 0 && (
+                      <div key={group.key} role="group" aria-label={group.name} className="space-y-1">
+                        <p className="font-semibold">{group.name}</p>
+                        {group.topics.map(topic => (
+                          <label key={topic.key} className="flex items-center gap-2 pl-2 cursor-pointer">
+                            <input type="checkbox" checked={topic.ids.some(id => topicIds.includes(id))}
+                              onChange={() => toggleGroup(topic.ids, setTopicIds)} />
+                            {topic.name}
+                          </label>
+                        ))}
+                      </div>
+                    )) : (
+                      <p className="text-zinc-500">
+                        {inheritedGroups.length ? 'As disciplinas deste baralho ainda não têm assuntos cadastrados.' : 'Vincule as disciplinas no baralho principal para selecionar assuntos.'}
+                      </p>
+                    )
+                  ) : groups.length > 0 ? groups.map(group => (
+                    <label key={group.key} className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={group.ids.some(id => subjectIds.includes(id))}
+                        onChange={() => toggleGroup(group.ids, setSubjectIds)} />
+                      {group.name}
+                    </label>
+                  )) : <p className="text-zinc-500">Nenhuma disciplina cadastrada.</p>}
+                </div>
+              </fieldset>
 
               {/* DESCRIÇÃO COM EDITOR RICO */}
               <div className="space-y-1.5">
@@ -407,9 +462,11 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
                 />
               </div>
 
+              {saveError && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{saveError}</p>}
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
                 <button
                   type="button"
+                  disabled={isSaving}
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 text-zinc-600 dark:text-zinc-400 font-bold uppercase text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl cursor-pointer"
                 >
@@ -417,9 +474,10 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-bold uppercase text-xs rounded-xl shadow-md cursor-pointer"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-bold uppercase text-xs rounded-xl shadow-md cursor-pointer disabled:opacity-50"
                 >
-                  {editingDeck ? 'Salvar Baralho' : 'Criar Baralho'}
+                  {isSaving ? 'Salvando…' : editingDeck ? 'Salvar Baralho' : 'Criar Baralho'}
                 </button>
               </div>
             </form>

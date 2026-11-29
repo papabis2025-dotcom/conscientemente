@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { commitScheduleGeneration, createSaveQueue, createScheduledStudyCourseResolver, isAutomaticReview, isCourseScheduleEnabled, isCurrentScheduleGeneration, isGeneratedScheduleStudy, isPendingGeneratedStudy, isScheduledStudyVisible, isScheduledStudyWithinExamDate, isWithinExamDate, mergeCourseSchedulePreferences, readStoredArray } from '../utils/persistence';
 import { calculatePhaseWeights } from '../utils/phaseWeights';
 import { parseNotesGroup } from '../utils/studyNotes';
+import { COURSE_REVIEW_PREFS_KEY, getCourseReviewPreferences, mergeCourseReviewPreferencesMaps } from '../utils/reviewPreferences';
 
 const getDeterministicSessionId = (simId: string, subjectId: string): string => {
     if (simId.length < 36 || subjectId.length < 36) {
@@ -426,15 +427,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         }
     }, []);
 
-    const syncPlannedReviewsDb = useCallback(async (allSess: StudySession[], allSchedule: ScheduledStudy[], allConcursos: Concurso[], forceRecalculate: boolean = false, publish = true) => {
-        let customReviewDays = [7, 30, 90, 15, 45];
-        try {
-            const saved = localStorage.getItem('estudos_custom_review_days');
-            if (saved) customReviewDays = JSON.parse(saved);
-        } catch (e) {
-            console.error('Error reading custom review days:', e);
-        }
-
+    const syncPlannedReviewsDb = useCallback(async (allSess: StudySession[], allSchedule: ScheduledStudy[], allConcursos: Concurso[], forceRecalculate: boolean | string = false, publish = true) => {
         let disabledReviewsMap: Record<string, boolean> = {};
         try {
             const rawMap = localStorage.getItem('estudos_disabled_reviews_map');
@@ -447,6 +440,7 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         const expectedReviews: ScheduledStudy[] = [];
 
         allConcursos.forEach(concurso => {
+            const { days: customReviewDays } = getCourseReviewPreferences(localStorage, concurso.id);
             const isReviewsDisabled = !!disabledReviewsMap[concurso.id] || localStorage.getItem(`estudos_disabled_reviews_${concurso.id}`) === 'true';
             if (isReviewsDisabled) {
                 disabledConcursoIds.add(concurso.id);
@@ -598,9 +592,11 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         // 3. Ao recalcular/atualizar revisões (forceRecalculate === true):
         // Excluir revisões planejadas que não constem mais nas revisões esperadas (ex: intervalos de dias alterados ou reduzidos)
         if (forceRecalculate) {
+            const resolveConcursoId = createScheduledStudyCourseResolver(allConcursos);
             allSchedule.forEach(s => {
                 const isReview = isAutomaticReview(s);
-                if (isReview && s.status !== 'realizado') {
+                const withinScope = forceRecalculate === true || resolveConcursoId(s) === forceRecalculate;
+                if (withinScope && isReview && s.status !== 'realizado') {
                     if (!expectedIds.has(s.id)) {
                         uniqueToDeleteMap.set(s.id, s);
                     }
@@ -734,13 +730,14 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
         return combined;
     }, [getActivityTag]);
 
-    const syncPlannedReviews = useCallback(async (forceRecalculate: boolean = false) => {
+    const syncPlannedReviews = useCallback(async (forceRecalculate: boolean | string = false) => {
         await syncPlannedReviewsDb(sessions, scheduledStudies, concursos, forceRecalculate);
     }, [sessions, scheduledStudies, concursos, syncPlannedReviewsDb]);
 
     useEffect(() => {
-        const handleReviewsToggle = () => {
-            syncPlannedReviews();
+        const handleReviewsToggle = (event: Event) => {
+            const courseId = (event as CustomEvent<{ courseId?: string }>).detail?.courseId;
+            void syncPlannedReviews(courseId || false);
         };
         window.addEventListener('local-reviews-toggled', handleReviewsToggle);
         return () => window.removeEventListener('local-reviews-toggled', handleReviewsToggle);
@@ -769,6 +766,10 @@ export const useAppData = (externalTheme?: 'light' | 'dark', externalToggleTheme
 
             // Apply cloud user preferences before processing schedule and planned reviews
             if (userSettings) {
+                if (userSettings[COURSE_REVIEW_PREFS_KEY]) {
+                    const prefs = mergeCourseReviewPreferencesMaps(localStorage.getItem(COURSE_REVIEW_PREFS_KEY), userSettings[COURSE_REVIEW_PREFS_KEY]);
+                    localStorage.setItem(COURSE_REVIEW_PREFS_KEY, JSON.stringify(prefs));
+                }
                 // Sync customReviewDays: se vier da nuvem, adota na íntegra localmente
                 if (userSettings.customReviewDays && Array.isArray(userSettings.customReviewDays) && userSettings.customReviewDays.length > 0) {
                     const cloudStr = JSON.stringify(userSettings.customReviewDays);

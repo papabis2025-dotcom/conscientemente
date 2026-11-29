@@ -513,7 +513,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           dy={10}
           textAnchor="middle"
           fontSize={10}
-          fontWeight={600}
+          fontWeight={'var(--font-weight-semibold)'}
           fill={chartTextColor}
           style={{ cursor: 'help' }}
         >
@@ -1276,7 +1276,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
-                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 600, fill: chartTextColor }} />
+                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'var(--font-weight-semibold)', fill: chartTextColor }} />
                       <YAxis width={30} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTextColor }} />
                       <Tooltip contentStyle={{ fontSize: '11px', borderRadius: '12px', border: 'none', backgroundColor: isDarkMode ? '#0f172a' : '#fff', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }} formatter={(val: any) => `${val}h`} />
                       <Area type="monotone" dataKey="h" stroke="#3b82f6" fill="url(#colorH)" strokeWidth={3}>
@@ -1286,7 +1286,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           offset={8}
                           formatter={(val: any) => (Number(val) > 0 ? `${val}h` : '')}
                           fill={isDarkMode ? '#93c5fd' : '#2563eb'}
-                          style={{ fontSize: '10px', fontWeight: 'bold' }}
+                          style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
                         />
                       </Area>
                     </AreaChart>
@@ -1303,7 +1303,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
-                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 600, fill: chartTextColor }} />
+                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'var(--font-weight-semibold)', fill: chartTextColor }} />
                       <YAxis width={30} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTextColor }} />
                       <Tooltip contentStyle={{ fontSize: '11px', borderRadius: '12px', border: 'none', backgroundColor: isDarkMode ? '#0f172a' : '#fff', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }} formatter={(val: any) => `${val} q`} />
                       <Area type="monotone" dataKey="q" stroke="#a855f7" fill="url(#colorQ)" strokeWidth={3}>
@@ -1313,7 +1313,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           offset={8}
                           formatter={(val: any) => (Number(val) > 0 ? `${val}` : '')}
                           fill={isDarkMode ? '#c084fc' : '#7e22ce'}
-                          style={{ fontSize: '10px', fontWeight: 'bold' }}
+                          style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
                         />
                       </Area>
                     </AreaChart>
@@ -1330,7 +1330,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
-                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 600, fill: chartTextColor }} />
+                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'var(--font-weight-semibold)', fill: chartTextColor }} />
                       <YAxis width={30} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTextColor }} domain={[0, 100]} />
                       <Tooltip contentStyle={{ fontSize: '11px', borderRadius: '12px', border: 'none', backgroundColor: isDarkMode ? '#0f172a' : '#fff', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }} formatter={(val: any) => `${val}%`} />
                       <Area type="monotone" dataKey="acc" stroke="#10b981" fill="url(#colorAcc)" strokeWidth={3}>
@@ -1344,7 +1344,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                             return Number(val) > 0 ? `${val}%` : '';
                           }}
                           fill={isDarkMode ? '#6ee7b7' : '#059669'}
-                          style={{ fontSize: '10px', fontWeight: 'bold' }}
+                          style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
                         />
                       </Area>
                     </AreaChart>
@@ -1543,7 +1543,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                                 y={y - 6}
                                 fill={isDarkMode ? '#94a3b8' : '#64748b'}
                                 textAnchor="middle"
-                                style={{ fontSize: '10px', fontWeight: 'bold' }}
+                                style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
                               >
                                 {`${entry.correct}/${entry.done}`}
                               </text>
@@ -1572,7 +1572,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           offset={5}
                           formatter={(val: number) => `${val}h`}
                           fill={isDarkMode ? '#94a3b8' : '#64748b'}
-                          style={{ fontSize: '11px', fontWeight: 'bold' }}
+                          style={{ fontSize: '11px', fontWeight: 'var(--font-weight-bold)' }}
                         />
                       </Bar>
                     </BarChart>
@@ -1598,7 +1598,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           offset={5}
                           formatter={(val: number) => `${val}%`}
                           fill={isDarkMode ? '#94a3b8' : '#64748b'}
-                          style={{ fontSize: '11px', fontWeight: 'bold' }}
+                          style={{ fontSize: '11px', fontWeight: 'var(--font-weight-bold)' }}
                         />
                       </Bar>
                     </BarChart>

@@ -447,13 +447,13 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f4625" />
                 <XAxis
                   dataKey="dateShort"
-                  tick={{ fontSize: 10, fill: '#71717a', fontWeight: 700 }}
+                  tick={{ fontSize: 10, fill: '#71717a', fontWeight: 'var(--font-weight-bold)' }}
                   axisLine={{ stroke: '#3f3f4625' }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fontSize: 10, fill: '#71717a', fontWeight: 700 }}
+                  tick={{ fontSize: 10, fill: '#71717a', fontWeight: 'var(--font-weight-bold)' }}
                   unit="%"
                   axisLine={false}
                   tickLine={false}

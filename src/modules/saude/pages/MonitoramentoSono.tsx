@@ -367,10 +367,10 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                         <XAxis dataKey="name" tickLine={false} tick={{ fontSize: 10, fill: '#888' }} />
                         <YAxis tickLine={false} tick={{ fontSize: 10, fill: '#888' }} unit="h" />
                         <Tooltip
-                          contentStyle={{ borderRadius: '12px', border: 'none', fontSize: '11px', fontWeight: 'bold', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                          contentStyle={{ borderRadius: '12px', border: 'none', fontSize: '11px', fontWeight: 'var(--font-weight-bold)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                           formatter={(value: any) => [`${value}h`, '']}
                         />
-                        <Legend iconType="circle" wrapperStyle={{ fontSize: 10, fontWeight: 'bold', paddingTop: 5 }} />
+                        <Legend iconType="circle" wrapperStyle={{ fontSize: 10, fontWeight: 'var(--font-weight-bold)', paddingTop: 5 }} />
                         <Bar dataKey="Profundo (h)" stackId="sleep" fill="#4338ca" />
                         <Bar dataKey="REM (h)" stackId="sleep" fill="#a855f7" />
                         <Bar dataKey="Leve (h)" stackId="sleep" fill="#0ea5e9" />

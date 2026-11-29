@@ -25,10 +25,10 @@ const renderCustomLabel = ({ cx, cy, midAngle, outerRadius, name, value, percent
     <g>
       <line x1={mx} y1={my} x2={ex} y2={ey} stroke="#a1a1aa" strokeWidth={1} />
       <circle cx={ex} cy={ey} r={2} fill="#a1a1aa" />
-      <text x={ex + (cos >= 0 ? 4 : -4)} y={ey - 4} textAnchor={textAnchor} fill="currentColor" fontSize={9} fontWeight={700} className="fill-zinc-700 dark:fill-zinc-300">
+      <text x={ex + (cos >= 0 ? 4 : -4)} y={ey - 4} textAnchor={textAnchor} fill="currentColor" fontSize={9} fontWeight={'var(--font-weight-bold)'} className="fill-zinc-700 dark:fill-zinc-300">
         {shortName}
       </text>
-      <text x={ex + (cos >= 0 ? 4 : -4)} y={ey + 7} textAnchor={textAnchor} fill="currentColor" fontSize={9} fontWeight={600} className="fill-zinc-500 dark:fill-zinc-400">
+      <text x={ex + (cos >= 0 ? 4 : -4)} y={ey + 7} textAnchor={textAnchor} fill="currentColor" fontSize={9} fontWeight={'var(--font-weight-semibold)'} className="fill-zinc-500 dark:fill-zinc-400">
         {formatCurrencyFn(value)}
       </text>
     </g>

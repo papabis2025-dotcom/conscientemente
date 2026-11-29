@@ -293,12 +293,12 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                 dataKey="name"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'var(--font-weight-bold)' }}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'var(--font-weight-bold)' }}
                 tickFormatter={(value) => `R$ ${value}`}
               />
               <Tooltip
@@ -310,7 +310,7 @@ const ResumoAnual: React.FC<ResumoAnualProps> = ({
                   color: '#fff',
                   boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.3)',
                   fontSize: '11px',
-                  fontWeight: 'bold'
+                  fontWeight: 'var(--font-weight-bold)'
                 }}
               />
               <Bar dataKey="Entradas" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={32} />

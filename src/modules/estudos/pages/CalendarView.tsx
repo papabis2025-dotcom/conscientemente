@@ -6,6 +6,7 @@ import { exportToPdf } from '../utils/exportUtils';
 import type { AgendaTarget } from '../../../hooks/useAgendaTarget';
 import { parseLocalDate } from '../../../utils/dateUtils';
 import { parseNotesGroup } from '../utils/studyNotes';
+import { useFlashcardsDueToday } from '../hooks/useFlashcardsDueToday';
 
 interface CalendarViewProps {
   agendaTarget?: AgendaTarget | null;
@@ -21,6 +22,7 @@ interface CalendarViewProps {
   onToggleStatus?: (idOrIds: string | string[]) => void;
   onUpdateScheduledStudy: (id: string, updates: Partial<ScheduledStudy>) => void;
   onSyncReviews?: (forceRecalculate?: boolean) => Promise<void>;
+  onOpenFlashcards: () => void;
 }
 
 type ViewMode = 'semanal' | 'mensal' | 'anual' | 'lista';
@@ -39,8 +41,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   onToggleStatus,
   onUpdateScheduledStudy,
   onSyncReviews,
+  onOpenFlashcards,
   agendaTarget
 }) => {
+  const flashcardsDue = useFlashcardsDueToday();
   const [currentDate, setCurrentDate] = useState(() => agendaTarget ? parseLocalDate(agendaTarget.date) : new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('mensal');
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -1214,8 +1218,16 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-10">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-1">
-
-
+        {flashcardsDue && (
+          <button type="button" onClick={onOpenFlashcards}
+            className="flex shrink-0 items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 dark:hover:bg-indigo-900/60">
+            <Layers size={15} aria-hidden="true" />
+            <span>Flashcards para revisar hoje</span>
+            <span className="rounded-lg bg-white px-2 py-0.5 font-black tabular-nums dark:bg-zinc-900">
+              {flashcardsDue.count.toLocaleString('pt-BR')}
+            </span>
+          </button>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           {onSyncReviews && (
             <button

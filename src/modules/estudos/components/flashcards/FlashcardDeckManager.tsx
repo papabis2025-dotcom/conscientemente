@@ -17,10 +17,11 @@ interface FlashcardDeckManagerProps {
   onUpdateDeck: (id: string, deckData: Partial<FlashcardDeck>) => Promise<void>;
   onDeleteDeck: (id: string) => Promise<void>;
   onStudyDeck: (deckId: string, deckName: string) => void;
-  onOpenSettings?: () => void;
   onStartGeneralReview?: () => void;
   totalDueCount?: number;
 }
+
+const countsClass = 'grid shrink-0 grid-cols-[repeat(4,2.5rem)_1.5rem] items-center text-center sm:grid-cols-[repeat(4,4.75rem)_1.5rem]';
 
 export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   decks,
@@ -31,7 +32,6 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   onUpdateDeck,
   onDeleteDeck,
   onStudyDeck,
-  onOpenSettings,
   onStartGeneralReview,
   totalDueCount = 0
 }) => {
@@ -188,10 +188,10 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
           </div>
 
           {/* COLUNAS ANKI: NOVO, APRENDER, REVISAR */}
-          <div className="flex items-center gap-6 sm:gap-10 shrink-0 font-semibold text-xs font-mono">
+          <div className={`${countsClass} text-xs font-semibold tabular-nums`}>
             {/* NOVO (AZUL) */}
             <span
-              className={`w-8 text-right ${
+              className={`${
                 newCount > 0
                   ? 'text-blue-500 dark:text-blue-400 font-bold'
                   : 'text-zinc-400 dark:text-zinc-600'
@@ -202,7 +202,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
 
             {/* APRENDER (VERMELHO / LARANJA) */}
             <span
-              className={`w-8 text-right ${
+              className={`${
                 learningCount > 0
                   ? 'text-rose-500 dark:text-rose-400 font-bold'
                   : 'text-zinc-400 dark:text-zinc-600'
@@ -213,7 +213,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
 
             {/* REVISAR (VERDE) */}
             <span
-              className={`w-8 text-right ${
+              className={`${
                 reviewCount > 0
                   ? 'text-emerald-500 dark:text-emerald-400 font-bold'
                   : 'text-zinc-400 dark:text-zinc-600'
@@ -224,7 +224,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
 
             {/* TOTAL DE CARTÕES */}
             <span
-              className="w-10 text-right text-zinc-700 dark:text-zinc-300 font-bold"
+              className="text-zinc-700 dark:text-zinc-300 font-bold"
               title={`Total de cartões neste baralho: ${deck.card_count ?? 0}`}
             >
               {deck.card_count ?? 0}
@@ -280,17 +280,17 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   };
 
   return (
-    <div className="max-w-3xl mx-auto w-full space-y-6 pt-2 pb-8">
+    <div className="w-full space-y-4 pb-8">
       {/* TABELA PRINCIPAL ESTILO ANKI */}
-      <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl shadow-sm p-4 sm:p-6 space-y-1">
+      <div className="space-y-1 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-4">
         {/* CABEÇALHO DA TABELA */}
         <div className="flex items-center justify-between pb-3 mb-1 border-b border-zinc-200/80 dark:border-zinc-800/80 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200">
           <span className="flex-1">Baralho</span>
-          <div className="flex items-center gap-6 sm:gap-10 shrink-0 pr-8">
-            <span className="w-8 text-right text-blue-500 dark:text-blue-400" title="Novos cartões hoje">Novo</span>
-            <span className="w-8 text-right text-rose-500 dark:text-rose-400" title="Em aprendizagem hoje">Aprender</span>
-            <span className="w-8 text-right text-emerald-500 dark:text-emerald-400" title="Revisões pendentes hoje">Revisar</span>
-            <span className="w-10 text-right text-zinc-700 dark:text-zinc-300 font-bold" title="Quantidade total de cartões no baralho">Total</span>
+          <div className={`${countsClass} text-[10px] sm:text-xs`}>
+            <span className="text-blue-600 dark:text-blue-400" title="Novos cartões hoje">Novo</span>
+            <span className="text-rose-600 dark:text-rose-400" title="Em aprendizagem hoje">Aprender</span>
+            <span className="text-emerald-600 dark:text-emerald-400" title="Revisões pendentes hoje">Revisar</span>
+            <span className="font-bold text-zinc-700 dark:text-zinc-300" title="Quantidade total de cartões no baralho">Total</span>
           </div>
         </div>
 
@@ -320,16 +320,6 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
         >
           Criar Baralho
         </button>
-
-        {onOpenSettings && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="px-5 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-all shadow-xs cursor-pointer border border-zinc-200/60 dark:border-zinc-700/60"
-          >
-            Opções FSRS
-          </button>
-        )}
 
         {totalDueCount > 0 && onStartGeneralReview && (
           <button

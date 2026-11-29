@@ -6,6 +6,8 @@ import { createScheduledStudyCourseResolver, getPendingAgendaStudies, isCourseSc
 import { parseNotesGroup } from '../modules/estudos/utils/studyNotes';
 import { getLocalDateString } from '../utils/dateUtils';
 import { openAgendaTarget } from '../hooks/useAgendaTarget';
+import { useFlashcardsDueToday } from '../modules/estudos/hooks/useFlashcardsDueToday';
+import { Layers } from 'lucide-react';
 import { LogOut, Sun, ArrowUpRight, Lock, BookOpen, Wallet, ListTodo, Brain, ChevronRight, ChevronLeft, Sliders, Activity, TrendingUp, Settings, User, HeartPulse, Bell, Trash2, Check, Calendar, CheckCircle2, StickyNote, Flame, Clock, DollarSign, Database, Cloud, AlertTriangle, FileText, CalendarDays, Menu, Trophy, AlertCircle, Eye, EyeOff, Target } from 'lucide-react';
 import { api } from '../modules/estudos/services/api';
 import { supabase } from '../modules/estudos/services/supabase';
@@ -252,6 +254,7 @@ const HubHome: React.FC<HubHomeProps> = ({
   const [calendarCollapsed, setCalendarCollapsed] = useState(() => {
     return localStorage.getItem('cn_calendar_collapsed') === 'true';
   });
+  const flashcardsDue = useFlashcardsDueToday(isCalendarVisible && !calendarCollapsed);
   const [calendarMonth, setCalendarMonth] = useState(new Date());
   const [calendarEvents, setCalendarEvents] = useState<{
     tasks: any[];
@@ -266,6 +269,7 @@ const HubHome: React.FC<HubHomeProps> = ({
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   });
+  const selectedFlashcardsDue = flashcardsDue?.date === selectedCalendarDate ? flashcardsDue.count : 0;
   const [hasPastPendingEvents, setHasPastPendingEvents] = useState(false);
   const changeAgendaMonth = (offset: number) => {
     const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
@@ -1602,6 +1606,9 @@ const HubHome: React.FC<HubHomeProps> = ({
                                 
                                 {/* Bolas elegantes indicadoras sob o dia */}
                                 <div className="flex gap-1 mt-1 shrink-0 flex-wrap justify-center max-w-full">
+                                  {flashcardsDue?.date === dateStr && flashcardsDue.count > 0 && (
+                                    <span className="size-2 shrink-0 rounded-full bg-indigo-500" title="Flashcards para revisar" />
+                                  )}
                                   {dayStudies.map((s, idx) => {
                                     const isAtrasado = dateStr < todayStr;
                                     return (
@@ -1698,7 +1705,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                             const dayWorkouts = calendarEvents.workouts.filter(w => w.date === selectedCalendarDate);
                             const dayFinances = calendarEvents.finances.filter(f => f.date === selectedCalendarDate);
                             return dayExams.length + dayTasks.length + dayStudies.length + dayWorkouts.length + dayFinances.length +
-                              selectedNotes.length;
+                              selectedNotes.length + Number(selectedFlashcardsDue > 0);
                           })()} itens
                         </span>
                       </div>
@@ -1731,7 +1738,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                           const dayFinances = calendarEvents.finances.filter(f => f.date === selectedCalendarDate);
 
                           const totalCount = dayExams.length + dayTasks.length + dayStudies.length + dayWorkouts.length + dayFinances.length +
-                            selectedNotes.length;
+                            selectedNotes.length + Number(selectedFlashcardsDue > 0);
 
                           if (totalCount === 0) {
                             return (
@@ -1745,6 +1752,19 @@ const HubHome: React.FC<HubHomeProps> = ({
 
                           return (
                             <>
+                               {selectedFlashcardsDue > 0 && (
+                                 <button type="button"
+                                   onClick={() => openAgendaTarget('estudos', { date: selectedCalendarDate, studyTab: 'flashcards' })}
+                                   className="flex w-full items-center gap-2.5 rounded-xl border-2 border-indigo-500/50 bg-indigo-500/15 p-2.5 text-left text-indigo-950 transition-colors hover:bg-indigo-500/25 dark:border-indigo-400/60 dark:text-white">
+                                   <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                                     <Layers size={16} aria-hidden="true" />
+                                   </span>
+                                   <span className="flex-1 text-xs font-bold">Flashcards para revisar hoje</span>
+                                   <span className="rounded-lg bg-white/80 px-2.5 py-1 text-xs font-black tabular-nums dark:bg-zinc-900/70">
+                                     {selectedFlashcardsDue.toLocaleString('pt-BR')}
+                                   </span>
+                                 </button>
+                               )}
                                {/* Prova de Concurso (Destaque em Roxo) */}
                                {dayExams.map(exam => (
                                  <button type="button"

@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Subject, Concurso } from '../types';
+import { Plus, RefreshCw, Settings2 } from 'lucide-react';
+import { Subject } from '../types';
 import {
   FlashcardDeck,
   CardWithState,
-  FlashcardType,
   FlashcardSettings,
   FlashcardSessionSummary
 } from '../types/flashcards';
 import { flashcardsApi } from '../services/flashcards/api';
 import { FlashcardReviewSession } from '../components/flashcards/FlashcardReviewSession';
 import { FlashcardEditor } from '../components/flashcards/FlashcardEditor';
+import type { FlashcardDraft } from '../components/flashcards/FlashcardEditor';
 import { FlashcardDeckManager } from '../components/flashcards/FlashcardDeckManager';
 import { FlashcardBrowser } from '../components/flashcards/FlashcardBrowser';
 import { FlashcardStats } from '../components/flashcards/FlashcardStats';
@@ -18,20 +19,16 @@ import { FlashcardSettingsModal } from '../components/flashcards/FlashcardSettin
 interface FlashcardsViewProps {
   subjects: Subject[];
   allSubjects: Subject[];
-  activeConcurso?: Concurso;
-  selectedConcursoId?: string | 'all';
-  theme?: 'light' | 'dark';
   initialSubjectId?: string;
 }
 
 type FlashcardSubTab = 'baralhos' | 'todos' | 'stats';
 
+const actionClass = 'inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors disabled:opacity-50';
+
 export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   subjects,
   allSubjects,
-  activeConcurso,
-  selectedConcursoId,
-  theme,
   initialSubjectId
 }) => {
   const [subTab, setSubTab] = useState<FlashcardSubTab>(initialSubjectId ? 'todos' : 'baralhos');
@@ -48,11 +45,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
   const [isLoading, setIsLoading] = useState(true);
   const [isReviewing, setIsReviewing] = useState(false);
-  const [reviewDeckId, setReviewDeckId] = useState<string | undefined>(undefined);
   const [reviewDeckName, setReviewDeckName] = useState<string>('Revisão Geral');
 
   const [showEditorModal, setShowEditorModal] = useState(false);
   const [editingCard, setEditingCard] = useState<CardWithState | null>(null);
+  const [lastDeckId, setLastDeckId] = useState<string>();
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settings, setSettings] = useState<FlashcardSettings>({
     new_cards_per_day: 20,
@@ -124,7 +121,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   // Iniciar revisão geral
   const handleStartGeneralReview = () => {
     if (dueQueue.length === 0) return;
-    setReviewDeckId(undefined);
     setReviewDeckName('Revisão Geral (Todos os Baralhos)');
     setIsReviewing(true);
   };
@@ -139,7 +135,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         return;
       }
       setDueQueue(res.dueCards);
-      setReviewDeckId(deckId);
       setReviewDeckName(deckName);
       setIsReviewing(true);
     } catch (e) {
@@ -155,53 +150,22 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     loadData();
   };
 
-  const handleSaveCard = async (
-    cardData: {
-      id?: string;
-      deck_id: string;
-      deck_ids?: string[];
-      card_type: FlashcardType;
-      front: string;
-      back: string;
-      cloze_text?: string;
-      tags: string[];
-    },
-    createAnother: boolean
-  ) => {
-    try {
-      const targetDeckIds = cardData.deck_ids && cardData.deck_ids.length > 0
-        ? cardData.deck_ids
-        : [cardData.deck_id];
-
-      const changes = {
-        deck_id: targetDeckIds[0],
-        deck_ids: targetDeckIds,
-        card_type: cardData.card_type,
-        front: cardData.front,
-        back: cardData.back,
-        cloze_text: cardData.cloze_text || null,
-        tags: cardData.tags,
-      };
-
-      if (cardData.id) {
-        if (!await flashcardsApi.cards.update(cardData.id, changes)) {
-          throw new Error('Não foi possível salvar o cartão.');
-        }
-      } else {
-        if ((await flashcardsApi.cards.create(changes)).length === 0) {
-          throw new Error('Não foi possível criar o cartão.');
-        }
-      }
-
-      if (!createAnother) {
-        setShowEditorModal(false);
-        setEditingCard(null);
-      }
-      await loadData();
-    } catch (err: any) {
-      console.error('Falha ao salvar/atualizar cartão:', err);
-      throw err;
+  const handleSaveCard = async ({ id, deck_ids, cloze_text, ...card }: FlashcardDraft) => {
+    let targetDeckIds = deck_ids.length ? deck_ids : decks.slice(0, 1).map(deck => deck.id);
+    if (!targetDeckIds.length) {
+      const defaultDeck = await flashcardsApi.decks.create({ name: 'Geral' });
+      if (!defaultDeck) throw new Error('Não foi possível criar o baralho Geral.');
+      setDecks(current => [...current, defaultDeck]);
+      targetDeckIds = [defaultDeck.id];
     }
+    const changes = { ...card, deck_id: targetDeckIds[0], deck_ids: targetDeckIds, cloze_text: cloze_text || null };
+    if (id) {
+      if (!await flashcardsApi.cards.update(id, changes)) throw new Error('Não foi possível salvar o cartão.');
+    } else {
+      if ((await flashcardsApi.cards.create(changes)).length === 0) throw new Error('Não foi possível criar o cartão.');
+      setLastDeckId(targetDeckIds[0]);
+    }
+    void loadData();
   };
 
   // Abrir editor para editar cartão existente
@@ -268,89 +232,41 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-300">
-      {/* HEADER SUPERIOR NO ESTILO MENU DO ANKI (SEM ÍCONES) */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-zinc-900 dark:text-white">
-              Flashcards
-            </h1>
-            <span className="text-[10px] font-mono font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-lg border border-indigo-200/50">
-              FSRS 4.5
-            </span>
-          </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Repetição espaçada moderna com retenção otimizada
-          </p>
-        </div>
-
-        {/* MENU SUPERIOR ANKI: Baralhos | Adicionar | Painel | Estatísticas | Sincronizar | Opções */}
-        <div className="flex items-center gap-1.5 p-1 bg-zinc-100/90 dark:bg-zinc-800/80 rounded-xl border border-zinc-200/60 dark:border-zinc-700/60 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setSubTab('baralhos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              subTab === 'baralhos'
-                ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            Baralhos
+      <header className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <h1 className="text-xl font-black uppercase tracking-tight text-zinc-900 dark:text-white sm:text-2xl">Flashcards</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowSettingsModal(true)}
+            className={`${actionClass} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800`}>
+            <Settings2 size={15} aria-hidden="true" /> Ajustes
           </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditingCard(null);
-              setShowEditorModal(true);
-            }}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-zinc-900/60 transition-all cursor-pointer"
-          >
-            Adicionar
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSubTab('todos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              subTab === 'todos'
-                ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            Painel ({cardsWithState.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSubTab('stats')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              subTab === 'stats'
-                ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            Estatísticas
-          </button>
-
-          <button
-            type="button"
-            onClick={() => loadData()}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-zinc-900/60 transition-all cursor-pointer"
-            title="Sincronizar dados"
-          >
-            Sincronizar
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowSettingsModal(true)}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-zinc-900/60 transition-all cursor-pointer"
-            title="Opções de Espaçamento e FSRS"
-          >
-            Opções
+          <button type="button" disabled={isLoading} onClick={() => {
+            setEditingCard(null);
+            setShowEditorModal(true);
+          }} className={`${actionClass} bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200`}>
+            <Plus size={16} aria-hidden="true" /> Adicionar flashcard
           </button>
         </div>
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <nav aria-label="Seções de flashcards"
+          className="flex flex-wrap gap-1 rounded-2xl border border-zinc-200 bg-white p-1 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          {([
+            ['baralhos', 'Baralhos'],
+            ['todos', `Painel (${cardsWithState.length})`],
+            ['stats', 'Estatísticas'],
+          ] as const).map(([tab, label]) => (
+            <button key={tab} type="button" aria-pressed={subTab === tab} onClick={() => setSubTab(tab)}
+              className={`${actionClass} ${subTab === tab
+                ? 'bg-zinc-900 text-white dark:bg-zinc-700'
+                : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'}`}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <button type="button" onClick={() => void loadData()} disabled={isLoading}
+          className={`${actionClass} text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800`}>
+          <RefreshCw size={14} aria-hidden="true" /> Sincronizar
+        </button>
       </div>
 
       {/* CONTEÚDO DA SUB-ABA */}
@@ -364,7 +280,6 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           onUpdateDeck={handleUpdateDeck}
           onDeleteDeck={handleDeleteDeck}
           onStudyDeck={handleStartDeckReview}
-          onOpenSettings={() => setShowSettingsModal(true)}
           onStartGeneralReview={handleStartGeneralReview}
           totalDueCount={queueCounts.total}
         />
@@ -397,6 +312,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           key={editingCard ? editingCard.card.id : 'new-card'}
           decks={decks}
           editingCard={editingCard}
+          initialDeckId={lastDeckId}
           onSave={handleSaveCard}
           onClose={() => {
             setShowEditorModal(false);

@@ -3,20 +3,21 @@ import { FlashcardDeck, FlashcardType, Flashcard, CardWithState } from '../../ty
 import { RichTextToolbar } from './RichTextToolbar';
 import { getDeckLineage } from '../../utils/flashcardCurriculum';
 
+export interface FlashcardDraft {
+  id?: string;
+  deck_ids: string[];
+  card_type: FlashcardType;
+  front: string;
+  back: string;
+  cloze_text?: string;
+  tags: string[];
+}
+
 interface FlashcardEditorProps {
   decks: FlashcardDeck[];
   initialDeckId?: string;
   editingCard?: CardWithState | Flashcard | null;
-  onSave: (cardData: {
-    id?: string;
-    deck_id: string;
-    deck_ids?: string[];
-    card_type: FlashcardType;
-    front: string;
-    back: string;
-    cloze_text?: string;
-    tags: string[];
-  }, createAnother: boolean) => Promise<void>;
+  onSave: (cardData: FlashcardDraft) => Promise<void>;
   onClose: () => void;
 }
 
@@ -33,12 +34,14 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
 
   // Baralhos selecionados (permite múltiplos baralhos tanto na criação quanto na edição)
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(() => {
-    if (targetCard?.deck_ids && targetCard.deck_ids.length > 0) return targetCard.deck_ids;
-    if (targetCard?.deck_id) return [targetCard.deck_id];
-    if (initialDeckId) return [initialDeckId];
+    if (targetCard) {
+      return [...new Set([targetCard.deck_id, ...(targetCard.deck_ids ?? [])])].filter(id => decks.some(deck => deck.id === id));
+    }
+    if (initialDeckId && decks.some(deck => deck.id === initialDeckId)) return [initialDeckId];
     if (decks.length > 0) return [decks[0].id];
     return [];
   });
+  const [showOtherLink, setShowOtherLink] = useState(false);
 
   const [cardType, setCardType] = useState<FlashcardType>(targetCard?.card_type || 'basic');
   const [front, setFront] = useState(targetCard?.front || '');
@@ -52,6 +55,10 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
 
   const isEditMode = !!targetCard;
   const deckMap = useMemo(() => new Map(decks.map(deck => [deck.id, deck])), [decks]);
+  const deckPaths = useMemo(() => new Map(decks.map(deck => [
+    deck.id, getDeckLineage(deck.id, deckMap).reverse().map(ancestor => ancestor.name).join(' › '),
+  ])), [decks, deckMap]);
+  const availableDecks = decks.filter(deck => !selectedDeckIds.includes(deck.id));
 
   const clozeTextareaRef = useRef<HTMLTextAreaElement>(null);
   const frontTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -115,18 +122,8 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     setTags(tags.filter(t => t !== tagToRemove));
   };
 
-  const handleToggleDeck = (id: string) => {
-    if (selectedDeckIds.includes(id)) {
-      if (selectedDeckIds.length > 1) {
-        setSelectedDeckIds(selectedDeckIds.filter(dId => dId !== id));
-      }
-    } else {
-      setSelectedDeckIds([...selectedDeckIds, id]);
-    }
-  };
-
   const handleSubmit = async (createAnother: boolean) => {
-    if (isSaving || selectedDeckIds.length === 0) return;
+    if (isSaving) return;
 
     if (cardType === 'cloze') {
       if (!clozeText.trim()) return;
@@ -139,14 +136,13 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     try {
       await onSave({
         id: targetCard?.id,
-        deck_id: selectedDeckIds[0],
         deck_ids: selectedDeckIds,
         card_type: cardType,
         front: cardType === 'cloze' ? clozeText : front,
         back: cardType === 'cloze' ? 'Cloze revelado' : back,
         cloze_text: cardType === 'cloze' ? clozeText : undefined,
         tags,
-      }, createAnother);
+      });
 
       if (createAnother) {
         setFront('');
@@ -243,51 +239,61 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
             </div>
           </div>
 
-          {/* VINCULAÇÃO A MÚLTIPLOS BARALHOS */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
-                Baralhos Vinculados * ({selectedDeckIds.length} selecionado{selectedDeckIds.length === 1 ? '' : 's'})
-              </label>
-              <span className="text-[10px] text-zinc-400">Você pode vincular a mais de um baralho</span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-3 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/80 rounded-2xl custom-scrollbar">
-              {decks.length === 0 ? (
-                <span className="text-xs text-zinc-400">Nenhum baralho disponível.</span>
-              ) : (
-                decks.map(d => {
-                  const isSelected = selectedDeckIds.includes(d.id);
-                  const path = getDeckLineage(d.id, deckMap).reverse().map(ancestor => ancestor.name).join(' › ');
-                  return (
-                    <button
-                      key={d.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      title={path}
-                      onClick={() => handleToggleDeck(d.id)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                        isSelected
-                          ? 'bg-white dark:bg-zinc-900 border-indigo-500 text-zinc-900 dark:text-white shadow-xs ring-1 ring-indigo-500/30 font-bold'
-                          : 'bg-zinc-100/70 dark:bg-zinc-800/80 border-zinc-200/80 dark:border-zinc-700/60 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300'
-                      }`}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: d.color || '#3b82f6' }}
-                      />
-                      <span className="truncate max-w-[250px]">{path}</span>
-                      {isSelected && (
-                        <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-black ml-0.5">
-                          ✓
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
+          <fieldset disabled={isSaving} className="space-y-2">
+            <legend className="mb-1 text-[10px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Baralho ou sub-baralho
+            </legend>
+            {decks.length === 0 ? (
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">O primeiro cartão será salvo no baralho Geral.</p>
+            ) : (
+              <>
+                <select
+                  aria-label="Baralho principal do cartão"
+                  value={selectedDeckIds[0] ?? ''}
+                  onChange={e => {
+                    const id = e.target.value;
+                    setSelectedDeckIds([id, ...selectedDeckIds.slice(1).filter(other => other !== id)]);
+                  }}
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                >
+                  {decks.map(deck => <option key={deck.id} value={deck.id}>{deckPaths.get(deck.id)}</option>)}
+                </select>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">O cartão herda a disciplina e os assuntos vinculados ao baralho.</p>
+                {selectedDeckIds.length > 1 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {selectedDeckIds.slice(1).map(id => (
+                      <li key={id} className="flex items-center gap-2 rounded-lg bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-800">
+                        {deckPaths.get(id)}
+                        <button type="button" aria-label={`Remover vínculo com ${deckPaths.get(id)}`}
+                          onClick={() => setSelectedDeckIds(ids => ids.filter(other => other !== id))}>×</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {availableDecks.length > 0 && (showOtherLink ? (
+                  <select
+                    aria-label="Baralho ou sub-baralho adicional"
+                    value=""
+                    onChange={e => {
+                      const id = e.target.value;
+                      if (!id) return;
+                      setSelectedDeckIds(ids => [...ids, id]);
+                      setShowOtherLink(false);
+                    }}
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                  >
+                    <option value="">Selecione outro baralho ou sub-baralho</option>
+                    {availableDecks.map(deck => <option key={deck.id} value={deck.id}>{deckPaths.get(deck.id)}</option>)}
+                  </select>
+                ) : (
+                  <button type="button" onClick={() => setShowOtherLink(true)}
+                    className="rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                    Adicionar outro vínculo
+                  </button>
+                ))}
+              </>
+            )}
+          </fieldset>
 
           {/* CAMPOS DE CONTEÚDO COM EDITOR RICO */}
           {cardType === 'cloze' ? (

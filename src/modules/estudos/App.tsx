@@ -319,9 +319,6 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
         return <FlashcardsView
           subjects={filteredSubjects}
           allSubjects={allSubjects}
-          activeConcurso={activeConcurso}
-          selectedConcursoId={selectedConcursoId}
-          theme={theme}
           initialSubjectId={selectedFlashcardSubjectId}
         />;
       case 'calendar':
@@ -339,6 +336,10 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
           onUpdateScheduledStudy={updateScheduledStudy}
           simulados={simulados}
           onSyncReviews={syncPlannedReviews}
+          onOpenFlashcards={() => {
+            setSelectedFlashcardSubjectId(undefined);
+            setActiveTab('flashcards');
+          }}
         />;
       case 'questions_links':
         return <QuestionsNotebooksView

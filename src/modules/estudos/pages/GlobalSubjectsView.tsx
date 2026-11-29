@@ -12,6 +12,16 @@ interface GlobalSubjectsViewProps {
   onSelectCourse?: (id: string) => void;
 }
 
+const formatNumber = new Intl.NumberFormat('pt-BR');
+
+function formatStudyDuration(minutes: number) {
+  const totalMinutes = Math.round(minutes);
+  const hours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+  if (hours === 0) return `${remainingMinutes} min`;
+  return remainingMinutes ? `${formatNumber.format(hours)} h ${remainingMinutes} min` : `${formatNumber.format(hours)} h`;
+}
+
 export default function GlobalSubjectsView({ subjects, sessions, concursos, onSelectCourse }: GlobalSubjectsViewProps) {
   const groups = useMemo(() => groupSubjectsByName(subjects).map(group => ({
     ...group,
@@ -81,15 +91,34 @@ export default function GlobalSubjectsView({ subjects, sessions, concursos, onSe
               correct: acc.correct + (value?.correct || 0)
             };
           }, { minutes: 0, questions: 0, correct: 0 });
+          const accuracy = total.questions > 0 ? Math.min(100, Math.round(total.correct / total.questions * 100)) : null;
           return (
             <details key={group.key} className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 [&::-webkit-details-marker]:hidden">
-                <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-zinc-500 transition-transform group-open:rotate-90" />
-                <span aria-hidden="true" className="size-3 rounded-full" style={{ backgroundColor: getColorHex(group.subjects[0].color) }} />
-                <span className="flex-1 text-sm font-bold text-zinc-800 dark:text-zinc-100">{group.name}</span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">{courseCount} {courseCount === 1 ? 'edital' : 'editais'}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                  {total.questions} questões · {total.minutes} min · {total.questions ? `${Math.min(100, Math.round(total.correct / total.questions * 100))}% de acerto` : 'sem questões'}
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 [&::-webkit-details-marker]:hidden">
+                <span className="flex min-w-0 flex-[2_1_12rem] items-center gap-2">
+                  <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-zinc-500 transition-transform group-open:rotate-90" />
+                  <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: getColorHex(group.subjects[0].color) }} />
+                  <span className="grid min-w-0 gap-0.5">
+                    <span className="break-words text-sm font-bold text-zinc-800 dark:text-zinc-100">{group.name}</span>
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400">{courseCount} {courseCount === 1 ? 'edital' : 'editais'}</span>
+                  </span>
+                </span>
+                <span className="grid min-w-0 flex-[1_1_19rem] grid-cols-3 divide-x divide-zinc-200 rounded-xl bg-zinc-100/80 py-1.5 dark:divide-zinc-700 dark:bg-zinc-800/75">
+                  <span className="grid content-start gap-0.5 px-2.5">
+                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Questões</span>
+                    <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatNumber.format(total.questions)}</span>
+                  </span>
+                  <span className="grid content-start gap-0.5 px-2.5">
+                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Acertos</span>
+                    <span className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+                      <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{formatNumber.format(total.correct)}</span>
+                      {accuracy !== null && <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{accuracy}%</span>}
+                    </span>
+                  </span>
+                  <span className="grid content-start gap-0.5 px-2.5">
+                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">Tempo</span>
+                    <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatStudyDuration(total.minutes)}</span>
+                  </span>
                 </span>
               </summary>
               <div className="border-t border-zinc-100 dark:border-zinc-800">

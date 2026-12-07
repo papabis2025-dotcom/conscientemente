@@ -7,6 +7,7 @@ export interface AgendaTarget {
   id?: string;
   concursoId?: string;
   studyTab?: 'calendar' | 'concursos' | 'flashcards';
+  flashcardMode?: 'overdue';
 }
 
 export function openAgendaTarget(module: AgendaModule, target: AgendaTarget) {

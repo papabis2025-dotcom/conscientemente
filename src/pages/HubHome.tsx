@@ -1754,7 +1754,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                             <>
                                {selectedFlashcardsDue > 0 && (
                                  <button type="button"
-                                   onClick={() => openAgendaTarget('estudos', { date: selectedCalendarDate, studyTab: 'flashcards' })}
+                                   onClick={() => openAgendaTarget('estudos', { date: selectedCalendarDate, studyTab: 'flashcards', flashcardMode: 'overdue' })}
                                    className="flex w-full items-center gap-2.5 rounded-xl border-2 border-indigo-500/50 bg-indigo-500/15 p-2.5 text-left text-indigo-950 transition-colors hover:bg-indigo-500/25 dark:border-indigo-400/60 dark:text-white">
                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
                                      <Layers size={16} aria-hidden="true" />

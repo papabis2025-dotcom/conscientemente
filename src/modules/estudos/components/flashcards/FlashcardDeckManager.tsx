@@ -18,6 +18,8 @@ interface FlashcardDeckManagerProps {
   onUpdateDeck: (id: string, deckData: Partial<FlashcardDeck>) => Promise<void>;
   onDeleteDeck: (id: string) => Promise<void>;
   onStudyDeck: (deckId: string, deckName: string) => void;
+  onStudyDeckReviewOnly?: (deckId: string, deckName: string) => void;
+  onStartReviewOnly?: () => void;
   onAddCard: (deckId?: string) => void;
   isLoading?: boolean;
   onStartGeneralReview?: () => void;
@@ -36,6 +38,8 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   onUpdateDeck,
   onDeleteDeck,
   onStudyDeck,
+  onStudyDeckReviewOnly,
+  onStartReviewOnly,
   onAddCard,
   isLoading = false,
   onStartGeneralReview,
@@ -219,15 +223,24 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
             </span>
 
             {/* REVISAR (VERDE) */}
-            <span
-              className={`${
+            <button
+              type="button"
+              disabled={reviewCount === 0 || isLoading}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (reviewCount > 0 && onStudyDeckReviewOnly) {
+                  onStudyDeckReviewOnly(deck.id, deck.name);
+                }
+              }}
+              title={reviewCount > 0 ? `Revisar apenas atrasados/pendentes de ${deck.name} (${reviewCount})` : 'Nenhum cartão para revisar neste baralho'}
+              className={`justify-self-center rounded-md px-1.5 py-0.5 transition-colors ${
                 reviewCount > 0
-                  ? 'text-emerald-500 dark:text-emerald-400 font-bold'
-                  : 'text-zinc-400 dark:text-zinc-600'
+                  ? 'text-emerald-500 dark:text-emerald-400 font-bold hover:bg-emerald-500/15 cursor-pointer'
+                  : 'text-zinc-400 dark:text-zinc-600 cursor-default'
               }`}
             >
               {reviewCount}
-            </span>
+            </button>
 
             {/* TOTAL DE CARTÕES */}
             <span
@@ -295,6 +308,11 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
     );
   };
 
+  const totalReviewCount = useMemo(
+    () => decks.reduce((acc, deck) => acc + (deck.due_count ?? 0), 0),
+    [decks]
+  );
+
   return (
     <div className="w-full space-y-4 pb-8">
       {/* TABELA PRINCIPAL ESTILO ANKI */}
@@ -305,7 +323,19 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
           <div className={`${countsClass} text-2xs sm:text-xs`}>
             <span className="text-blue-600 dark:text-blue-400" title="Novos cartões hoje">Novo</span>
             <span className="text-rose-600 dark:text-rose-400" title="Em aprendizagem hoje">Aprender</span>
-            <span className="text-emerald-600 dark:text-emerald-400" title="Revisões pendentes hoje">Revisar</span>
+            <button
+              type="button"
+              disabled={totalReviewCount === 0 || isLoading || !onStartReviewOnly}
+              onClick={() => onStartReviewOnly?.()}
+              className={`justify-self-center text-emerald-600 dark:text-emerald-400 ${
+                totalReviewCount > 0 && onStartReviewOnly
+                  ? 'hover:underline cursor-pointer'
+                  : 'cursor-default'
+              }`}
+              title={totalReviewCount > 0 ? `Revisar apenas atrasados/pendentes (${totalReviewCount})` : 'Revisões pendentes hoje'}
+            >
+              Revisar
+            </button>
             <span className="font-bold text-zinc-700 dark:text-zinc-300" title="Quantidade total de cartões no baralho">Total</span>
           </div>
         </div>

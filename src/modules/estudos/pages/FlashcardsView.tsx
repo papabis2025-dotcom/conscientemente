@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Plus, RefreshCw, Settings2 } from 'lucide-react';
 import { Subject } from '../types';
 import {
@@ -21,6 +21,8 @@ interface FlashcardsViewProps {
   subjects: Subject[];
   allSubjects: Subject[];
   initialSubjectId?: string;
+  initialReviewMode?: 'overdue';
+  onConsumeAgendaTarget?: () => void;
 }
 
 type FlashcardSubTab = 'baralhos' | 'todos' | 'stats';
@@ -30,7 +32,9 @@ const actionClass = 'inline-flex items-center justify-center gap-2 rounded-xl px
 export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   subjects,
   allSubjects,
-  initialSubjectId
+  initialSubjectId,
+  initialReviewMode,
+  onConsumeAgendaTarget
 }) => {
   const [subTab, setSubTab] = useState<FlashcardSubTab>(initialSubjectId ? 'todos' : 'baralhos');
   const [decks, setDecks] = useState<FlashcardDeck[]>([]);
@@ -114,9 +118,48 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     }
   }, []);
 
+  const consumedInitialReviewRef = useRef(false);
+  const maxReviewsRef = useRef(settings.max_reviews_per_day);
+  maxReviewsRef.current = settings.max_reviews_per_day;
+
+  const handleStartOverdueReview = useCallback(async () => {
+    setIsLoading(true);
+    setTodayReviewMessage('');
+    try {
+      const res = await flashcardsApi.queue.getStudyQueue({ mode: 'overdue_only' });
+      if (res.dueCards.length > 0) {
+        setDueQueue(res.dueCards);
+        setReviewDeckName('Flashcards Atrasados');
+        setIsReviewing(true);
+        return;
+      }
+      const todayCards = await listFlashcardsScheduledToday(new Date(), maxReviewsRef.current);
+      if (todayCards.length > 0) {
+        setDueQueue(todayCards);
+        setReviewDeckName('Revisões de hoje');
+        setIsReviewing(true);
+        return;
+      }
+      setTodayReviewMessage('Nenhum flashcard atrasado ou pendente para revisar hoje.');
+    } catch (error) {
+      console.error('Erro ao carregar flashcards atrasados:', error);
+      setTodayReviewMessage('Não foi possível carregar os flashcards atrasados. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    const init = async () => {
+      await loadData();
+      if (initialReviewMode === 'overdue' && !consumedInitialReviewRef.current) {
+        consumedInitialReviewRef.current = true;
+        onConsumeAgendaTarget?.();
+        await handleStartOverdueReview();
+      }
+    };
+    void init();
+  }, [loadData, initialReviewMode, onConsumeAgendaTarget, handleStartOverdueReview]);
 
   // Iniciar revisão geral
   const handleStartGeneralReview = () => {
@@ -159,6 +202,45 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       setIsReviewing(true);
     } catch (e) {
       console.error('Erro ao carregar fila do baralho:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Iniciar revisão apenas de cartões em revisão/atrasados (coluna Revisar)
+  const handleStartDeckReviewOnly = async (deckId: string, deckName: string) => {
+    setIsLoading(true);
+    setTodayReviewMessage('');
+    try {
+      const res = await flashcardsApi.queue.getStudyQueue({ deckId, mode: 'review_only' });
+      if (res.dueCards.length === 0) {
+        setTodayReviewMessage(`Nenhum flashcard atrasado ou pendente de revisão em "${deckName}".`);
+        return;
+      }
+      setDueQueue(res.dueCards);
+      setReviewDeckName(`${deckName} (Revisar)`);
+      setIsReviewing(true);
+    } catch (e) {
+      console.error('Erro ao carregar revisões do baralho:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleStartReviewOnly = async () => {
+    setIsLoading(true);
+    setTodayReviewMessage('');
+    try {
+      const res = await flashcardsApi.queue.getStudyQueue({ mode: 'review_only' });
+      if (res.dueCards.length === 0) {
+        setTodayReviewMessage('Nenhum flashcard atrasado ou pendente na coluna Revisar.');
+        return;
+      }
+      setDueQueue(res.dueCards);
+      setReviewDeckName('Revisões Atrasadas / Pendentes');
+      setIsReviewing(true);
+    } catch (e) {
+      console.error('Erro ao carregar revisões pendentes:', e);
     } finally {
       setIsLoading(false);
     }
@@ -297,6 +379,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           onUpdateDeck={handleUpdateDeck}
           onDeleteDeck={handleDeleteDeck}
           onStudyDeck={handleStartDeckReview}
+          onStudyDeckReviewOnly={handleStartDeckReviewOnly}
+          onStartReviewOnly={handleStartReviewOnly}
           onAddCard={deckId => setEditor({ deckId })}
           isLoading={isLoading}
           onStartGeneralReview={handleStartGeneralReview}

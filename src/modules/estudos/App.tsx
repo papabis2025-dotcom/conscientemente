@@ -320,6 +320,8 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
           subjects={filteredSubjects}
           allSubjects={allSubjects}
           initialSubjectId={selectedFlashcardSubjectId}
+          initialReviewMode={agendaTarget?.studyTab === 'flashcards' ? agendaTarget.flashcardMode : undefined}
+          onConsumeAgendaTarget={() => setAgendaTarget(null)}
         />;
       case 'calendar':
         return <CalendarView

@@ -569,6 +569,7 @@ export const flashcardsApi = {
       deckId?: string;
       subjectId?: string;
       topicId?: string;
+      mode?: 'all' | 'review_only' | 'overdue_only';
     }): Promise<{
       dueCards: CardWithState[];
       counts: { overdue: number; learning: number; review: number; newCards: number; total: number };
@@ -634,7 +635,9 @@ export const flashcardsApi = {
       const maxReviews = settings?.max_reviews_per_day ?? 200;
 
       const overdueCards: CardWithState[] = [];
+      const overdueLearningCards: CardWithState[] = [];
       const learningCards: CardWithState[] = [];
+      const reviewDueNowCards: CardWithState[] = [];
       const reviewDueCards: CardWithState[] = [];
       const newCards: CardWithState[] = [];
 
@@ -646,7 +649,10 @@ export const flashcardsApi = {
         if (sched.state === State.New) {
           newCards.push(item);
         } else if (sched.state === State.Learning || sched.state === State.Relearning) {
-          if (dueDate <= now) {
+          if (dueDate < startOfToday) {
+            overdueLearningCards.push(item);
+            learningCards.push(item);
+          } else if (dueDate <= now) {
             learningCards.push(item);
           }
         } else if (sched.state === State.Review) {
@@ -654,17 +660,54 @@ export const flashcardsApi = {
             overdueCards.push(item);
           } else if (dueDate <= endOfToday) {
             reviewDueCards.push(item);
+            if (dueDate <= now) {
+              reviewDueNowCards.push(item);
+            }
           }
         }
       });
 
-      // Ordenar por prioridade Anki/FSRS:
-      // 1. Atrasados (mais antigos primeiro)
-      overdueCards.sort((a, b) => new Date(a.scheduling.due_at).getTime() - new Date(b.scheduling.due_at).getTime());
-      // 2. Aprendendo
-      learningCards.sort((a, b) => new Date(a.scheduling.due_at).getTime() - new Date(b.scheduling.due_at).getTime());
-      // 3. Revisões de hoje
-      reviewDueCards.sort((a, b) => new Date(a.scheduling.due_at).getTime() - new Date(b.scheduling.due_at).getTime());
+      const byDueAtAsc = (a: CardWithState, b: CardWithState) =>
+        new Date(a.scheduling.due_at).getTime() - new Date(b.scheduling.due_at).getTime();
+
+      // Ordenar por prioridade Anki/FSRS (mais antigos primeiro)
+      overdueCards.sort(byDueAtAsc);
+      overdueLearningCards.sort(byDueAtAsc);
+      learningCards.sort(byDueAtAsc);
+      reviewDueCards.sort(byDueAtAsc);
+      reviewDueNowCards.sort(byDueAtAsc);
+
+      const mode = options?.mode ?? 'all';
+      if (mode === 'overdue_only') {
+        const onlyOverdue = [...overdueCards, ...overdueLearningCards]
+          .sort(byDueAtAsc)
+          .slice(0, maxReviews);
+        return {
+          dueCards: onlyOverdue,
+          counts: {
+            overdue: overdueCards.length,
+            learning: overdueLearningCards.length,
+            review: 0,
+            newCards: 0,
+            total: onlyOverdue.length
+          }
+        };
+      }
+
+      if (mode === 'review_only') {
+        const onlyReviews = [...overdueCards, ...reviewDueNowCards].slice(0, maxReviews);
+        return {
+          dueCards: onlyReviews,
+          counts: {
+            overdue: overdueCards.length,
+            learning: 0,
+            review: reviewDueNowCards.length,
+            newCards: 0,
+            total: onlyReviews.length
+          }
+        };
+      }
+
       // 4. Novos (respeitando limite de novos por dia)
       const limitedNewCards = newCards.slice(0, maxNew);
 

@@ -619,11 +619,13 @@ const App: React.FC = () => {
         const finalBgColor = merged['cn_custom_bg_color'] || prefs.hub_bg_color || '#ffffff';
         const finalBgImage = merged['cn_custom_bg_image'] || '';
         const finalBgStyle = merged['cn_custom_bg_style'] || 'cover';
+        initialBgRef.current = { bgType: finalBgType, bgColor: finalBgColor };
         setBgType(finalBgType);
         setBgColor(finalBgColor);
         if (finalBgImage) setBgImage(finalBgImage);
         if (finalBgStyle) setBgImageStyle(finalBgStyle);
 
+        let hasAnyKeyChanged = false;
         SYNC_KEYS.forEach(key => {
           let val = merged[key];
           if (val !== null && val !== undefined) {
@@ -636,7 +638,10 @@ const App: React.FC = () => {
                 }
               } catch {}
             }
-            localStorage.setItem(key, val);
+            if (localStorage.getItem(key) !== val) {
+              hasAnyKeyChanged = true;
+              localStorage.setItem(key, val);
+            }
 
             if (key === 'cp_cronograma_prefs_map') {
               try {
@@ -663,9 +668,13 @@ const App: React.FC = () => {
             }
           }
         });
-        window.dispatchEvent(new Event('local-storage-sync'));
-        window.dispatchEvent(new Event('local-reviews-toggled'));
-        window.dispatchEvent(new Event('local-settings-changed'));
+        setLastKnownSettings(JSON.stringify(getSanitizedLocalSettings()));
+        if (remoteUpdatedAt > 0) setLastSyncTime(remoteUpdatedAt);
+        if (hasAnyKeyChanged) {
+          window.dispatchEvent(new Event('local-storage-sync'));
+          window.dispatchEvent(new Event('local-reviews-toggled'));
+          window.dispatchEvent(new Event('local-settings-changed'));
+        }
       } catch (err) {
         console.warn('Supabase preferences sync bypassed (using local storage):', err);
       }
@@ -681,23 +690,32 @@ const App: React.FC = () => {
       return;
     }
 
-    const savePrefs = async () => {
+    // Debounce para evitar múltiplos upserts ao arrastar o seletor de cor
+    const timer = setTimeout(async () => {
       const localSettings = getSanitizedLocalSettings();
       const dbSettings = getSupabaseSanitizedSettings(localSettings);
+      const updatedTime = Date.now();
       const payload: SyncedPayload = {
-        updatedAt: lastSyncTime || Date.now(),
+        updatedAt: updatedTime,
         settings: dbSettings
       };
-      await supabase.from('user_preferences').upsert({
-        user_id: session.user.id,
-        hub_bg_type: bgType,
-        hub_bg_color: bgColor,
-        hub_bg_image_url: JSON.stringify(payload)
-      }, { onConflict: 'user_id' });
+      try {
+        await supabase.from('user_preferences').upsert({
+          user_id: session.user.id,
+          hub_bg_type: bgType,
+          hub_bg_color: bgColor,
+          hub_bg_image_url: JSON.stringify(payload)
+        }, { onConflict: 'user_id' });
+        initialBgRef.current = { bgType, bgColor };
+        setLastKnownSettings(JSON.stringify(localSettings));
+        setLastSyncTime(updatedTime);
+        lastSyncTimeRef.current = updatedTime;
+      } catch (err) {
+        console.error('Error saving user preferences:', err);
+      }
+    }, 1000);
 
-      initialBgRef.current = { bgType, bgColor };
-    };
-    savePrefs().catch(err => console.error('Error saving user preferences:', err));
+    return () => clearTimeout(timer);
   }, [bgType, bgColor, isPrefsLoaded, session]);
 
   // Periodic background check & sync loop
@@ -835,6 +853,9 @@ const App: React.FC = () => {
               setTheme(mergedTheme);
             }
 
+            const nextBgType = (merged['cn_custom_bg_type'] as any) || bgTypeRef.current;
+            const nextBgColor = merged['cn_custom_bg_color'] || bgColorRef.current;
+            initialBgRef.current = { bgType: nextBgType, bgColor: nextBgColor };
             if (merged['cn_custom_bg_type']) setBgType(merged['cn_custom_bg_type'] as any);
             if (merged['cn_custom_bg_color']) setBgColor(merged['cn_custom_bg_color']);
             if (merged['cn_custom_bg_image']) setBgImage(merged['cn_custom_bg_image']);
@@ -1049,7 +1070,14 @@ const App: React.FC = () => {
     window.location.reload();
   };
 
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+  const toggleTheme = React.useCallback(() => {
+    setTheme(t => {
+      const next = t === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('cn_theme', next);
+      window.dispatchEvent(new Event('local-settings-changed'));
+      return next;
+    });
+  }, []);
 
   if (loading) {
     return (

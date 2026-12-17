@@ -4,6 +4,7 @@ import { flashcardsApi } from '../../services/flashcards/api';
 import { defaultScheduler } from '../../services/flashcards/scheduler/fsrs';
 import { ClozeRenderer } from './ClozeRenderer';
 import { sanitizeFlashcardHtml } from '../../utils/sanitizeFlashcardHtml';
+import { parseTrueFalseBack, TrueFalseAnswer } from '../../utils/trueFalseFlashcard';
 
 interface FlashcardReviewSessionProps {
   cardsQueue: CardWithState[];
@@ -21,6 +22,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   const [queue, setQueue] = useState<CardWithState[]>(cardsQueue);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(false);
+  const [selectedTfChoice, setSelectedTfChoice] = useState<TrueFalseAnswer | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeButtonFeedback, setActiveButtonFeedback] = useState<Rating | null>(null);
 
@@ -43,6 +45,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   // Resetar timer do cartão ao trocar de cartão
   useEffect(() => {
     setIsAnswerRevealed(false);
+    setSelectedTfChoice(null);
     cardStartTimeRef.current = Date.now();
   }, [currentIndex]);
 
@@ -54,6 +57,13 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   // Função para revelar a resposta
   const handleRevealAnswer = useCallback(() => {
     if (!isAnswerRevealed) {
+      setIsAnswerRevealed(true);
+    }
+  }, [isAnswerRevealed]);
+
+  const handleTrueFalseGuess = useCallback((choice: TrueFalseAnswer) => {
+    if (!isAnswerRevealed) {
+      setSelectedTfChoice(choice);
       setIsAnswerRevealed(true);
     }
   }, [isAnswerRevealed]);
@@ -135,6 +145,14 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
         if (!isAnswerRevealed) {
           handleRevealAnswer();
         }
+      } else if (!isAnswerRevealed && currentItem?.card.card_type === 'true_false') {
+        if (e.key === 'c' || e.key === 'C') {
+          e.preventDefault();
+          handleTrueFalseGuess('CERTO');
+        } else if (e.key === 'e' || e.key === 'E') {
+          e.preventDefault();
+          handleTrueFalseGuess('ERRADO');
+        }
       } else if (isAnswerRevealed && !isSubmitting) {
         if (e.key === '1') {
           e.preventDefault();
@@ -154,7 +172,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAnswerRevealed, isSubmitting, handleRevealAnswer, handleAnswer]);
+  }, [isAnswerRevealed, isSubmitting, currentItem, handleRevealAnswer, handleTrueFalseGuess, handleAnswer]);
 
   const formatTimer = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -182,6 +200,8 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   }
 
   const isCloze = currentItem.card.card_type === 'cloze';
+  const isTrueFalse = currentItem.card.card_type === 'true_false';
+  const parsedTf = isTrueFalse ? parseTrueFalseBack(currentItem.card.back) : null;
   const progressPercent = Math.min(100, Math.round(((currentIndex) / queue.length) * 100));
 
   return (
@@ -238,7 +258,7 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
           {/* LADO DA FRENTE (PERGUNTA / TEXTO COM CLOZE) */}
           <div className="flex-1 flex flex-col justify-center text-center">
             <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 block">
-              {isCloze ? 'Complete a Lacuna' : 'Pergunta'}
+              {isCloze ? 'Complete a Lacuna' : isTrueFalse ? 'Julgue a Afirmativa (Certo ou Errado)' : 'Pergunta'}
             </span>
 
             <div className="text-lg sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 leading-relaxed max-w-2xl mx-auto">
@@ -268,10 +288,45 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
           {/* LADO DO VERSO (RESPOSTA) */}
           {isAnswerRevealed && !isCloze && (
             <div className="flex-1 flex flex-col justify-center text-center animate-in fade-in slide-in-from-bottom-2 duration-200">
-              <div
-                className="text-lg sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-relaxed max-w-2xl mx-auto whitespace-pre-wrap"
-                dangerouslySetInnerHTML={{ __html: sanitizeFlashcardHtml(currentItem.card.back) }}
-              />
+              {isTrueFalse && parsedTf ? (
+                <div className="space-y-4 max-w-2xl mx-auto">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border ${
+                        parsedTf.answer === 'CERTO'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
+                          : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
+                      }`}
+                    >
+                      Gabarito: {parsedTf.answer}
+                    </span>
+                    {selectedTfChoice && (
+                      <span
+                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider ${
+                          selectedTfChoice === parsedTf.answer
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-rose-600 text-white'
+                        }`}
+                      >
+                        {selectedTfChoice === parsedTf.answer
+                          ? 'Você acertou!'
+                          : `Você errou (marcou ${selectedTfChoice})`}
+                      </span>
+                    )}
+                  </div>
+                  {parsedTf.explanation && (
+                    <div
+                      className="text-base sm:text-xl font-semibold text-zinc-700 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap"
+                      dangerouslySetInnerHTML={{ __html: sanitizeFlashcardHtml(parsedTf.explanation) }}
+                    />
+                  )}
+                </div>
+              ) : (
+                <div
+                  className="text-lg sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-relaxed max-w-2xl mx-auto whitespace-pre-wrap"
+                  dangerouslySetInnerHTML={{ __html: sanitizeFlashcardHtml(currentItem.card.back) }}
+                />
+              )}
             </div>
           )}
         </div>
@@ -280,18 +335,48 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
       {/* ÁREA INFERIOR DE CONTROLES */}
       <div className="pt-2 pb-6">
         {!isAnswerRevealed ? (
-          <div className="flex flex-col items-center gap-2">
-            <button
-              onClick={handleRevealAnswer}
-              className="w-full max-w-md py-4 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-2xl font-bold uppercase text-xs tracking-wider shadow-xl shadow-zinc-900/10 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Mostrar Resposta</span>
-              <kbd className="px-2 py-0.5 text-2xs bg-zinc-800 dark:bg-zinc-200 rounded font-mono font-normal">
-                Espaço
-              </kbd>
-            </button>
-            <span className="text-xs text-zinc-400">Pressione a tecla Espaço ou clique para ver a resposta</span>
-          </div>
+          isTrueFalse ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className="grid grid-cols-2 gap-3 w-full max-w-md">
+                <button
+                  type="button"
+                  onClick={() => handleTrueFalseGuess('CERTO')}
+                  className="py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-black uppercase text-xs tracking-wider shadow-lg shadow-emerald-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Certo</span>
+                  <kbd className="px-2 py-0.5 text-2xs bg-emerald-700/80 rounded font-mono font-normal">C</kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleTrueFalseGuess('ERRADO')}
+                  className="py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-black uppercase text-xs tracking-wider shadow-lg shadow-rose-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Errado</span>
+                  <kbd className="px-2 py-0.5 text-2xs bg-rose-700/80 rounded font-mono font-normal">E</kbd>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={handleRevealAnswer}
+                className="text-xs font-semibold text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors cursor-pointer"
+              >
+                Apenas mostrar resposta (Espaço)
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-2">
+              <button
+                onClick={handleRevealAnswer}
+                className="w-full max-w-md py-4 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 rounded-2xl font-bold uppercase text-xs tracking-wider shadow-xl shadow-zinc-900/10 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Mostrar Resposta</span>
+                <kbd className="px-2 py-0.5 text-2xs bg-zinc-800 dark:bg-zinc-200 rounded font-mono font-normal">
+                  Espaço
+                </kbd>
+              </button>
+              <span className="text-xs text-zinc-400">Pressione a tecla Espaço ou clique para ver a resposta</span>
+            </div>
+          )
         ) : (
           <div className="space-y-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">

@@ -270,6 +270,11 @@ export const FlashcardBrowser: React.FC<FlashcardBrowserProps> = ({
                           Cloze
                         </span>
                       )}
+                      {item.card.card_type === 'true_false' && (
+                        <span className="text-2xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded">
+                          Certo / Errado
+                        </span>
+                      )}
                     </div>
                     {groups.flatMap(group => group.topics.filter(topic => topic.ids.some(id => curriculum?.topicIds.has(id)))
                       .map(topic => (

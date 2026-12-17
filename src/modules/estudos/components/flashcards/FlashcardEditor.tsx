@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { FlashcardDeck, FlashcardType, Flashcard, CardWithState } from '../../types/flashcards';
 import { RichTextToolbar } from './RichTextToolbar';
 import { getDeckLineage } from '../../utils/flashcardCurriculum';
+import { formatTrueFalseBack, parseTrueFalseBack, TrueFalseAnswer } from '../../utils/trueFalseFlashcard';
 
 export interface FlashcardDraft {
   id?: string;
@@ -43,9 +44,14 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
   });
   const [showOtherLink, setShowOtherLink] = useState(false);
 
+  const initialParsedTf = targetCard?.card_type === 'true_false'
+    ? parseTrueFalseBack(targetCard.back)
+    : null;
+
   const [cardType, setCardType] = useState<FlashcardType>(targetCard?.card_type || 'basic');
   const [front, setFront] = useState(targetCard?.front || '');
-  const [back, setBack] = useState(targetCard?.back || '');
+  const [back, setBack] = useState(initialParsedTf ? initialParsedTf.explanation : (targetCard?.back || ''));
+  const [tfAnswer, setTfAnswer] = useState<TrueFalseAnswer>(initialParsedTf?.answer || 'CERTO');
   const [clozeText, setClozeText] = useState(targetCard?.cloze_text || targetCard?.front || '');
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>(targetCard?.tags || []);
@@ -127,6 +133,8 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
 
     if (cardType === 'cloze') {
       if (!clozeText.trim()) return;
+    } else if (cardType === 'true_false') {
+      if (!front.trim()) return;
     } else {
       if (!front.trim() || !back.trim()) return;
     }
@@ -134,12 +142,19 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
     setIsSaving(true);
     setSaveError(null);
     try {
+      const computedBack =
+        cardType === 'cloze'
+          ? 'Cloze revelado'
+          : cardType === 'true_false'
+            ? formatTrueFalseBack(tfAnswer, back)
+            : back;
+
       await onSave({
         id: targetCard?.id,
         deck_ids: selectedDeckIds,
         card_type: cardType,
         front: cardType === 'cloze' ? clozeText : front,
-        back: cardType === 'cloze' ? 'Cloze revelado' : back,
+        back: computedBack,
         cloze_text: cardType === 'cloze' ? clozeText : undefined,
         tags,
       });
@@ -200,7 +215,7 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
             <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 mb-2 block">
               Tipo de Cartão
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button
                 type="button"
                 onClick={() => setCardType('basic')}
@@ -235,6 +250,18 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
                 }`}
               >
                 Cloze (Lacuna)
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCardType('true_false')}
+                className={`py-2.5 px-3 rounded-2xl text-xs font-bold uppercase transition-all border cursor-pointer ${
+                  cardType === 'true_false'
+                    ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent shadow-sm'
+                    : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+                }`}
+              >
+                Certo / Errado
               </button>
             </div>
           </div>
@@ -322,6 +349,79 @@ export const FlashcardEditor: React.FC<FlashcardEditorProps> = ({
               <p className="text-xs text-zinc-400">
                 Selecione as palavras que deseja ocultar e use o botão <strong>"[ ... ] Ocultar Palavra"</strong> ou o atalho <kbd className="px-1 py-0.5 bg-zinc-200 dark:bg-zinc-800 rounded font-mono">Ctrl+Shift+C</kbd>. Todas as palavras ocultadas serão mascaradas na revisão.
               </p>
+            </div>
+          ) : cardType === 'true_false' ? (
+            <div className="space-y-4">
+              {/* AFIRMATIVA COM TOOLBAR */}
+              <div className="space-y-1.5">
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
+                  Afirmativa (Certo ou Errado)
+                </label>
+                <RichTextToolbar
+                  textareaRef={frontTextareaRef}
+                  value={front}
+                  onChange={setFront}
+                />
+                <textarea
+                  ref={frontTextareaRef}
+                  rows={3}
+                  placeholder="Ex: A competência da Justiça Federal para julgar crimes contra o sistema financeiro nacional depende de previsão em lei ordinária."
+                  value={front}
+                  onChange={e => setFront(e.target.value)}
+                  className="w-full p-4 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm font-medium text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                />
+              </div>
+
+              {/* GABARITO CERTO / ERRADO */}
+              <div className="space-y-1.5">
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
+                  Gabarito
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setTfAnswer('CERTO')}
+                    className={`py-3 px-4 rounded-2xl text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                      tfAnswer === 'CERTO'
+                        ? 'bg-emerald-600 text-white border-transparent shadow-md shadow-emerald-600/20'
+                        : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+                    }`}
+                  >
+                    Certo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTfAnswer('ERRADO')}
+                    className={`py-3 px-4 rounded-2xl text-xs font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                      tfAnswer === 'ERRADO'
+                        ? 'bg-rose-600 text-white border-transparent shadow-md shadow-rose-600/20'
+                        : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+                    }`}
+                  >
+                    Errado
+                  </button>
+                </div>
+              </div>
+
+              {/* JUSTIFICATIVA OPCIONAL COM TOOLBAR */}
+              <div className="space-y-1.5">
+                <label className="text-2xs font-black uppercase tracking-wider text-zinc-400 block">
+                  Justificativa / Comentário (Opcional)
+                </label>
+                <RichTextToolbar
+                  textareaRef={backTextareaRef}
+                  value={back}
+                  onChange={setBack}
+                />
+                <textarea
+                  ref={backTextareaRef}
+                  rows={3}
+                  placeholder="Ex: Errado — A competência está prevista diretamente na CF/88, art. 109, VI..."
+                  value={back}
+                  onChange={e => setBack(e.target.value)}
+                  className="w-full p-4 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm font-medium text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                />
+              </div>
             </div>
           ) : (
             <div className="space-y-4">

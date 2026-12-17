@@ -2,7 +2,7 @@
 // TIPOS DO SISTEMA NATIVO DE FLASHCARDS (ESTUDOS)
 // ==============================================================================
 
-export type FlashcardType = 'basic' | 'reversed' | 'cloze';
+export type FlashcardType = 'basic' | 'reversed' | 'cloze' | 'true_false';
 
 export enum State {
   New = 0,

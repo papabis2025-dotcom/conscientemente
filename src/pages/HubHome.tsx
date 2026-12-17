@@ -546,11 +546,11 @@ const HubHome: React.FC<HubHomeProps> = ({
     };
 
     window.addEventListener('focus', handleFocusSync);
-    window.addEventListener('local-storage-sync', handleStorageSync);
+    window.addEventListener('local-storage-sync', handleAgendaSettingsChange);
     window.addEventListener('local-settings-changed', handleAgendaSettingsChange);
     return () => {
       window.removeEventListener('focus', handleFocusSync);
-      window.removeEventListener('local-storage-sync', handleStorageSync);
+      window.removeEventListener('local-storage-sync', handleAgendaSettingsChange);
       window.removeEventListener('local-settings-changed', handleAgendaSettingsChange);
       clearTimeout(syncTimer);
       active = false;

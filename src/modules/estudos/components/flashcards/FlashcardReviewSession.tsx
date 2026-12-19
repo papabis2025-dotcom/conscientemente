@@ -1,13 +1,16 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { CardWithState, Rating, NextIntervalsPreview, FlashcardSessionSummary } from '../../types/flashcards';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { FolderTree } from 'lucide-react';
+import { CardWithState, FlashcardDeck, Rating, NextIntervalsPreview, FlashcardSessionSummary } from '../../types/flashcards';
 import { flashcardsApi } from '../../services/flashcards/api';
 import { defaultScheduler } from '../../services/flashcards/scheduler/fsrs';
 import { ClozeRenderer } from './ClozeRenderer';
 import { sanitizeFlashcardHtml } from '../../utils/sanitizeFlashcardHtml';
 import { parseTrueFalseBack, TrueFalseAnswer } from '../../utils/trueFalseFlashcard';
+import { getCardDeckPaths } from '../../utils/flashcardCurriculum';
 
 interface FlashcardReviewSessionProps {
   cardsQueue: CardWithState[];
+  decks?: FlashcardDeck[];
   deckName?: string;
   onFinishSession: (summary: FlashcardSessionSummary) => void;
   onExit: () => void;
@@ -15,6 +18,7 @@ interface FlashcardReviewSessionProps {
 
 export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   cardsQueue,
+  decks,
   deckName,
   onFinishSession,
   onExit,
@@ -33,6 +37,16 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   const currentItem = queue[currentIndex] || null;
+
+  const deckMap = useMemo(
+    () => new Map((decks ?? []).map(deck => [deck.id, deck])),
+    [decks],
+  );
+
+  const currentCardDeckPaths = useMemo(
+    () => (currentItem ? getCardDeckPaths(currentItem.card, deckMap, currentItem.deck) : []),
+    [currentItem, deckMap],
+  );
 
   // Timer da sessão
   useEffect(() => {
@@ -255,6 +269,31 @@ export const FlashcardReviewSession: React.FC<FlashcardReviewSessionProps> = ({
       {/* ÁREA CENTRAL DO FLASHCARD */}
       <div className="flex-1 flex flex-col justify-center my-4">
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] shadow-xl p-8 sm:p-12 relative flex flex-col min-h-[380px] transition-all">
+          {currentCardDeckPaths.length > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
+              {currentCardDeckPaths.map(path => (
+                <div
+                  key={path.deckId}
+                  title={
+                    path.subdeckPath
+                      ? `Baralho: ${path.deckName} • Subbaralho: ${path.subdeckPath}`
+                      : `Baralho: ${path.deckName}`
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-bold bg-indigo-50/90 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/50"
+                >
+                  <FolderTree size={12} className="shrink-0 opacity-75" aria-hidden="true" />
+                  <span className="uppercase tracking-wide">{path.deckName}</span>
+                  {path.subdeckPath && (
+                    <>
+                      <span className="text-indigo-400 dark:text-indigo-500" aria-hidden="true">›</span>
+                      <span className="font-semibold text-indigo-600 dark:text-indigo-200">{path.subdeckPath}</span>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* LADO DA FRENTE (PERGUNTA / TEXTO COM CLOZE) */}
           <div className="flex-1 flex flex-col justify-center text-center">
             <span className="text-2xs font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 block">

@@ -103,40 +103,28 @@ const getPerformanceColorHex = (percentage: number) => {
   return '#10b981';
 };
 
-const VerticalTicksProgress: React.FC<{
+const MonochromaticGradientProgress: React.FC<{
   percentage: number;
-  activeColorClass?: string;
-  totalTicks?: number;
+  gradientClass?: string;
 }> = ({
   percentage,
-  activeColorClass = 'bg-indigo-600 dark:bg-indigo-400',
-  totalTicks = 26
+  gradientClass = 'bg-gradient-to-r from-indigo-300 via-indigo-500 to-indigo-700 dark:from-indigo-600 dark:via-indigo-400 dark:to-indigo-300',
 }) => {
   const clampedPercent = Math.min(100, Math.max(0, percentage));
-  const activeTicks = Math.round((clampedPercent / 100) * totalTicks);
 
   return (
     <div
-      className="flex-1 flex items-center gap-[2px] sm:gap-[2.5px] h-3 mx-1.5 min-w-0"
+      className="flex-1 h-2.5 mx-1.5 min-w-0 rounded-full bg-zinc-200/85 dark:bg-zinc-800 overflow-hidden shadow-inner"
       title={`${percentage}% concluído`}
       role="progressbar"
       aria-valuenow={percentage}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      {Array.from({ length: totalTicks }).map((_, index) => {
-        const isFilled = index < activeTicks;
-        return (
-          <span
-            key={index}
-            className={`flex-1 h-2 sm:h-2.5 rounded-[1px] transition-colors duration-300 ${
-              isFilled
-                ? activeColorClass
-                : 'bg-zinc-200/90 dark:bg-zinc-800'
-            }`}
-          />
-        );
-      })}
+      <div
+        className={`h-full rounded-full transition-all duration-700 ease-out ${gradientClass}`}
+        style={{ width: `${clampedPercent}%` }}
+      />
     </div>
   );
 };
@@ -1681,7 +1669,10 @@ const Dashboard: React.FC<DashboardProps> = ({
               <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title="Visão Global">
                 Visão Global
               </span>
-              <VerticalTicksProgress percentage={progressGlobal} activeColorClass="bg-amber-500 dark:bg-amber-400" />
+              <MonochromaticGradientProgress
+                percentage={progressGlobal}
+                gradientClass="bg-gradient-to-r from-amber-300 via-amber-500 to-amber-600 dark:from-amber-600 dark:via-amber-400 dark:to-amber-300"
+              />
               <span className="text-2xs text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
                 {progressGlobal}%
               </span>
@@ -1692,7 +1683,10 @@ const Dashboard: React.FC<DashboardProps> = ({
               <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider truncate shrink-0 max-w-[100px] md:max-w-[140px]" title={activeConcurso?.name || ''}>
                 {activeConcurso?.name || 'Curso'}
               </span>
-              <VerticalTicksProgress percentage={progressEdital} activeColorClass="bg-indigo-600 dark:bg-indigo-400" />
+              <MonochromaticGradientProgress
+                percentage={progressEdital}
+                gradientClass="bg-gradient-to-r from-indigo-300 via-indigo-500 to-indigo-700 dark:from-indigo-600 dark:via-indigo-400 dark:to-indigo-300"
+              />
               <span className="text-2xs text-zinc-800 dark:text-zinc-100 font-bold shrink-0">
                 {progressEdital}%
               </span>

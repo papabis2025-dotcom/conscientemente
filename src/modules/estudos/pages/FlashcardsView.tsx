@@ -320,6 +320,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     return (
       <FlashcardReviewSession
         cardsQueue={dueQueue}
+        decks={decks}
         deckName={reviewDeckName}
         onFinishSession={handleFinishSession}
         onExit={() => {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Subject } from '../src/modules/estudos/types.ts';
 import type { Flashcard, FlashcardDeck } from '../src/modules/estudos/types/flashcards.ts';
-import { getCardCurriculum, getCurriculumGroups, getDeckLineage, indexCurriculumGroups } from '../src/modules/estudos/utils/flashcardCurriculum.ts';
+import { getCardCurriculum, getCardDeckPaths, getCurriculumGroups, getDeckLineage, indexCurriculumGroups } from '../src/modules/estudos/utils/flashcardCurriculum.ts';
 
 function subject(id: string, name: string, topicId: string, title: string): Subject {
   return { id, name, color: '', topics: [{ id: topicId, title, priority: 'Média', isCompleted: false }] };
@@ -68,4 +68,42 @@ test('vínculos vazios definidos no baralho prevalecem sobre metadados antigos d
     topicIds: new Set(['penal-pcpr-principios']),
   });
   assert.deepEqual(getCardCurriculum(oldCard, configured, catalog), { subjectIds: new Set(), topicIds: new Set() });
+});
+
+test('resolve baralho e subbaralho do flashcard na ordem correta e usa fallback quando necessário', () => {
+  const decks = new Map([
+    ['root', deck('root', { name: 'Direito Penal' })],
+    ['sub', deck('sub', { name: 'Parte Geral', parent_id: 'root' })],
+    ['leaf', deck('leaf', { name: 'Princípios', parent_id: 'sub' })],
+  ]);
+
+  assert.deepEqual(getCardDeckPaths(card('leaf'), decks), [
+    {
+      deckId: 'leaf',
+      deckName: 'Direito Penal',
+      subdeckPath: 'Parte Geral › Princípios',
+      fullPath: 'Direito Penal › Parte Geral › Princípios',
+    },
+  ]);
+
+  assert.deepEqual(getCardDeckPaths(card('root'), decks), [
+    {
+      deckId: 'root',
+      deckName: 'Direito Penal',
+      subdeckPath: null,
+      fullPath: 'Direito Penal',
+    },
+  ]);
+
+  assert.deepEqual(
+    getCardDeckPaths(card('missing'), new Map(), deck('sub', { name: 'Parte Geral', parent_id: 'root' })),
+    [
+      {
+        deckId: 'sub',
+        deckName: 'Parte Geral',
+        subdeckPath: null,
+        fullPath: 'Parte Geral',
+      },
+    ],
+  );
 });

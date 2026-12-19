@@ -2,6 +2,62 @@ import type { Subject } from '../types.ts';
 import type { Flashcard, FlashcardDeck } from '../types/flashcards.ts';
 import { groupSubjectsByName, groupTopicsByName } from './subjectGroups.ts';
 
+export interface CardDeckPath {
+  deckId: string;
+  deckName: string;
+  subdeckPath: string | null;
+  fullPath: string;
+}
+
+/**
+ * Resolve o baralho principal e o(s) subbaralho(s) de um flashcard em ordem da raiz até o subbaralho.
+ */
+export function getCardDeckPaths(
+  card: Pick<Flashcard, 'deck_id' | 'deck_ids'>,
+  decks: ReadonlyMap<string, FlashcardDeck>,
+  fallbackDeck?: FlashcardDeck | null,
+): CardDeckPath[] {
+  const uniqueIds = [...new Set([card.deck_id, ...(card.deck_ids ?? [])].filter(Boolean))];
+  const resolved: CardDeckPath[] = [];
+  const seenPaths = new Set<string>();
+
+  for (const id of uniqueIds) {
+    const lineage = getDeckLineage(id, decks).reverse();
+    if (lineage.length === 0) continue;
+
+    const deckName = lineage[0].name;
+    const subdeckPath = lineage.length > 1 ? lineage.slice(1).map(d => d.name).join(' › ') : null;
+    const fullPath = lineage.map(d => d.name).join(' › ');
+    if (!seenPaths.has(fullPath)) {
+      seenPaths.add(fullPath);
+      resolved.push({ deckId: id, deckName, subdeckPath, fullPath });
+    }
+  }
+
+  if (resolved.length === 0 && fallbackDeck) {
+    const lineage = getDeckLineage(fallbackDeck.id, decks).reverse();
+    if (lineage.length > 0) {
+      const deckName = lineage[0].name;
+      const subdeckPath = lineage.length > 1 ? lineage.slice(1).map(d => d.name).join(' › ') : null;
+      resolved.push({
+        deckId: fallbackDeck.id,
+        deckName,
+        subdeckPath,
+        fullPath: lineage.map(d => d.name).join(' › '),
+      });
+    } else {
+      resolved.push({
+        deckId: fallbackDeck.id,
+        deckName: fallbackDeck.name,
+        subdeckPath: null,
+        fullPath: fallbackDeck.name,
+      });
+    }
+  }
+
+  return resolved;
+}
+
 export function getDeckLineage(deckId: string, decks: ReadonlyMap<string, FlashcardDeck>) {
   const lineage: FlashcardDeck[] = [];
   const visited = new Set<string>();

@@ -185,7 +185,7 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
         >
           {/* NOME DO BARALHO E COR */}
           <div
-            className="flex items-center gap-2.5 min-w-0 flex-1 pr-4"
+            className="flex items-center gap-2.5 min-w-0 flex-1 pr-4 sm:pr-8"
             style={{ paddingLeft: `${level * 20}px` }}
           >
             <span
@@ -316,10 +316,10 @@ export const FlashcardDeckManager: React.FC<FlashcardDeckManagerProps> = ({
   return (
     <div className="w-full space-y-4 pb-8">
       {/* TABELA PRINCIPAL ESTILO ANKI */}
-      <div className="space-y-1 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-4">
+      <div className="mx-auto w-fit max-w-full space-y-1 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-4">
         {/* CABEÇALHO DA TABELA */}
         <div className="flex items-center justify-between pb-3 mb-1 border-b border-zinc-200/80 dark:border-zinc-800/80 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200">
-          <span className="flex-1">Baralho</span>
+          <span className="flex-1 pr-4 sm:pr-8">Baralho</span>
           <div className={`${countsClass} text-2xs sm:text-xs`}>
             <span className="text-blue-600 dark:text-blue-400" title="Novos cartões hoje">Novo</span>
             <span className="text-rose-600 dark:text-rose-400" title="Em aprendizagem hoje">Aprender</span>

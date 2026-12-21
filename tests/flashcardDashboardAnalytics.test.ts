@@ -118,3 +118,58 @@ test('computeFlashcardDashboardAnalytics calcula quantidade por período e asser
   assert.equal(result.summary.wrong, 2);
   assert.equal(result.summary.accuracy, 67);
 });
+
+test('computeFlashcardDashboardAnalytics reconhece disciplinas equivalentes entre concursos, fallback pelo nome do baralho e concurso_id', () => {
+  const subjects = [
+    subject('sub_conc_a', 'Português', 'bg-blue-500'),
+    subject('sub_conc_b', 'Português', 'bg-emerald-500'),
+    subject('sub_conc_b_dir', 'Direito Penal', 'bg-rose-500'),
+  ];
+  const decks: FlashcardDeck[] = [
+    // Baralho sem subject_ids, mas com o mesmo nome da disciplina (normalizado)
+    { ...deck('d_penal', 'Direito Penal', []), subject_ids: null },
+    // Baralho vinculado apenas por concurso_id (sem disciplina)
+    { ...deck('d_geral', 'Legislação Específica', []), subject_ids: null, concurso_id: 'conc_b' },
+  ];
+  const cards: Flashcard[] = [
+    // Cartão vinculado diretamente à disciplina do Concurso A (mesmo nome no Concurso B)
+    { ...card('c_port', 'd_inexistente'), subject_id: 'sub_conc_a' },
+    // Cartão no baralho "Direito Penal" sem subject_ids
+    card('c_penal', 'd_penal'),
+    // Cartão no baralho do concurso B sem disciplina
+    card('c_geral', 'd_geral'),
+  ];
+
+  const today = new Date(2026, 11, 21, 12, 0, 0);
+  const chartStartDate = new Date(2026, 11, 15);
+  const logs = [
+    { card_id: 'c_port', rating: 4, reviewed_at: '2026-12-21T10:00:00-03:00' },
+    { card_id: 'c_penal', rating: 2, reviewed_at: '2026-12-21T10:05:00-03:00' },
+    { card_id: 'c_geral', rating: 3, reviewed_at: '2026-12-21T10:10:00-03:00' },
+  ];
+
+  const result = computeFlashcardDashboardAnalytics({
+    logs,
+    cards,
+    decks,
+    allKnownSubjects: subjects,
+    allowedSubjectIds: new Set(['sub_conc_b', 'sub_conc_b_dir']),
+    filterByConcurso: true,
+    selectedConcursoId: 'conc_b',
+    period: 'sempre',
+    chartStartDate,
+    today,
+  });
+
+  // Todos os 3 logs devem entrar no resumo geral e na soma do volume
+  assert.equal(result.summary.total, 3);
+  assert.equal(result.summary.correct, 2);
+  assert.equal(result.summary.wrong, 1);
+  const volumeSum = result.volumeData.reduce((acc, p) => acc + p.count, 0);
+  assert.equal(volumeSum, result.summary.total);
+
+  // Na análise por disciplina, Português (equivalente) e Direito Penal (fallback nome do baralho) devem aparecer
+  const byName = new Map(result.subjectAccuracyData.map(s => [s.name, s]));
+  assert.equal(byName.get('Português')?.accuracy, 100);
+  assert.equal(byName.get('Direito Penal')?.accuracy, 0);
+});

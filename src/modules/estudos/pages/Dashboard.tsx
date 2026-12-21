@@ -166,12 +166,15 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    Promise.all([
+    Promise.allSettled([
       flashcardsApi.queue.getStudyQueue(),
       flashcardsApi.stats.getSummary(),
       flashcardsApi.stats.getDashboardReviewAnalytics()
-    ]).then(([queue, summary, analytics]) => {
-      if (isMounted) {
+    ]).then(([queueRes, summaryRes, analyticsRes]) => {
+      if (!isMounted) return;
+      if (queueRes.status === 'fulfilled' && summaryRes.status === 'fulfilled') {
+        const queue = queueRes.value;
+        const summary = summaryRes.value;
         setFlashcardStats({
           due: queue.counts.review + queue.counts.overdue,
           learning: queue.counts.learning,
@@ -179,9 +182,11 @@ const Dashboard: React.FC<DashboardProps> = ({
           total: queue.counts.total,
           reviewedToday: summary.reviewedToday
         });
-        setFlashcardAnalyticsRaw(analytics);
       }
-    }).catch(() => {});
+      if (analyticsRes.status === 'fulfilled') {
+        setFlashcardAnalyticsRaw(analyticsRes.value);
+      }
+    });
     return () => { isMounted = false; };
   }, []);
 
@@ -878,6 +883,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       allKnownSubjects: Array.from(knownMap.values()),
       allowedSubjectIds: allSubjectIds,
       filterByConcurso: selectedConcursoId !== 'all' || selectedEducationLevel !== 'all',
+      selectedConcursoId,
       period: dashboardPeriod,
       chartStartDate,
     });
@@ -958,29 +964,73 @@ const Dashboard: React.FC<DashboardProps> = ({
         const simCorrect = filteredSimulados.reduce((acc, s) => acc + (s.results || []).reduce((a, r) => a + r.correct, 0), 0);
         const simAccuracy = simDone > 0 ? Math.min(100, Math.round((simCorrect / simDone) * 100)) : 0;
 
-        const generalDone = sessionsDone + simDone;
-        const generalCorrect = sessionsCorrect + simCorrect;
-        const globalAccuracy = generalDone > 0 ? Math.min(100, Math.round((generalCorrect / generalDone) * 100)) : 0;
-
-        const sessionColor = getPerformanceColor(sessionAccuracy);
-        const sessionColorHex = getPerformanceColorHex(sessionAccuracy);
-        const globalColor = getPerformanceColor(globalAccuracy);
-        const globalColorHex = getPerformanceColorHex(globalAccuracy);
-        const simColor = getPerformanceColor(simAccuracy);
-        const simColorHex = getPerformanceColorHex(simAccuracy);
-
         const fcDone = flashcardAnalytics.summary.total;
         const fcCorrect = flashcardAnalytics.summary.correct;
         const fcAccuracy = flashcardAnalytics.summary.accuracy;
         const fcColorHex = getPerformanceColorHex(fcAccuracy);
 
-        const totalSessionMinutes = filteredSessions.filter(s => !isSimuladoSession(s)).reduce((acc, s) => acc + (Number(s.durationInMinutes) || 0), 0);
-        const totalSimuladoMinutes = filteredSimulados.reduce((acc, s) => acc + (Number(s.durationInMinutes) || 0), 0);
-        const totalMinutes = totalSessionMinutes + totalSimuladoMinutes;
-        const totalHours = (totalMinutes / 60).toFixed(1);
+        const generalDone = sessionsDone + simDone + fcDone;
+        const generalCorrect = sessionsCorrect + simCorrect + fcCorrect;
+        const globalAccuracy = generalDone > 0 ? Math.min(100, Math.round((generalCorrect / generalDone) * 100)) : 0;
+
+        const sessionColorHex = getPerformanceColorHex(sessionAccuracy);
+        const globalColorHex = getPerformanceColorHex(globalAccuracy);
+        const simColorHex = getPerformanceColorHex(simAccuracy);
 
         return (
           <div className="w-full h-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 py-0.5 items-stretch min-h-0">
+            {/* Geral (Destaque - primeira posição, inclui Questões + Simulados + Flashcards) */}
+            <div
+              className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-gradient-to-b from-indigo-50/90 via-indigo-50/40 to-white dark:from-indigo-950/50 dark:via-indigo-950/25 dark:to-zinc-900/60 border border-indigo-300/90 dark:border-indigo-600/60 ring-1 ring-indigo-500/20 shadow-md shadow-indigo-500/10 transition-all hover:border-indigo-400 dark:hover:border-indigo-500"
+              title="Desempenho geral consolidado: Questões + Simulados + Flashcards"
+            >
+              <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-0.5 rounded-full bg-indigo-600 dark:bg-indigo-500 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                <span className="text-2xs font-black uppercase tracking-wider text-white">
+                  Geral
+                </span>
+              </div>
+
+              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    fill="transparent"
+                    className="text-indigo-200/70 dark:text-indigo-900/50"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    fill="transparent"
+                    strokeDasharray={251.2}
+                    strokeDashoffset={251.2 - (251.2 * globalAccuracy) / 100}
+                    className="transition-all duration-1000 ease-out"
+                    strokeLinecap="round"
+                    style={{ color: globalColorHex }}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: globalColorHex }}>
+                    {globalAccuracy}%
+                  </span>
+                  <span className="text-2xs font-bold text-indigo-600/70 dark:text-indigo-300/80 mt-0.5">
+                    {generalCorrect}/{generalDone}
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-2xs font-extrabold uppercase tracking-wide text-indigo-600/80 dark:text-indigo-400/90 truncate shrink-0">
+                {generalDone > 0 ? `${generalDone} no total` : 'Sem dados'}
+              </span>
+            </div>
+
             {/* Questões */}
             <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
               <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
@@ -1027,55 +1077,6 @@ const Dashboard: React.FC<DashboardProps> = ({
 
               <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
                 {sessionsDone > 0 ? `${sessionsDone} resolvidas` : 'Sem dados'}
-              </span>
-            </div>
-
-            {/* Geral */}
-            <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/70 shadow-2xs transition-all hover:border-indigo-300 dark:hover:border-indigo-700/80">
-              <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-0.5 rounded-full bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: globalColorHex }} />
-                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  Geral
-                </span>
-              </div>
-
-              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    className="text-zinc-200/70 dark:text-zinc-700/50"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    strokeDasharray={251.2}
-                    strokeDashoffset={251.2 - (251.2 * globalAccuracy) / 100}
-                    className="transition-all duration-1000 ease-out"
-                    strokeLinecap="round"
-                    style={{ color: globalColorHex }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: globalColorHex }}>
-                    {globalAccuracy}%
-                  </span>
-                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    {generalCorrect}/{generalDone}
-                  </span>
-                </div>
-              </div>
-
-              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
-                {generalDone > 0 ? `${generalDone} resolvidas` : 'Sem dados'}
               </span>
             </div>
 
@@ -1738,48 +1739,64 @@ const Dashboard: React.FC<DashboardProps> = ({
                 ) : <div className="h-full flex items-center justify-center text-xs text-zinc-400">Sem dados de desempenho</div>
               )}
 
-              {activeAnalysisTab === 'flashcards' && (
-                flashcardAnalytics.subjectAccuracyData.length > 0 ? (
-                  <div className="h-full w-full overflow-y-auto custom-scrollbar pr-1 space-y-3 py-1">
-                    {flashcardAnalytics.subjectAccuracyData.map(item => {
-                      const color = getColorHex(item.colorClass);
-                      const perfColor = getPerformanceColor(item.accuracy);
-                      return (
-                        <div
-                          key={item.name}
-                          className="flex flex-col gap-1"
-                          title={`${item.name}: ${item.correct} acertos (Bom/Fácil) • ${item.wrong} erros (Difícil/Novamente)`}
-                        >
-                          <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200 gap-2">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                              <span className="truncate">{item.name}</span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-extrabold text-2xs text-zinc-500 dark:text-zinc-400">
-                                {item.correct}/{item.total}
-                              </span>
-                              <span className={`text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 min-w-[38px] text-center font-bold ${perfColor}`}>
-                                {item.accuracy}%
-                              </span>
-                            </div>
-                          </div>
-                          <div className="w-full bg-zinc-100 dark:bg-zinc-800/70 h-2 rounded-full overflow-hidden">
-                            <div
-                              className="h-full rounded-full transition-all duration-500"
-                              style={{ width: `${item.accuracy}%`, backgroundColor: color }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+              {activeAnalysisTab === 'flashcards' && (() => {
+                const fcChartData = [...flashcardAnalytics.subjectAccuracyData]
+                  .sort((a, b) => b.total - a.total || b.accuracy - a.accuracy)
+                  .map(item => ({
+                    ...item,
+                    hexColor: getColorHex(item.colorClass),
+                    acronym: getAcronym(item.name),
+                  }));
+
+                return fcChartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={fcChartData} margin={{ top: 5, right: 0, bottom: 10, left: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} strokeOpacity={0.1} />
+                      <XAxis dataKey="acronym" axisLine={false} tickLine={false} tick={CustomXAxisTick} />
+                      <YAxis width={30} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTextColor }} domain={[0, 'auto']} allowDataOverflow={false} padding={{ top: 20 }} allowDecimals={false} />
+                      <Tooltip
+                        cursor={{ fill: 'transparent' }}
+                        contentStyle={{ fontSize: '11px', borderRadius: '12px', border: 'none', backgroundColor: isDarkMode ? '#0f172a' : '#fff' }}
+                        labelFormatter={(_label, payload) => {
+                          const entry = payload?.[0]?.payload;
+                          return entry ? `${entry.name} (${entry.accuracy}% acerto)` : _label;
+                        }}
+                      />
+                      <Bar dataKey="correct" stackId="a" name="Acertos (Bom/Fácil)" radius={[0, 0, 0, 0]} barSize={35} animationDuration={500}>
+                        {fcChartData.map((entry, index) => <Cell key={index} fill={entry.hexColor} />)}
+                      </Bar>
+                      <Bar dataKey="wrong" stackId="a" name="Erros (Difícil/Novamente)" radius={[6, 6, 0, 0]} barSize={35} animationDuration={500}>
+                        {fcChartData.map((entry, index) => <Cell key={index} fill={entry.hexColor} fillOpacity={0.22} />)}
+                        <LabelList
+                          dataKey="total"
+                          position="top"
+                          offset={5}
+                          content={(props: any) => {
+                            const { x, y, width, index } = props;
+                            const entry = fcChartData[index];
+                            if (!entry) return null;
+                            return (
+                              <text
+                                x={x + width / 2}
+                                y={y - 6}
+                                fill={isDarkMode ? '#94a3b8' : '#64748b'}
+                                textAnchor="middle"
+                                style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
+                              >
+                                {`${entry.correct}/${entry.total}`}
+                              </text>
+                            );
+                          }}
+                        />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
                 ) : (
                   <div className="h-full flex items-center justify-center text-center px-4 text-xs text-zinc-400">
                     Nenhuma revisão de flashcard vinculada a disciplinas neste período
                   </div>
-                )
-              )}
+                );
+              })()}
             </div>
           </div>
         );

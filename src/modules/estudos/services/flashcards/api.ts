@@ -1142,19 +1142,35 @@ export const flashcardsApi = {
       };
 
       const fetchCards = async (): Promise<Flashcard[]> => {
-        const res = await supabase
-          .from('flashcard_cards')
-          .select('id, deck_id, deck_ids, subject_id, subject_ids, topic_id, topic_ids, source_id')
-          .eq('user_id', user.id);
+        const pageSize = 1000;
+        const allCards: Flashcard[] = [];
+        let from = 0;
+        let useFallback = false;
 
-        if (res.error) {
-          const fallback = await supabase
+        while (from < 20000) {
+          const selectCols = useFallback
+            ? 'id, deck_id, concurso_id, subject_id, topic_id, source_id'
+            : 'id, deck_id, deck_ids, concurso_id, subject_id, subject_ids, topic_id, topic_ids, source_id';
+
+          const { data, error } = await supabase
             .from('flashcard_cards')
-            .select('id, deck_id, subject_id, topic_id, source_id')
-            .eq('user_id', user.id);
-          return (fallback.data || []).map(hydrateCardMeta);
+            .select(selectCols)
+            .eq('user_id', user.id)
+            .range(from, from + pageSize - 1);
+
+          if (error) {
+            if (!useFallback) {
+              useFallback = true;
+              continue;
+            }
+            break;
+          }
+          if (!data || data.length === 0) break;
+          allCards.push(...data.map(hydrateCardMeta));
+          if (data.length < pageSize) break;
+          from += pageSize;
         }
-        return (res.data || []).map(hydrateCardMeta);
+        return allCards;
       };
 
       const fetchDecks = async (): Promise<FlashcardDeck[]> => {

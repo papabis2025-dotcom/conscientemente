@@ -1,6 +1,6 @@
 import type { Subject } from '../types.ts';
 import type { Flashcard, FlashcardDeck } from '../types/flashcards.ts';
-import { getCardCurriculum, getCurriculumGroups, indexCurriculumGroups } from './flashcardCurriculum.ts';
+import { getCardCurriculum, getCurriculumGroups, getDeckLineage, indexCurriculumGroups } from './flashcardCurriculum.ts';
 
 const RATING_GOOD = 3;
 const RATING_EASY = 4;
@@ -86,8 +86,17 @@ export function isDateInDashboardPeriod(
   return itemDate >= chartStartDate;
 }
 
+function normalizeSubjectName(name: string): string {
+  return (name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
 /**
  * Constrói o mapa card_id -> conjunto de nomes de disciplinas (filtrados pelo escopo atual).
+ * Também considera equivalência de nomes entre concursos e fallback pelo nome do baralho raiz.
  */
 export function buildCardSubjectsMap(
   cards: readonly Flashcard[],
@@ -99,23 +108,54 @@ export function buildCardSubjectsMap(
   const catalog = indexCurriculumGroups(getCurriculumGroups(allKnownSubjects));
 
   const subjectById = new Map<string, Subject>();
+  const allowedByNormalizedName = new Map<string, Subject>();
   allKnownSubjects.forEach(s => {
     subjectById.set(s.id, s);
+    if (allowedSubjectIds.has(s.id)) {
+      const norm = normalizeSubjectName(s.name);
+      if (norm && !allowedByNormalizedName.has(norm)) {
+        allowedByNormalizedName.set(norm, s);
+      }
+    }
   });
 
   const result = new Map<string, { name: string; colorClass: string }[]>();
 
   cards.forEach(card => {
     const { subjectIds } = getCardCurriculum(card, deckMap, catalog);
+    const expandedIds = new Set<string>();
+    subjectIds.forEach(id => {
+      expandedIds.add(id);
+      const group = catalog.subjects.get(id);
+      if (group) {
+        group.ids.forEach(eqId => expandedIds.add(eqId));
+      }
+    });
+
     const matchedByName = new Map<string, { name: string; colorClass: string }>();
 
-    subjectIds.forEach(subId => {
+    expandedIds.forEach(subId => {
       if (!allowedSubjectIds.has(subId)) return;
       const sub = subjectById.get(subId);
       if (sub && !matchedByName.has(sub.name)) {
         matchedByName.set(sub.name, { name: sub.name, colorClass: sub.color });
       }
     });
+
+    // Fallback: se o cartão/baralho não tem subject_id explícito, verifica se o nome do baralho raiz coincide com uma disciplina do escopo
+    if (matchedByName.size === 0) {
+      const deckIds = [card.deck_id, ...(card.deck_ids ?? [])].filter(Boolean);
+      deckIds.forEach(dId => {
+        const lineage = getDeckLineage(dId, deckMap);
+        const root = lineage.at(-1);
+        if (root?.name) {
+          const matchedSub = allowedByNormalizedName.get(normalizeSubjectName(root.name));
+          if (matchedSub && !matchedByName.has(matchedSub.name)) {
+            matchedByName.set(matchedSub.name, { name: matchedSub.name, colorClass: matchedSub.color });
+          }
+        }
+      });
+    }
 
     if (matchedByName.size > 0) {
       result.set(card.id, Array.from(matchedByName.values()));
@@ -136,6 +176,7 @@ export function computeFlashcardDashboardAnalytics(params: {
   allKnownSubjects: readonly Subject[];
   allowedSubjectIds: ReadonlySet<string>;
   filterByConcurso: boolean;
+  selectedConcursoId?: string | 'all';
   period: DashboardPeriod;
   chartStartDate: Date;
   today?: Date;
@@ -151,29 +192,58 @@ export function computeFlashcardDashboardAnalytics(params: {
     allKnownSubjects,
     allowedSubjectIds,
     filterByConcurso,
+    selectedConcursoId,
     period,
     chartStartDate,
   } = params;
   const today = params.today ? new Date(params.today) : new Date();
 
   const cardSubjectsMap = buildCardSubjectsMap(cards, decks, allKnownSubjects, allowedSubjectIds);
+  const deckMap = new Map<string, FlashcardDeck>(decks.map(d => [d.id, d]));
+
+  // Cartões vinculados diretamente ao concurso selecionado (mesmo sem disciplina preenchida)
+  const concursoCardIds = new Set<string>();
+  if (selectedConcursoId && selectedConcursoId !== 'all') {
+    cards.forEach(card => {
+      if (card.concurso_id === selectedConcursoId) {
+        concursoCardIds.add(card.id);
+        return;
+      }
+      const deckIds = [card.deck_id, ...(card.deck_ids ?? [])].filter(Boolean);
+      for (const dId of deckIds) {
+        const lineage = getDeckLineage(dId, deckMap);
+        if (lineage.some(d => d.concurso_id === selectedConcursoId)) {
+          concursoCardIds.add(card.id);
+          return;
+        }
+      }
+    });
+  }
 
   // Filtra logs relevantes para o escopo (se um concurso/escolaridade específico está selecionado,
-  // considera apenas logs de cartões vinculados às disciplinas desse escopo; caso contrário, todos).
+  // considera logs de cartões vinculados às disciplinas ou ao concurso selecionado; caso contrário, todos).
   const scopedLogs = logs.filter(log => {
     if (!filterByConcurso) return true;
-    return cardSubjectsMap.has(log.card_id);
+    return cardSubjectsMap.has(log.card_id) || concursoCardIds.has(log.card_id);
   });
+
+  // No período 'sempre', alinha o início ao 1º dia do mês de chartStartDate para consistência exata entre summary e volumeData
+  const effectiveStartDate =
+    period === 'sempre'
+      ? new Date(chartStartDate.getFullYear(), chartStartDate.getMonth(), 1, 0, 0, 0, 0)
+      : chartStartDate;
 
   // 1. Resumo geral do período e Análise por Disciplina (no período selecionado)
   let periodTotal = 0;
   let periodCorrect = 0;
   const subjectAgg: Record<string, { name: string; colorClass: string; total: number; correct: number }> = {};
 
-  scopedLogs.forEach(log => {
+  const periodScopedLogs = scopedLogs.filter(log => {
     const dateKey = toLocalDateKey(log.reviewed_at);
-    if (!isDateInDashboardPeriod(dateKey, period, today, chartStartDate)) return;
+    return isDateInDashboardPeriod(dateKey, period, today, effectiveStartDate);
+  });
 
+  periodScopedLogs.forEach(log => {
     const hit = isFlashcardReviewCorrect(log.rating);
     periodTotal += 1;
     if (hit) periodCorrect += 1;

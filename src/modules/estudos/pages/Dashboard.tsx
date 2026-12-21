@@ -10,6 +10,8 @@ import { Eye, EyeOff, X, Trophy, Maximize2, Clock, Target, BookOpen, Check, Aler
 import { Subject, StudySession, Concurso, Simulado, ScheduledStudy } from '../types';
 import { getColorHex } from '../utils/colors';
 import { flashcardsApi } from '../services/flashcards/api';
+import { Flashcard, FlashcardDeck } from '../types/flashcards';
+import { computeFlashcardDashboardAnalytics, FlashcardReviewLogLite } from '../utils/flashcardDashboardAnalytics';
 
 const EDUCATION_LEVEL_OPTIONS = [
   { value: 'all', label: 'Todos os Níveis' },
@@ -156,12 +158,19 @@ const Dashboard: React.FC<DashboardProps> = ({
     reviewedToday: number;
   } | null>(null);
 
+  const [flashcardAnalyticsRaw, setFlashcardAnalyticsRaw] = useState<{
+    logs: FlashcardReviewLogLite[];
+    cards: Flashcard[];
+    decks: FlashcardDeck[];
+  }>({ logs: [], cards: [], decks: [] });
+
   useEffect(() => {
     let isMounted = true;
     Promise.all([
       flashcardsApi.queue.getStudyQueue(),
-      flashcardsApi.stats.getSummary()
-    ]).then(([queue, summary]) => {
+      flashcardsApi.stats.getSummary(),
+      flashcardsApi.stats.getDashboardReviewAnalytics()
+    ]).then(([queue, summary, analytics]) => {
       if (isMounted) {
         setFlashcardStats({
           due: queue.counts.review + queue.counts.overdue,
@@ -170,6 +179,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           total: queue.counts.total,
           reviewedToday: summary.reviewedToday
         });
+        setFlashcardAnalyticsRaw(analytics);
       }
     }).catch(() => {});
     return () => { isMounted = false; };
@@ -255,8 +265,8 @@ const Dashboard: React.FC<DashboardProps> = ({
   useEffect(() => {
     localStorage.setItem('cp_studies_dashboard_period', dashboardPeriod);
   }, [dashboardPeriod]);
-  const [activeWeeklyTab, setActiveWeeklyTab] = useState<'hours' | 'questions' | 'desempenho'>('hours');
-  const [activeAnalysisTab, setActiveAnalysisTab] = useState<'questions' | 'time' | 'performance'>('questions');
+  const [activeWeeklyTab, setActiveWeeklyTab] = useState<'hours' | 'questions' | 'desempenho' | 'flashcards'>('hours');
+  const [activeAnalysisTab, setActiveAnalysisTab] = useState<'questions' | 'time' | 'performance' | 'flashcards'>('questions');
 
   const isDarkMode = theme === 'dark';
   const chartTextColor = isDarkMode ? '#94a3b8' : '#64748b';
@@ -856,6 +866,32 @@ const Dashboard: React.FC<DashboardProps> = ({
     }
   }, [relevantSessions, filteredSimulados, dashboardPeriod, chartStartDate]);
 
+  const flashcardAnalytics = useMemo(() => {
+    const knownMap = new Map<string, Subject>();
+    concursos.forEach(c => (c.subjects || []).forEach(s => knownMap.set(s.id, s)));
+    subjects.forEach(s => knownMap.set(s.id, s));
+
+    return computeFlashcardDashboardAnalytics({
+      logs: flashcardAnalyticsRaw.logs,
+      cards: flashcardAnalyticsRaw.cards,
+      decks: flashcardAnalyticsRaw.decks,
+      allKnownSubjects: Array.from(knownMap.values()),
+      allowedSubjectIds: allSubjectIds,
+      filterByConcurso: selectedConcursoId !== 'all' || selectedEducationLevel !== 'all',
+      period: dashboardPeriod,
+      chartStartDate,
+    });
+  }, [
+    flashcardAnalyticsRaw,
+    concursos,
+    subjects,
+    allSubjectIds,
+    selectedConcursoId,
+    selectedEducationLevel,
+    dashboardPeriod,
+    chartStartDate,
+  ]);
+
   const frequencyData = useMemo(() => {
     // Determine current streak
     const uniqueDays = new Set(relevantSessions.map(s => getLocalSessionDate(s.date)).filter(Boolean));
@@ -933,13 +969,18 @@ const Dashboard: React.FC<DashboardProps> = ({
         const simColor = getPerformanceColor(simAccuracy);
         const simColorHex = getPerformanceColorHex(simAccuracy);
 
+        const fcDone = flashcardAnalytics.summary.total;
+        const fcCorrect = flashcardAnalytics.summary.correct;
+        const fcAccuracy = flashcardAnalytics.summary.accuracy;
+        const fcColorHex = getPerformanceColorHex(fcAccuracy);
+
         const totalSessionMinutes = filteredSessions.filter(s => !isSimuladoSession(s)).reduce((acc, s) => acc + (Number(s.durationInMinutes) || 0), 0);
         const totalSimuladoMinutes = filteredSimulados.reduce((acc, s) => acc + (Number(s.durationInMinutes) || 0), 0);
         const totalMinutes = totalSessionMinutes + totalSimuladoMinutes;
         const totalHours = (totalMinutes / 60).toFixed(1);
 
         return (
-          <div className="w-full h-full grid grid-cols-3 gap-2 sm:gap-3.5 py-0.5 items-stretch min-h-0">
+          <div className="w-full h-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 py-0.5 items-stretch min-h-0">
             {/* Questões */}
             <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
               <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
@@ -1086,6 +1127,58 @@ const Dashboard: React.FC<DashboardProps> = ({
                 {simDone > 0 ? `${simDone} questões` : 'Sem dados'}
               </span>
             </div>
+
+            {/* Flashcards */}
+            <div
+              className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80"
+              title="Desempenho em Flashcards: Bom e Fácil contam como acertos; Difícil e Novamente como erros"
+            >
+              <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: fcColorHex }} />
+                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                  Flashcards
+                </span>
+              </div>
+
+              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="currentColor"
+                    strokeWidth="7"
+                    fill="transparent"
+                    className="text-zinc-200/70 dark:text-zinc-700/50"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="currentColor"
+                    strokeWidth="7"
+                    fill="transparent"
+                    strokeDasharray={251.2}
+                    strokeDashoffset={251.2 - (251.2 * fcAccuracy) / 100}
+                    className="transition-all duration-1000 ease-out"
+                    strokeLinecap="round"
+                    style={{ color: fcColorHex }}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: fcColorHex }}>
+                    {fcAccuracy}%
+                  </span>
+                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
+                    {fcCorrect}/{fcDone}
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
+                {fcDone > 0 ? `${fcDone} revisões` : 'Sem dados'}
+              </span>
+            </div>
           </div>
         );
       case 'study_frequency':
@@ -1217,26 +1310,32 @@ const Dashboard: React.FC<DashboardProps> = ({
       case 'weekly_chart':
         return (
           <div className="flex flex-col h-full">
-            {/* Controls Row */}
-            <div className="flex items-center justify-between mb-2 shrink-0 flex-wrap gap-1">
-              <div className="flex items-center gap-0.5 bg-zinc-50 dark:bg-zinc-800/50 p-0.5 rounded-lg">
+            {/* Controls Row - mesmo layout de abas da guia Finanças */}
+            <div className="flex items-center justify-between mb-2.5 shrink-0 flex-wrap gap-1.5">
+              <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-lg p-0.5">
                 <button
                   onClick={() => setActiveWeeklyTab('hours')}
-                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'hours' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeWeeklyTab === 'hours' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                 >
                   Tempo
                 </button>
                 <button
                   onClick={() => setActiveWeeklyTab('questions')}
-                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeWeeklyTab === 'questions' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                 >
                   Questões
                 </button>
                 <button
                   onClick={() => setActiveWeeklyTab('desempenho')}
-                  className={`py-0.5 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeWeeklyTab === 'desempenho' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100/50'}`}
+                  className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeWeeklyTab === 'desempenho' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                 >
                   Desempenho
+                </button>
+                <button
+                  onClick={() => setActiveWeeklyTab('flashcards')}
+                  className={`px-2 py-1 text-2xs font-black uppercase tracking-wider rounded-md transition-colors ${activeWeeklyTab === 'flashcards' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+                >
+                  Flashcards
                 </button>
               </div>
               {/* Indicador de fonte de dados */}
@@ -1248,6 +1347,11 @@ const Dashboard: React.FC<DashboardProps> = ({
               {(activeWeeklyTab === 'questions' || activeWeeklyTab === 'desempenho') && (
                 <span className="text-2xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-1.5 py-0.5 rounded-md border border-purple-200/50 dark:border-purple-800/50" title="Questões e acertos de simulados são incluídos nesta visão">
                   incl. simulados
+                </span>
+              )}
+              {activeWeeklyTab === 'flashcards' && (
+                <span className="text-2xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-1.5 py-0.5 rounded-md border border-indigo-200/50 dark:border-indigo-800/50" title="Quantidade de flashcards revisados no período">
+                  revisões
                 </span>
               )}
             </div>
@@ -1307,6 +1411,40 @@ const Dashboard: React.FC<DashboardProps> = ({
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : <div className="h-full flex items-center justify-center text-xs text-zinc-400">Sem questões feitas</div>
+              ) : activeWeeklyTab === 'flashcards' ? (
+                flashcardAnalytics.volumeData.some(d => d.count > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={flashcardAnalytics.volumeData} margin={{ top: 20, right: 10, bottom: 10, left: 0 }}>
+                      <defs>
+                        <linearGradient id="colorFc" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.32} />
+                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
+                      <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'var(--font-weight-semibold)', fill: chartTextColor }} />
+                      <YAxis width={30} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTextColor }} allowDecimals={false} />
+                      <Tooltip
+                        contentStyle={{ fontSize: '11px', borderRadius: '12px', border: 'none', backgroundColor: isDarkMode ? '#0f172a' : '#fff', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+                        formatter={(val: any, _name: any, item: any) => {
+                          const p = item?.payload;
+                          if (p) return [`${val} (${p.correct} acertos • ${p.wrong} erros)`, 'Flashcards'];
+                          return [`${val}`, 'Flashcards'];
+                        }}
+                      />
+                      <Area type="monotone" dataKey="count" stroke="#6366f1" fill="url(#colorFc)" strokeWidth={3}>
+                        <LabelList
+                          dataKey="count"
+                          position="top"
+                          offset={8}
+                          formatter={(val: any) => (Number(val) > 0 ? `${val}` : '')}
+                          fill={isDarkMode ? '#a5b4fc' : '#4f46e5'}
+                          style={{ fontSize: '10px', fontWeight: 'var(--font-weight-bold)' }}
+                        />
+                      </Area>
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : <div className="h-full flex items-center justify-center text-xs text-zinc-400">Nenhum flashcard revisado neste período</div>
               ) : (
                 weeklyAccuracyData.some(d => d.acc > 0) ? (
                   <ResponsiveContainer width="100%" height="100%">
@@ -1480,25 +1618,31 @@ const Dashboard: React.FC<DashboardProps> = ({
       case 'unified_subject_analysis':
         return (
           <div className="flex flex-col h-full">
-            {/* Header / Tabs */}
-            <div className="flex items-center gap-1 mb-2 bg-zinc-50 dark:bg-zinc-800/50 p-1 rounded-lg shrink-0">
+            {/* Header / Tabs - mesmo layout de abas da guia Finanças */}
+            <div className="flex items-center gap-0.5 mb-2.5 bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-lg shrink-0">
               <button
                 onClick={() => setActiveAnalysisTab('questions')}
-                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'questions' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-black uppercase tracking-wider transition-colors ${activeAnalysisTab === 'questions' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
               >
                 Questões
               </button>
               <button
                 onClick={() => setActiveAnalysisTab('time')}
-                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'time' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-black uppercase tracking-wider transition-colors ${activeAnalysisTab === 'time' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
               >
                 Tempo
               </button>
               <button
                 onClick={() => setActiveAnalysisTab('performance')}
-                className={`flex-1 py-1 px-2 rounded-md text-2xs font-bold uppercase tracking-wide transition-all ${activeAnalysisTab === 'performance' ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-black uppercase tracking-wider transition-colors ${activeAnalysisTab === 'performance' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
               >
                 Desempenho
+              </button>
+              <button
+                onClick={() => setActiveAnalysisTab('flashcards')}
+                className={`flex-1 py-1 px-2 rounded-md text-2xs font-black uppercase tracking-wider transition-colors ${activeAnalysisTab === 'flashcards' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+              >
+                Flashcards
               </button>
             </div>
 
@@ -1592,6 +1736,49 @@ const Dashboard: React.FC<DashboardProps> = ({
                     </BarChart>
                   </ResponsiveContainer>
                 ) : <div className="h-full flex items-center justify-center text-xs text-zinc-400">Sem dados de desempenho</div>
+              )}
+
+              {activeAnalysisTab === 'flashcards' && (
+                flashcardAnalytics.subjectAccuracyData.length > 0 ? (
+                  <div className="h-full w-full overflow-y-auto custom-scrollbar pr-1 space-y-3 py-1">
+                    {flashcardAnalytics.subjectAccuracyData.map(item => {
+                      const color = getColorHex(item.colorClass);
+                      const perfColor = getPerformanceColor(item.accuracy);
+                      return (
+                        <div
+                          key={item.name}
+                          className="flex flex-col gap-1"
+                          title={`${item.name}: ${item.correct} acertos (Bom/Fácil) • ${item.wrong} erros (Difícil/Novamente)`}
+                        >
+                          <div className="flex items-center justify-between text-2xs font-bold text-zinc-800 dark:text-zinc-200 gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                              <span className="truncate">{item.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-extrabold text-2xs text-zinc-500 dark:text-zinc-400">
+                                {item.correct}/{item.total}
+                              </span>
+                              <span className={`text-2xs px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 min-w-[38px] text-center font-bold ${perfColor}`}>
+                                {item.accuracy}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full bg-zinc-100 dark:bg-zinc-800/70 h-2 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
+                              style={{ width: `${item.accuracy}%`, backgroundColor: color }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-center px-4 text-xs text-zinc-400">
+                    Nenhuma revisão de flashcard vinculada a disciplinas neste período
+                  </div>
+                )
               )}
             </div>
           </div>

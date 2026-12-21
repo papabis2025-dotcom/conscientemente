@@ -1110,6 +1110,68 @@ export const flashcardsApi = {
       });
 
       return heatmap;
+    },
+
+    getDashboardReviewAnalytics: async (): Promise<{
+      logs: { card_id: string; rating: number; reviewed_at: string }[];
+      cards: Flashcard[];
+      decks: FlashcardDeck[];
+    }> => {
+      const user = await getAuthUser();
+      if (!user) return { logs: [], cards: [], decks: [] };
+
+      const fetchAllLogs = async () => {
+        const pageSize = 1000;
+        const allLogs: { card_id: string; rating: number; reviewed_at: string }[] = [];
+        let from = 0;
+
+        while (from < 20000) {
+          const { data, error } = await supabase
+            .from('flashcard_review_logs')
+            .select('card_id, rating, reviewed_at')
+            .eq('user_id', user.id)
+            .order('reviewed_at', { ascending: false })
+            .range(from, from + pageSize - 1);
+
+          if (error || !data || data.length === 0) break;
+          allLogs.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+        }
+        return allLogs;
+      };
+
+      const fetchCards = async (): Promise<Flashcard[]> => {
+        const res = await supabase
+          .from('flashcard_cards')
+          .select('id, deck_id, deck_ids, subject_id, subject_ids, topic_id, topic_ids, source_id')
+          .eq('user_id', user.id);
+
+        if (res.error) {
+          const fallback = await supabase
+            .from('flashcard_cards')
+            .select('id, deck_id, subject_id, topic_id, source_id')
+            .eq('user_id', user.id);
+          return (fallback.data || []).map(hydrateCardMeta);
+        }
+        return (res.data || []).map(hydrateCardMeta);
+      };
+
+      const fetchDecks = async (): Promise<FlashcardDeck[]> => {
+        const { data } = await supabase
+          .from('flashcard_decks')
+          .select('*')
+          .eq('user_id', user.id);
+        return (data || []) as FlashcardDeck[];
+      };
+
+      const [logs, cards, decks] = await Promise.all([
+        fetchAllLogs(),
+        fetchCards(),
+        fetchDecks(),
+      ]);
+
+      return { logs, cards, decks };
     }
   }
 };

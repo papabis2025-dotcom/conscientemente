@@ -11,9 +11,11 @@ export interface FinCategoria {
   color: string;
 }
 
+export type TransactionType = 'entrada' | 'saida';
+
 export interface Transaction {
   id: string;
-  type: 'entrada' | 'saida';
+  type: TransactionType;
   date: string;
   dayOnly?: boolean;
   name: string;

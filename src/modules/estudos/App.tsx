@@ -10,7 +10,6 @@ const StudyPlan = React.lazy(() => import('./pages/StudyPlan'));
 const SimuladosView = React.lazy(() => import('./pages/SimuladosView'));
 const ConcursosView = React.lazy(() => import('./pages/ConcursosView'));
 const CalendarView = React.lazy(() => import('./pages/CalendarView'));
-const SettingsView = React.lazy(() => import('./pages/SettingsView'));
 const LogView = React.lazy(() => import('./pages/LogView'));
 const StatisticsView = React.lazy(() => import('./pages/StatisticsView'));
 const LoginView = React.lazy(() => import('./pages/LoginView'));
@@ -367,14 +366,24 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
         />;
       case 'statistics':
         return <StatisticsView key={selectedConcursoId} phaseWeights={phaseWeights} subjects={filteredSubjects} sessions={sessions} simulados={simulados} concursos={concursos} selectedConcursoId={selectedConcursoId} />;
-      case 'settings':
-        return <SettingsView
-          currentUserEmail={currentUser?.email || ''}
-          globalDailyGoal={globalDailyGoal}
-          setGlobalDailyGoal={setGlobalDailyGoal}
-          resetAllData={resetStudyHubDataOnly}
-        />;
-      default: return null;
+      default:
+        return (
+          <Dashboard
+            key={selectedConcursoId}
+            subjects={filteredSubjects} sessions={sessions} simulados={simulados} activeConcurso={activeConcurso}
+            selectedConcursoId={selectedConcursoId}
+            concursos={concursos}
+            theme={theme}
+            onAddSession={addSession}
+            globalDailyGoal={globalDailyGoal}
+            timeLeft={timeLeft} isActive={isActive} isAlarmPlaying={isAlarmPlaying}
+            onStartTimer={startTimer} onPauseTimer={pauseTimer} onResumeTimer={resumeTimer} onResetTimer={resetTimer} onStopAlarm={stopAlarm}
+            studyTasks={studyTasks} onUpdateTasks={setStudyTasks}
+            scheduledStudies={allScheduledStudies || scheduledStudies}
+            onToggleReorderMode={setIsReorderMode}
+            onNavigateTab={setActiveTab}
+          />
+        );
     }
   };
 

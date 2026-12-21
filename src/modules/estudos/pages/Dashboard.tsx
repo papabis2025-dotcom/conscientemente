@@ -955,233 +955,188 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   const renderWidgetContent = (id: string, widgetSize: WidgetState['size'] = 'normal') => {
     switch (id) {
-      case 'general_stats':
+      case 'general_stats': {
         const sessionsDone = filteredSessions.filter(s => !isSimuladoSession(s)).reduce((acc, s) => acc + (s.questionsDone || 0), 0);
         const sessionsCorrect = filteredSessions.filter(s => !isSimuladoSession(s)).reduce((acc, s) => acc + (s.questionsCorrect || 0), 0);
+        const sessionsWrong = Math.max(0, sessionsDone - sessionsCorrect);
         const sessionAccuracy = sessionsDone > 0 ? Math.min(100, Math.round((sessionsCorrect / sessionsDone) * 100)) : 0;
 
         const simDone = filteredSimulados.reduce((acc, s) => acc + (s.results || []).reduce((a, r) => a + r.done, 0), 0);
         const simCorrect = filteredSimulados.reduce((acc, s) => acc + (s.results || []).reduce((a, r) => a + r.correct, 0), 0);
+        const simWrong = Math.max(0, simDone - simCorrect);
         const simAccuracy = simDone > 0 ? Math.min(100, Math.round((simCorrect / simDone) * 100)) : 0;
 
         const fcDone = flashcardAnalytics.summary.total;
         const fcCorrect = flashcardAnalytics.summary.correct;
+        const fcWrong = flashcardAnalytics.summary.wrong;
         const fcAccuracy = flashcardAnalytics.summary.accuracy;
-        const fcColorHex = getPerformanceColorHex(fcAccuracy);
 
         const generalDone = sessionsDone + simDone + fcDone;
         const generalCorrect = sessionsCorrect + simCorrect + fcCorrect;
+        const generalWrong = Math.max(0, generalDone - generalCorrect);
         const globalAccuracy = generalDone > 0 ? Math.min(100, Math.round((generalCorrect / generalDone) * 100)) : 0;
 
-        const sessionColorHex = getPerformanceColorHex(sessionAccuracy);
-        const globalColorHex = getPerformanceColorHex(globalAccuracy);
-        const simColorHex = getPerformanceColorHex(simAccuracy);
+        const cards = [
+          {
+            key: 'geral',
+            label: 'Geral',
+            accuracy: globalAccuracy,
+            correct: generalCorrect,
+            wrong: generalWrong,
+            total: generalDone,
+            unitLabel: 'no total',
+            featured: true,
+            tooltip: 'Desempenho geral consolidado: Questões + Simulados + Flashcards',
+          },
+          {
+            key: 'questoes',
+            label: 'Questões',
+            accuracy: sessionAccuracy,
+            correct: sessionsCorrect,
+            wrong: sessionsWrong,
+            total: sessionsDone,
+            unitLabel: 'resolvidas',
+            featured: false,
+            tooltip: 'Questões resolvidas em sessões de estudo',
+          },
+          {
+            key: 'simulados',
+            label: 'Simulados',
+            accuracy: simAccuracy,
+            correct: simCorrect,
+            wrong: simWrong,
+            total: simDone,
+            unitLabel: 'questões',
+            featured: false,
+            tooltip: 'Questões resolvidas em simulados',
+          },
+          {
+            key: 'flashcards',
+            label: 'Flashcards',
+            accuracy: fcAccuracy,
+            correct: fcCorrect,
+            wrong: fcWrong,
+            total: fcDone,
+            unitLabel: 'revisões',
+            featured: false,
+            tooltip: 'Desempenho em Flashcards: Bom e Fácil = acertos; Difícil e Novamente = erros',
+          },
+        ];
+
+        const radius = 38;
+        const circumference = 2 * Math.PI * radius;
 
         return (
-          <div className="w-full h-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 py-0.5 items-stretch min-h-0">
-            {/* Geral (Destaque - primeira posição, inclui Questões + Simulados + Flashcards) */}
-            <div
-              className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-gradient-to-b from-indigo-50/90 via-indigo-50/40 to-white dark:from-indigo-950/50 dark:via-indigo-950/25 dark:to-zinc-900/60 border border-indigo-300/90 dark:border-indigo-600/60 ring-1 ring-indigo-500/20 shadow-md shadow-indigo-500/10 transition-all hover:border-indigo-400 dark:hover:border-indigo-500"
-              title="Desempenho geral consolidado: Questões + Simulados + Flashcards"
-            >
-              <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-0.5 rounded-full bg-indigo-600 dark:bg-indigo-500 shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                <span className="text-2xs font-black uppercase tracking-wider text-white">
-                  Geral
-                </span>
-              </div>
+          <div className="w-full h-full grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-0.5 items-stretch min-h-0">
+            {cards.map(card => {
+              const colorHex = card.total > 0 ? getPerformanceColorHex(card.accuracy) : (isDarkMode ? '#52525b' : '#a1a1aa');
+              const strokeOffset = card.total > 0 ? circumference - (circumference * card.accuracy) / 100 : circumference;
 
-              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    className="text-indigo-200/70 dark:text-indigo-900/50"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    strokeDasharray={251.2}
-                    strokeDashoffset={251.2 - (251.2 * globalAccuracy) / 100}
-                    className="transition-all duration-1000 ease-out"
-                    strokeLinecap="round"
-                    style={{ color: globalColorHex }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: globalColorHex }}>
-                    {globalAccuracy}%
-                  </span>
-                  <span className="text-2xs font-bold text-indigo-600/70 dark:text-indigo-300/80 mt-0.5">
-                    {generalCorrect}/{generalDone}
-                  </span>
+              return (
+                <div
+                  key={card.key}
+                  title={card.tooltip}
+                  className={`flex flex-col items-center justify-between gap-2 p-2.5 rounded-2xl border transition-all min-w-0 ${
+                    card.featured
+                      ? 'bg-gradient-to-b from-indigo-50/95 via-indigo-50/40 to-white dark:from-indigo-950/55 dark:via-indigo-950/25 dark:to-zinc-900/70 border-indigo-300/90 dark:border-indigo-600/60 ring-1 ring-indigo-500/20 shadow-md shadow-indigo-500/10 hover:border-indigo-400 dark:hover:border-indigo-500'
+                      : 'bg-zinc-50/75 dark:bg-zinc-800/35 border-zinc-200/70 dark:border-zinc-800/70 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  }`}
+                >
+                  {/* Cabeçalho */}
+                  <div
+                    className={`flex items-center gap-1.5 shrink-0 px-2.5 py-0.5 rounded-full ${
+                      card.featured
+                        ? 'bg-indigo-600 dark:bg-indigo-500 shadow-sm'
+                        : 'bg-white/90 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-700/60 shadow-2xs'
+                    }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: card.featured ? '#ffffff' : colorHex }}
+                    />
+                    <span
+                      className={`text-2xs font-black uppercase tracking-wider truncate ${
+                        card.featured ? 'text-white' : 'text-zinc-700 dark:text-zinc-200'
+                      }`}
+                    >
+                      {card.label}
+                    </span>
+                  </div>
+
+                  {/* Donut SVG limpo com foco no percentual */}
+                  <div className="relative w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] shrink-0 flex items-center justify-center">
+                    <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={radius}
+                        stroke="currentColor"
+                        strokeWidth={card.featured ? 8.5 : 7.5}
+                        fill="transparent"
+                        className={card.featured ? 'text-indigo-200/70 dark:text-indigo-900/50' : 'text-zinc-200/75 dark:text-zinc-700/50'}
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={radius}
+                        stroke="currentColor"
+                        strokeWidth={card.featured ? 8.5 : 7.5}
+                        fill="transparent"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={strokeOffset}
+                        className="transition-all duration-700 ease-out"
+                        strokeLinecap="round"
+                        style={{ color: colorHex }}
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span
+                        className={`font-black leading-none tracking-tight tabular-nums ${
+                          card.featured ? 'text-xl' : 'text-lg'
+                        }`}
+                        style={{ color: card.total > 0 ? colorHex : undefined }}
+                      >
+                        {card.total > 0 ? `${card.accuracy}%` : '—'}
+                      </span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mt-1">
+                        acerto
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Rodapé estruturado: Acertos, Erros e Total */}
+                  <div className="w-full flex flex-col items-center gap-1 min-w-0">
+                    <div
+                      className={`w-full flex items-center justify-center gap-2 px-2 py-1 rounded-lg text-2xs font-extrabold tabular-nums border ${
+                        card.featured
+                          ? 'bg-white/80 dark:bg-zinc-900/60 border-indigo-200/60 dark:border-indigo-800/50'
+                          : 'bg-white/75 dark:bg-zinc-900/50 border-zinc-200/60 dark:border-zinc-800/70'
+                      }`}
+                    >
+                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5" title="Acertos">
+                        ✓ {card.correct}
+                      </span>
+                      <span className="text-zinc-300 dark:text-zinc-700">|</span>
+                      <span className="text-rose-500 dark:text-rose-400 flex items-center gap-0.5" title="Erros">
+                        ✕ {card.wrong}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-2xs font-bold uppercase tracking-wide truncate max-w-full tabular-nums ${
+                        card.featured
+                          ? 'text-indigo-600/80 dark:text-indigo-400/90'
+                          : 'text-zinc-400 dark:text-zinc-500'
+                      }`}
+                    >
+                      {card.total > 0 ? `${card.total} ${card.unitLabel}` : 'Sem dados'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-
-              <span className="text-2xs font-extrabold uppercase tracking-wide text-indigo-600/80 dark:text-indigo-400/90 truncate shrink-0">
-                {generalDone > 0 ? `${generalDone} no total` : 'Sem dados'}
-              </span>
-            </div>
-
-            {/* Questões */}
-            <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
-              <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: sessionColorHex }} />
-                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
-                  Questões
-                </span>
-              </div>
-
-              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    className="text-zinc-200/70 dark:text-zinc-700/50"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    strokeDasharray={251.2}
-                    strokeDashoffset={251.2 - (251.2 * sessionAccuracy) / 100}
-                    className="transition-all duration-1000 ease-out"
-                    strokeLinecap="round"
-                    style={{ color: sessionColorHex }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: sessionColorHex }}>
-                    {sessionAccuracy}%
-                  </span>
-                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    {sessionsCorrect}/{sessionsDone}
-                  </span>
-                </div>
-              </div>
-
-              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
-                {sessionsDone > 0 ? `${sessionsDone} resolvidas` : 'Sem dados'}
-              </span>
-            </div>
-
-            {/* Simulados */}
-            <div className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80">
-              <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: simColorHex }} />
-                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
-                  Simulados
-                </span>
-              </div>
-
-              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    className="text-zinc-200/70 dark:text-zinc-700/50"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    strokeDasharray={251.2}
-                    strokeDashoffset={251.2 - (251.2 * simAccuracy) / 100}
-                    className="transition-all duration-1000 ease-out"
-                    strokeLinecap="round"
-                    style={{ color: simColorHex }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: simColorHex }}>
-                    {simAccuracy}%
-                  </span>
-                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    {simCorrect}/{simDone}
-                  </span>
-                </div>
-              </div>
-
-              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
-                {simDone > 0 ? `${simDone} questões` : 'Sem dados'}
-              </span>
-            </div>
-
-            {/* Flashcards */}
-            <div
-              className="flex flex-col items-center justify-between py-2 px-2 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700/80"
-              title="Desempenho em Flashcards: Bom e Fácil contam como acertos; Difícil e Novamente como erros"
-            >
-              <div className="flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: fcColorHex }} />
-                <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
-                  Flashcards
-                </span>
-              </div>
-
-              <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 my-auto flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    className="text-zinc-200/70 dark:text-zinc-700/50"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="7"
-                    fill="transparent"
-                    strokeDasharray={251.2}
-                    strokeDashoffset={251.2 - (251.2 * fcAccuracy) / 100}
-                    className="transition-all duration-1000 ease-out"
-                    strokeLinecap="round"
-                    style={{ color: fcColorHex }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-base sm:text-lg font-black leading-none text-zinc-900 dark:text-white tracking-tight" style={{ color: fcColorHex }}>
-                    {fcAccuracy}%
-                  </span>
-                  <span className="text-2xs sm:text-2xs font-bold text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    {fcCorrect}/{fcDone}
-                  </span>
-                </div>
-              </div>
-
-              <span className="text-2xs font-extrabold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 truncate shrink-0">
-                {fcDone > 0 ? `${fcDone} revisões` : 'Sem dados'}
-              </span>
-            </div>
+              );
+            })}
           </div>
         );
+      }
       case 'study_frequency':
         const bestSub = subjectStats.best;
         const worstSub = subjectStats.worst;
@@ -2005,8 +1960,8 @@ const Dashboard: React.FC<DashboardProps> = ({
 
           // Alturas responsivas flexíveis para cada widget
           const heightClass = (() => {
-            if (widget.id === 'general_stats') return 'min-h-[170px]';
-            if (widget.id === 'study_frequency') return 'min-h-[190px]';
+            if (widget.id === 'general_stats') return 'min-h-[195px]';
+            if (widget.id === 'study_frequency') return 'min-h-[195px]';
             if (widget.id === 'flashcards_overview') return 'min-h-[260px]';
             if (widget.id === 'weekly_chart') return 'min-h-[260px]';
             if (widget.id === 'general_summary') return 'min-h-[260px]';

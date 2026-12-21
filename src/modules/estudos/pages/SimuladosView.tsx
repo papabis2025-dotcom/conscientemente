@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
-import { Subject, Simulado, SimuladoSubjectResult, StudySession } from '../types';
-import { Edit2, Trash2, Clock, TrendingDown, Trophy, Award, Activity, HelpCircle, ChevronDown, ChevronUp, TrendingUp, BarChart2 } from 'lucide-react';
+import { Subject, Simulado, SimuladoSubjectResult, StudySession, Concurso } from '../types';
+import { Edit2, Trash2, Clock, TrendingDown, Trophy, Award, Activity, HelpCircle, ChevronDown, ChevronUp, TrendingUp, BarChart2, GraduationCap } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 interface SimuladosViewProps {
   subjects: Subject[];
   simulados: Simulado[];
   sessions?: StudySession[];
+  concursos?: Concurso[];
   onAddSimulado: (sim: Simulado) => void;
   onDeleteSimulado: (id: string) => void;
   onUpdateSimulado: (id: string, sim: Simulado) => void;
@@ -23,7 +24,7 @@ const formatDateBR = (dateStr: string | undefined): string => {
   return dateStr;
 };
 
-const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sessions, onAddSimulado, onDeleteSimulado, onUpdateSimulado }) => {
+const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sessions, concursos = [], onAddSimulado, onDeleteSimulado, onUpdateSimulado }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -31,6 +32,38 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
   const [duration, setDuration] = useState('');
   const [results, setResults] = useState<SimuladoSubjectResult[]>([]);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  // Mapa subjectId -> Concurso e subjectId -> Subject (para exibir o curso e disciplinas corretamente)
+  const { subjectToConcursoName, allSubjectsById } = useMemo(() => {
+    const courseMap = new Map<string, string>();
+    const subMap = new Map<string, Subject>();
+
+    concursos.forEach(c => {
+      (c.subjects || []).forEach(s => {
+        if (!courseMap.has(s.id)) courseMap.set(s.id, c.name);
+        if (!subMap.has(s.id)) subMap.set(s.id, s);
+      });
+    });
+
+    subjects.forEach(s => {
+      if (!subMap.has(s.id)) subMap.set(s.id, s);
+    });
+
+    return { subjectToConcursoName: courseMap, allSubjectsById: subMap };
+  }, [concursos, subjects]);
+
+  const getSimuladoCourses = (sim: Simulado): string[] => {
+    const courseCounts = new Map<string, number>();
+    (sim.results || []).forEach(r => {
+      const courseName = subjectToConcursoName.get(r.subjectId);
+      if (courseName) {
+        courseCounts.set(courseName, (courseCounts.get(courseName) || 0) + 1);
+      }
+    });
+    return Array.from(courseCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([courseName]) => courseName);
+  };
 
   const toggleExpand = (id: string) => {
     setExpandedIds(prev => ({ ...prev, [id]: !prev[id] }));
@@ -83,9 +116,11 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
         const accuracy = totalDone > 0 ? Math.round((totalCorrect / totalDone) * 100) : 0;
         const formattedDate = formatDateBR(sim.date);
         const dateShort = formattedDate.substring(0, 5); // DD/MM
+        const courses = getSimuladoCourses(sim);
         return {
           id: sim.id,
           name: sim.name,
+          courseLabel: courses.join(' • '),
           dateShort,
           fullDate: formattedDate,
           accuracy,
@@ -93,7 +128,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
           totalDone
         };
       });
-  }, [simulados]);
+  }, [simulados, subjectToConcursoName]);
 
   // Current subject being added to the list
   const [currentSubjectId, setCurrentSubjectId] = useState('');
@@ -465,6 +500,9 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                       return (
                         <div className="bg-zinc-900/95 text-white p-3 rounded-2xl border border-zinc-700 shadow-xl backdrop-blur-md text-xs">
                           <p className="font-black text-emerald-400 uppercase tracking-wider">{data.name}</p>
+                          {data.courseLabel && (
+                            <p className="text-2xs font-bold text-indigo-300 mt-0.5">{data.courseLabel}</p>
+                          )}
                           <p className="text-2xs text-zinc-400 mb-2">{data.fullDate}</p>
                           <div className="flex justify-between gap-4 font-bold">
                             <span>Aproveitamento:</span>
@@ -504,20 +542,40 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
           const accuracy = totalDone > 0 ? Math.round((totalCorrect / totalDone) * 100) : 0;
           const formattedDate = formatDateBR(sim.date);
           const isExpanded = !!expandedIds[sim.id];
+          const simCourses = getSimuladoCourses(sim);
 
           return (
             <div key={sim.id} className="bg-white dark:bg-zinc-900 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm hover:shadow-xl transition-all group flex flex-col justify-between">
               <div>
-                <div className="flex justify-between items-start mb-4">
-                  <div>
+                <div className="flex justify-between items-start gap-2 mb-4">
+                  <div className="min-w-0">
                     <h4 className="text-lg font-black text-zinc-800 dark:text-white leading-tight">{sim.name}</h4>
-                    <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest mt-1">{formattedDate}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      <p className="text-2xs font-black text-zinc-400 uppercase tracking-widest">{formattedDate}</p>
+                      {simCourses.length > 0 ? (
+                        simCourses.map(courseName => (
+                          <span
+                            key={courseName}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-2xs font-black uppercase tracking-wider max-w-[180px]"
+                            title={`Curso: ${courseName}`}
+                          >
+                            <GraduationCap size={11} className="shrink-0" />
+                            <span className="truncate">{courseName}</span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-2xs font-bold uppercase tracking-wider">
+                          <GraduationCap size={11} className="shrink-0" />
+                          Sem curso vinculado
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => handleEditClick(sim)} className="text-zinc-450 hover:text-blue-500 transition-colors p-1 cursor-pointer" title="Editar Simulado">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button type="button" onClick={() => handleEditClick(sim)} className="text-zinc-400 hover:text-blue-500 transition-colors p-1 cursor-pointer" title="Editar Simulado">
                       <Edit2 size={14} />
                     </button>
-                    <button type="button" onClick={() => confirm('Excluir simulado?') && onDeleteSimulado(sim.id)} className="text-zinc-350 hover:text-rose-500 transition-colors p-1 cursor-pointer" title="Excluir Simulado">
+                    <button type="button" onClick={() => confirm('Excluir simulado?') && onDeleteSimulado(sim.id)} className="text-zinc-400 hover:text-rose-500 transition-colors p-1 cursor-pointer" title="Excluir Simulado">
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -577,7 +635,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                 {isExpanded && (
                   <div className="space-y-1.5 mt-3 max-h-48 overflow-y-auto pr-1 custom-scrollbar animate-in fade-in slide-in-from-top-2 duration-200">
                     {(sim.results || []).map((res, i) => {
-                      const sub = subjects.find(s => s.id === res.subjectId);
+                      const sub = allSubjectsById.get(res.subjectId) || subjects.find(s => s.id === res.subjectId);
                       const subAcc = res.done > 0 ? Math.round((res.correct / res.done) * 100) : 0;
                       return (
                         <div key={i} className="flex justify-between items-center text-2xs p-2 bg-zinc-50/70 dark:bg-zinc-800/40 rounded-xl">

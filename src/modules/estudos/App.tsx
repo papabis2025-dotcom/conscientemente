@@ -300,7 +300,7 @@ const App: React.FC<AppProps> = ({ theme: extTheme, toggleTheme: extToggleTheme 
       case 'questions':
         return <QuestionsView subjects={filteredSubjects} sessions={sessions} dailyGoals={dailyGoals} onUpdateDailyGoals={setDailyGoals} onAddSession={addSession} onDeleteSession={deleteSession} />;
       case 'simulados':
-        return <SimuladosView subjects={filteredSubjects} simulados={simulados} sessions={sessions} onAddSimulado={addSimulado} onDeleteSimulado={deleteSimulado} onUpdateSimulado={updateSimulado} />;
+        return <SimuladosView subjects={filteredSubjects} simulados={simulados} sessions={sessions} concursos={concursos} onAddSimulado={addSimulado} onDeleteSimulado={deleteSimulado} onUpdateSimulado={updateSimulado} />;
       case 'cronograma':
         return <CronogramaView
           canAutoUpdate={hasLoadedSchedule && !isSaving}

@@ -218,10 +218,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           <Menu size={18} />
         </button>
       )}
-      <div className={`fixed md:relative ${isCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'} h-screen md:h-full bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 backdrop-blur-xl border-r border-zinc-200 dark:border-zinc-800 flex flex-col ${isCollapsed ? 'px-3 py-5' : 'p-5'} transition-all duration-300 z-50 shadow-lg text-sm`}>
+      <div className={`fixed md:relative ${isCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'} h-screen md:h-full bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 backdrop-blur-xl border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col ${isCollapsed ? 'px-3 py-5' : 'p-5'} transition-all duration-300 z-50 shadow-sm text-sm`}>
         <button
           onClick={onToggleCollapse}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -246,7 +247,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           className={`w-full flex items-center ${
             isCollapsed
               ? 'justify-center p-0 mx-auto bg-transparent border-0 shadow-none'
-              : 'justify-between px-3 py-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/60 hover:bg-zinc-200/80 dark:hover:bg-zinc-750/80 border border-zinc-200/80 dark:border-zinc-700/60 shadow-xs'
+              : 'justify-between px-3 py-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/60 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 border border-zinc-200/80 dark:border-zinc-700/60 shadow-xs'
           } transition-all duration-200 group cursor-pointer`}
         >
           <div className={`flex items-center ${isCollapsed ? 'justify-center w-full h-full' : 'gap-3 min-w-0'}`}>
@@ -383,7 +384,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       <button
         onClick={onOpenAddModal}
-        className={`mb-4 w-full flex items-center ${isCollapsed ? 'justify-center p-3' : 'gap-3 p-4'} bg-zinc-900 dark:bg-zinc-750 text-white rounded-[1.5rem] shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-650 transition-all active:scale-95 group overflow-hidden relative`}
+        className={`mb-4 w-full flex items-center ${isCollapsed ? 'justify-center p-3' : 'gap-3 p-4'} bg-zinc-900 dark:bg-zinc-700 text-white rounded-[1.5rem] shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-600 transition-all active:scale-95 group overflow-hidden relative`}
       >
         <Plus size={isCollapsed ? 24 : 20} className={isCollapsed ? '' : 'shrink-0'} />
         {!isCollapsed && <span className="text-xs font-black uppercase tracking-widest">Adicionar Atividade</span>}
@@ -441,9 +442,13 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       </nav>
 
-      <div className="mt-auto pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
-        <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-150 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-zinc-200 rounded-xl transition-colors font-extrabold text-xs uppercase tracking-wider" title="Voltar ao Hub">
-          <LayoutTemplate size={18} className={isCollapsed ? '' : 'shrink-0'} />
+      <div className="mt-auto pt-4 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-2">
+        <button
+          onClick={onLogout}
+          className={`w-full flex items-center justify-center ${isCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
+          title="Voltar ao Hub"
+        >
+          <LayoutTemplate size={16} className="shrink-0" />
           {!isCollapsed && <span>Voltar ao Hub</span>}
         </button>
       </div>

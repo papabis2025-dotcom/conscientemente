@@ -364,7 +364,7 @@ const AnotacoesApp: React.FC = () => {
       )}
 
       {/* Sidebar Lateral com Campo de Pesquisa */}
-      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
+      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
         <button
           onClick={() => {
             const next = !isSidebarCollapsed;
@@ -373,12 +373,13 @@ const AnotacoesApp: React.FC = () => {
             localStorage.setItem('isSidebarCollapsed_anotacoes', String(next));
             window.dispatchEvent(new Event('global-sidebar-state-changed'));
           }}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform"
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
 
-        <div className="p-5 flex-1 flex flex-col min-h-0">
+        <div className={`${isSidebarCollapsed ? 'px-3 py-5' : 'p-5'} flex-1 flex flex-col min-h-0`}>
           <div className={`flex items-center gap-3 text-amber-500 mb-6 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
             <StickyNote size={26} className="drop-shadow-sm shrink-0" />
             {!isSidebarCollapsed && (
@@ -502,13 +503,13 @@ const AnotacoesApp: React.FC = () => {
             )}
           </nav>
 
-          <div className="pt-4 mt-auto">
+          <div className="pt-4 mt-auto border-t border-zinc-200/70 dark:border-zinc-800/70">
             <button
               onClick={() => window.location.hash = ''}
-              className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider shadow-xs`}
+              className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
               title="Voltar ao Hub"
             >
-              <LayoutTemplate size={16} className="shrink-0 text-amber-500" />
+              <LayoutTemplate size={16} className="shrink-0" />
               {!isSidebarCollapsed && <span>Voltar ao Hub</span>}
             </button>
           </div>
@@ -753,7 +754,7 @@ const AnotacoesApp: React.FC = () => {
                 </div>
 
                 {/* Toolbar de Formatação */}
-                <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-850 p-1 rounded-lg border border-zinc-200/60 dark:border-zinc-700/60 select-none">
+                <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg border border-zinc-200/60 dark:border-zinc-700/60 select-none">
                   <button
                     type="button"
                     onClick={() => applyFormat('**', '**')}

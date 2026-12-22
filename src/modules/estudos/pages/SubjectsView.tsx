@@ -1229,7 +1229,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                         if (statusVal === 'realizado') {
                                           className += "text-blue-500 dark:text-blue-400";
                                         } else if (statusVal === 'planejado') {
-                                          className += "text-rose-650 dark:text-rose-450 font-bold";
+                                          className += "text-rose-600 dark:text-rose-400 font-bold";
                                         } else {
                                           className += "text-zinc-400";
                                         }
@@ -1313,7 +1313,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                       return (
                                         <tr
                                           key={`${topic.id}_cycle_${cycleIndex}`}
-                                          className={`group/row hover:bg-zinc-100/80 dark:hover:bg-zinc-700/40 transition-colors border-b border-zinc-150 dark:border-zinc-800/30 ${cycleIndex === cycles.length - 1 ? 'border-b-2 border-zinc-200 dark:border-zinc-700/50' : ''} ${dragOverTopicId === topic.id && topicSortBy === 'default' ? 'border-t-2 border-blue-400' : ''} ${draggedTopicId === topic.id ? 'opacity-40' : ''}`}
+                                          className={`group/row hover:bg-zinc-100/80 dark:hover:bg-zinc-700/40 transition-colors border-b border-zinc-200 dark:border-zinc-800/30 ${cycleIndex === cycles.length - 1 ? 'border-b-2 border-zinc-200 dark:border-zinc-700/50' : ''} ${dragOverTopicId === topic.id && topicSortBy === 'default' ? 'border-t-2 border-blue-400' : ''} ${draggedTopicId === topic.id ? 'opacity-40' : ''}`}
                                           onDragOver={topicSortBy === 'default' && cycleIndex === 0 ? (e) => handleTopicDragOver(e, topic.id) : undefined}
                                           onDrop={topicSortBy === 'default' && cycleIndex === 0 ? (e) => handleTopicDrop(e, subject.id, topic.id) : undefined}
                                         >
@@ -1364,7 +1364,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
 
                                           {/* Title cell — only rendered on first cycle row with rowSpan */}
                                           {cycleIndex === 0 && (
-                                            <td rowSpan={rowSpanCount} className={`py-1.5 pl-2 text-xs font-semibold align-middle bg-white/40 dark:bg-zinc-900/40 ${isCompleted ? 'text-zinc-300 dark:text-zinc-650 line-through' : 'text-zinc-700 dark:text-zinc-300'}`}>
+                                            <td rowSpan={rowSpanCount} className={`py-1.5 pl-2 text-xs font-semibold align-middle bg-white/40 dark:bg-zinc-900/40 ${isCompleted ? 'text-zinc-300 dark:text-zinc-600 line-through' : 'text-zinc-700 dark:text-zinc-300'}`}>
                                               {editingTopicId === topic.id ? (
                                                 <div className="flex items-center gap-2">
                                                   <input
@@ -1466,7 +1466,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                             if (statusVal === 'realizado') {
                                               className += "text-blue-500 dark:text-blue-400";
                                             } else if (statusVal === 'planejado') {
-                                              className += "text-rose-655 dark:text-rose-455 font-bold";
+                                              className += "text-rose-655 dark:text-rose-400 font-bold";
                                             } else {
                                               className += "text-zinc-400";
                                             }
@@ -1478,7 +1478,7 @@ const CourseSubjectsView: React.FC<SubjectsViewProps> = ({ phaseWeights, subject
                                           })}
 
                                           {/* Último Estudo da linha (mesma data de origem do ciclo) */}
-                                          <td className="py-1.5 text-red-650/80 dark:text-red-455/80 text-xs bg-red-50/30 dark:bg-red-950/10 px-2.5 font-medium">
+                                          <td className="py-1.5 text-red-600/80 dark:text-red-400/80 text-xs bg-red-50/30 dark:bg-red-950/10 px-2.5 font-medium">
                                             {cycle.lastDateStr || '-'}
                                           </td>
 

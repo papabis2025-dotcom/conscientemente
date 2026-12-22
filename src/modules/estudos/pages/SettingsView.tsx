@@ -184,12 +184,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   placeholder="Ex: AIzaSy..."
-                  className="w-full pl-4 pr-20 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-850 dark:text-white"
+                  className="w-full pl-4 pr-20 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-2xs font-black text-zinc-400 uppercase hover:text-zinc-650 dark:hover:text-zinc-200 transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-2xs font-black text-zinc-400 uppercase hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
                 >
                   {showApiKey ? "Ocultar" : "Mostrar"}
                 </button>

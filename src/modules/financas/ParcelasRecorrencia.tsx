@@ -308,7 +308,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
     return (
       <div
         key={group.key}
-        className={`bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/60 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700 ${
+        className={`bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/60 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700 ${
           isCompleted ? 'opacity-80' : ''
         }`}
       >
@@ -531,7 +531,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
     <div className="space-y-6 max-w-[1240px] mx-auto pb-12 animate-in fade-in duration-300">
       {/* Cards de Resumo */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">
             Contratos & Séries
           </p>
@@ -541,7 +541,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">
             Compromisso Mensal
           </p>
@@ -549,7 +549,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
           <p className="text-2xs text-zinc-400 font-semibold mt-0.5">Saídas recorrentes ativas</p>
         </div>
 
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">
             Total Efetivado
           </p>
@@ -557,7 +557,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
           <p className="text-2xs text-zinc-400 font-semibold mt-0.5">Acumulado já quitado</p>
         </div>
 
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">
             Restante Pendente
           </p>
@@ -571,7 +571,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
       </div>
 
       {/* Barra de Título & Filtros */}
-      <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/60 p-4 rounded-2xl shadow-sm space-y-3">
+      <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/60 p-4 rounded-2xl shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-black text-zinc-800 dark:text-white uppercase tracking-tight">
@@ -660,7 +660,7 @@ export const ParcelasRecorrencia: React.FC<ParcelasRecorrenciaProps> = ({
       </div>
 
       {activeGroups.length === 0 && (hideCompleted || completedGroups.length === 0) ? (
-        <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/60 rounded-2xl p-12 text-center shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/60 rounded-2xl p-12 text-center shadow-sm">
           <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
             Nenhum parcelamento ou recorrência encontrado para os filtros selecionados.
           </p>

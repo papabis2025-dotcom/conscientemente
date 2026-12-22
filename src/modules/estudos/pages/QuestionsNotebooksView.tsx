@@ -273,7 +273,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
       {/* Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
         <div>
-          <h1 className="text-2xl font-black uppercase tracking-wider bg-gradient-to-r from-indigo-500 to-purple-650 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-black uppercase tracking-wider bg-gradient-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent">
             Cadernos de Questões
           </h1>
           <p className="text-xs text-zinc-400 dark:text-zinc-500 font-medium">
@@ -332,10 +332,10 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
       {/* Listagem de Cadernos por Grupos Consolidados */}
       <div className="space-y-6">
         {groupedCards.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 rounded-3xl border border-dashed border-zinc-350 dark:border-zinc-800 text-center animate-in fade-in">
-            <AlertCircle className="text-zinc-400 dark:text-zinc-650 mb-3" size={32} />
+          <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 rounded-3xl border border-dashed border-zinc-400 dark:border-zinc-800 text-center animate-in fade-in">
+            <AlertCircle className="text-zinc-400 dark:text-zinc-600 mb-3" size={32} />
             <h3 className="text-sm font-black text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">Nenhum estudo encontrado</h3>
-            <p className="text-xs text-zinc-450 dark:text-zinc-500 max-w-sm mt-1">
+            <p className="text-xs text-zinc-500 dark:text-zinc-500 max-w-sm mt-1">
               Realize novos estudos no Planner ou revise seus filtros de busca para visualizar e gerenciar cadernos.
             </p>
           </div>
@@ -422,7 +422,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                             {topicTitle}
                           </span>
                           {tagsList[idx] && (
-                            <span className="text-2xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 px-1.5 py-0.5 rounded-md">
+                            <span className="text-2xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 px-1.5 py-0.5 rounded-md">
                               {tagsList[idx]}
                             </span>
                           )}
@@ -433,7 +433,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                 </div>
 
                 {/* Coluna 2: Gerenciamento de Links Unificado */}
-                <div className="w-full lg:w-96 flex flex-col justify-between p-4 bg-zinc-50 dark:bg-zinc-950 border-2 border-zinc-250 dark:border-zinc-800 rounded-3xl gap-3 shadow-xs">
+                <div className="w-full lg:w-96 flex flex-col justify-between p-4 bg-zinc-50 dark:bg-zinc-950 border-2 border-zinc-200 dark:border-zinc-800 rounded-3xl gap-3 shadow-xs">
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-2xs font-black uppercase text-zinc-500 dark:text-zinc-400 tracking-wider">
@@ -442,7 +442,7 @@ export const QuestionsNotebooksView: React.FC<QuestionsNotebooksViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleAddGroupLinkField(cardKey, linksToDisplay)}
-                        className="text-2xs font-black uppercase px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-900 text-indigo-650 dark:text-indigo-400 rounded-xl flex items-center gap-1 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-all cursor-pointer shadow-xs"
+                        className="text-2xs font-black uppercase px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-900 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center gap-1 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-all cursor-pointer shadow-xs"
                       >
                         <Plus size={10} /> Adicionar Link
                       </button>

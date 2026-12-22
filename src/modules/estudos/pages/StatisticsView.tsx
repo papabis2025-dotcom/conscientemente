@@ -553,7 +553,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xs font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest leading-none">Mapa de</span>
+              <span className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest leading-none">Mapa de</span>
               <span className="text-lg font-black text-zinc-800 dark:text-white uppercase tracking-tighter mt-1 leading-none">Calor</span>
             </div>
           </div>
@@ -676,7 +676,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
               className={`px-3 py-1.5 rounded-xl border text-xs font-black uppercase tracking-wider transition-all shadow-sm ${
                 showTopics || expandedSubjectIds.size > 0
                   ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-700 dark:border-zinc-700 hover:opacity-90'
-                  : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-350 dark:hover:bg-zinc-800/50'
+                  : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800/50'
               }`}
             >
               {showTopics || expandedSubjectIds.size > 0 ? 'Ocultar Assuntos' : 'Mostrar Todos Assuntos'}
@@ -700,7 +700,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                 className={`px-3 py-1.5 rounded-lg text-2xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                   viewTab === 'table'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-800 dark:text-white shadow-sm font-black'
-                    : 'text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300'
+                    : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 <Table size={12} /> Tabela
@@ -711,7 +711,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                 className={`px-3 py-1.5 rounded-lg text-2xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                   viewTab === 'chart'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-800 dark:text-white shadow-sm font-black'
-                    : 'text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300'
+                    : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 <PieChartIcon size={12} /> Calor (Pizza)
@@ -790,7 +790,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                   <React.Fragment key={sub.id}>
                     <tr
                       onClick={() => toggleSubjectExpanded(sub.id)}
-                      className="hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 transition-colors border-b border-zinc-100 dark:border-zinc-850 font-medium cursor-pointer group select-none"
+                      className="hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 transition-colors border-b border-zinc-100 dark:border-zinc-800 font-medium cursor-pointer group select-none"
                       title="Clique para ver os assuntos desta disciplina"
                     >
                       <td className="px-4 py-3 font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
@@ -807,8 +807,8 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                         )}
                       </td>
                       <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono">{questions}</td>
-                      <td className="px-4 py-3 text-right text-zinc-650 dark:text-zinc-400 font-mono">{correct}</td>
-                      <td className="px-4 py-3 text-right text-zinc-650 dark:text-zinc-400 font-mono">{questionsGoal}</td>
+                      <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono">{correct}</td>
+                      <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono">{questionsGoal}</td>
                       <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400 font-mono">{minutes}m</td>
                       <td className={`px-4 py-3 text-right font-mono ${getAccuracyText(accuracy, hasData)}`}>
                         <span className={`px-2.5 py-1 rounded-full ${getAccuracyBg(accuracy, hasData)}`}>
@@ -873,7 +873,7 @@ const StatisticsView: React.FC<StatisticsViewProps> = ({ subjects, sessions, sim
                           })
                           .map(({ topic, tDone, tCorrect, tAccuracy, tMinutes, tHasData, tPriorityPct }) => {
                             return (
-                              <tr key={topic.id} className="bg-zinc-50/30 dark:bg-zinc-900/10 text-xs border-b border-zinc-100/50 dark:border-zinc-850/50 font-medium">
+                              <tr key={topic.id} className="bg-zinc-50/30 dark:bg-zinc-900/10 text-xs border-b border-zinc-100/50 dark:border-zinc-800/50 font-medium">
                                 <td className="px-8 py-2.5 text-zinc-500 dark:text-zinc-400 pl-12 flex items-center gap-1.5">
                                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 shrink-0" />
                                   {topic.title}

@@ -520,7 +520,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
 
       {/* Sidebar Esquerda */}
       <aside
-        className={`fixed md:relative z-50 md:z-20 h-screen flex flex-col justify-between py-6 border-r border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 backdrop-blur-xl transition-all duration-300 ease-in-out shrink-0 ${
+        className={`fixed md:relative z-50 md:z-20 h-screen flex flex-col justify-between py-6 border-r border-zinc-200/80 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 backdrop-blur-xl transition-all duration-300 ease-in-out shrink-0 ${
           sidebarExpanded ? 'w-64 px-5' : 'w-20 px-3'
         } ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
@@ -613,7 +613,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
 
             return (
               <div
-                className="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-850 border border-zinc-800 flex flex-col items-center justify-center shadow-md select-none relative overflow-hidden my-1 mx-auto"
+                className="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 border border-zinc-800 flex flex-col items-center justify-center shadow-md select-none relative overflow-hidden my-1 mx-auto"
                 title={`${timeStr} — ${dateStr}`}
               >
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-black/90 z-10" />
@@ -762,7 +762,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
             {/* Alternador de Tema */}
             <button
               onClick={toggleTheme}
-              className={`w-full h-11 rounded-xl flex items-center gap-3 border border-zinc-200/60 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/30 text-zinc-500 hover:text-zinc-850 dark:hover:text-white transition-all hover:scale-102 hover:shadow-sm ${
+              className={`w-full h-11 rounded-xl flex items-center gap-3 border border-zinc-200/60 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/30 text-zinc-500 hover:text-zinc-800 dark:hover:text-white transition-all hover:scale-102 hover:shadow-sm ${
                 sidebarExpanded ? 'px-4 justify-start' : 'justify-center'
               }`}
               title={theme === 'light' ? 'Modo escuro' : 'Modo claro'}
@@ -837,7 +837,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
       {showSettingsModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-4xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative animate-in zoom-in-95">
-             <button onClick={() => setShowSettingsModal(false)} className="absolute top-6 right-6 z-10 text-zinc-450 hover:text-rose-500 bg-zinc-100 dark:bg-zinc-800 rounded-full p-2"><X size={16} /></button>
+             <button onClick={() => setShowSettingsModal(false)} className="absolute top-6 right-6 z-10 text-zinc-500 hover:text-rose-500 bg-zinc-100 dark:bg-zinc-800 rounded-full p-2"><X size={16} /></button>
              <div className="p-6 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
                <h2 className="text-xl font-black uppercase tracking-widest text-zinc-800 dark:text-white flex items-center gap-2"><Settings size={20} /> Configurações Gerais - Logs do Sistema</h2>
              </div>
@@ -866,7 +866,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
                      </div>
                      <CheckCircle2 size={24} className="text-emerald-500" />
                    </div>
-                   <p className="text-xs text-zinc-550">Seus dados estão sendo salvos automaticamente na nuvem.</p>
+                   <p className="text-xs text-zinc-500">Seus dados estão sendo salvos automaticamente na nuvem.</p>
                  </div>
 
                  <div className="bg-rose-50 dark:bg-rose-900/10 p-8 rounded-[2.5rem] border border-rose-100 dark:border-rose-900/30 shadow-sm space-y-6 md:col-span-2">
@@ -890,7 +890,7 @@ const GlobalSidebar: React.FC<GlobalSidebarProps> = ({
       {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-y-auto p-8 relative animate-in zoom-in-95 custom-scrollbar">
-             <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 text-zinc-450 hover:text-rose-500 bg-zinc-100 dark:bg-zinc-800 rounded-full p-2"><X size={16} /></button>
+             <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 text-zinc-500 hover:text-rose-500 bg-zinc-100 dark:bg-zinc-800 rounded-full p-2"><X size={16} /></button>
              <h2 className="text-xl font-black uppercase tracking-widest text-zinc-800 dark:text-white mb-6 flex items-center gap-2"><User size={20} /> Preferências de Usuário</h2>
 
              <div className="space-y-6">

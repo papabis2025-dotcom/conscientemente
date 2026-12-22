@@ -962,7 +962,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               return (
                 <div
                   key={monthIndex}
-                  className="bg-white dark:bg-zinc-900 p-4 rounded-3xl border border-zinc-150 dark:border-zinc-800 shadow-sm flex flex-col hover:shadow-md transition-all duration-200"
+                  className="bg-white dark:bg-zinc-900 p-4 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col hover:shadow-md transition-all duration-200"
                 >
                   <button
                     onClick={() => {
@@ -971,13 +971,13 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       setCurrentDate(newDate);
                       setViewMode('mensal');
                     }}
-                    className="text-left font-black text-sm uppercase tracking-wider text-zinc-700 dark:text-zinc-250 mb-3 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                    className="text-left font-black text-sm uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-3 hover:text-zinc-900 dark:hover:text-white transition-colors"
                   >
                     {monthName}
                   </button>
                   <div className="grid grid-cols-7 gap-1">
                     {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, idx) => (
-                      <div key={idx} className="text-center text-2xs font-black text-zinc-400 dark:text-zinc-650 uppercase py-0.5">{d}</div>
+                      <div key={idx} className="text-center text-2xs font-black text-zinc-400 dark:text-zinc-600 uppercase py-0.5">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                       <div key={`empty-${i}`} className="py-1" />
@@ -989,7 +989,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       const tasks = getDailyTasks(key);
                       const isToday = new Date().toDateString() === date.toDateString();
 
-                      let cellClass = 'text-zinc-450 dark:text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/40';
+                      let cellClass = 'text-zinc-500 dark:text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/40';
                       if (isToday) {
                         cellClass = 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700';
                       }
@@ -997,9 +997,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       if (tasks.length > 0) {
                         const allRealized = tasks.every(t => t.status === 'realizado');
                         if (allRealized) {
-                          cellClass = 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-350 border border-emerald-500/20 hover:bg-emerald-500/35';
+                          cellClass = 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/35';
                         } else {
-                          cellClass = 'bg-blue-500/25 text-blue-700 dark:text-blue-350 border border-blue-500/20 hover:bg-blue-500/35';
+                          cellClass = 'bg-blue-500/25 text-blue-700 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/35';
                         }
                       }
 
@@ -1388,7 +1388,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     }}
                     className={`p-4 rounded-[1.5rem] border cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group relative ${
                       task.isSimuladoVirtual
-                        ? 'border-amber-400 bg-amber-500/10 text-amber-900 dark:text-amber-250 shadow-sm'
+                        ? 'border-amber-400 bg-amber-500/10 text-amber-900 dark:text-amber-300 shadow-sm'
                         : editingTask?.id === task.id
                           ? 'bg-blue-50 border-blue-300 dark:bg-blue-950/20 dark:border-blue-800'
                           : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700'
@@ -1418,7 +1418,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       <span>{task.isSimuladoVirtual ? 'SIMULADO' : task.activityType}</span>
                       <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
                         task.isSimuladoVirtual
-                          ? 'bg-amber-150 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400 font-black'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400 font-black'
                           : task.status === 'realizado'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400'
                             : 'bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400'
@@ -1447,7 +1447,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="px-2 py-0.5 rounded-md text-2xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-150 dark:hover:bg-indigo-900/40 transition-colors flex items-center gap-1 cursor-pointer"
+                                className="px-2 py-0.5 rounded-md text-2xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors flex items-center gap-1 cursor-pointer"
                                 title={link}
                               >
                                 <ExternalLink size={8} /> Caderno {idx + 1}

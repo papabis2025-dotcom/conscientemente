@@ -149,7 +149,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-150 font-sans selection:bg-blue-500/20 overflow-x-hidden relative transition-colors duration-300">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-200 font-sans selection:bg-blue-500/20 overflow-x-hidden relative transition-colors duration-300">
 
       {/* 1. Header/Navbar */}
       <header className="fixed top-0 left-0 right-0 z-40 backdrop-blur-md bg-white/70 dark:bg-zinc-950/70 border-b border-zinc-200/50 dark:border-zinc-800/50 transition-colors">
@@ -287,12 +287,12 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               {/* Overdue highlight */}
               <div className="flex items-start gap-3 p-3 bg-rose-50/50 dark:bg-rose-955/10 border border-rose-200/30 dark:border-rose-900/20 rounded-2xl relative overflow-hidden group">
                 <div className="absolute inset-0 bg-rose-500/5 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                <div className="mt-0.5 w-4 h-4 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-450 shrink-0">
+                <div className="mt-0.5 w-4 h-4 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
                   <Clock size={10} className="stroke-[3px]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center">
-                    <h5 className="text-xs font-black text-rose-600 dark:text-rose-455 uppercase tracking-tight truncate">Revisão de Atos Administrativos</h5>
+                    <h5 className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-tight truncate">Revisão de Atos Administrativos</h5>
                     <span className="text-2xs font-black text-rose-600 bg-rose-100 dark:bg-rose-900/40 px-1.5 py-0.5 rounded uppercase animate-pulse">Atrasado</span>
                   </div>
                   <p className="text-2xs font-bold text-rose-500/80 mt-0.5">Venceu ontem • Direito Administrativo</p>
@@ -412,7 +412,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           {/* Card 6: Health & workouts */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-3xl p-6 hover:shadow-xl dark:hover:border-zinc-700/80 transition-all group flex flex-col justify-between min-h-[220px]">
             <div className="space-y-4">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-955/40 text-rose-600 dark:text-rose-455 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-955/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                 <HeartPulse size={18} />
               </div>
               <div>
@@ -432,7 +432,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         <div className="max-w-7xl mx-auto px-6">
 
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-widest text-zinc-450 dark:text-zinc-500">Demonstração em Movimento</h4>
+            <h4 className="text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-500">Demonstração em Movimento</h4>
             <h2 className="text-3xl font-black text-zinc-855 dark:text-white uppercase tracking-tighter">O Ecossistema Integrado</h2>
             <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">As seções abaixo alternam automaticamente simulando o uso ativo do sistema.</p>
           </div>
@@ -441,19 +441,19 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           <div className="flex justify-center flex-wrap gap-2 mb-8 bg-zinc-200/40 dark:bg-zinc-900 p-1.5 rounded-2xl w-fit mx-auto border border-zinc-200/30 dark:border-zinc-800/40">
             <button
               onClick={() => setActivePreviewTab('planner')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'planner' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-850 dark:hover:text-zinc-300'}`}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'planner' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'}`}
             >
               📅 Cronograma
             </button>
             <button
               onClick={() => setActivePreviewTab('stats')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'stats' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-850 dark:hover:text-zinc-300'}`}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'stats' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'}`}
             >
               📊 Assuntos e Prioridades
             </button>
             <button
               onClick={() => setActivePreviewTab('concursos')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'concursos' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-850 dark:hover:text-zinc-300'}`}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activePreviewTab === 'concursos' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'}`}
             >
               🏆 Editais
             </button>
@@ -466,7 +466,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           </div>
 
           {/* Conteúdo da aba ativa */}
-          <div className="bg-white dark:bg-zinc-950 border border-zinc-250/70 dark:border-zinc-800/60 rounded-3xl p-6 md:p-8 shadow-xl max-w-4xl mx-auto min-h-[380px] flex flex-col justify-between transition-all relative overflow-hidden">
+          <div className="bg-white dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800/60 rounded-3xl p-6 md:p-8 shadow-xl max-w-4xl mx-auto min-h-[380px] flex flex-col justify-between transition-all relative overflow-hidden">
 
             {/* Aba 1: Planner */}
             {activePreviewTab === 'planner' && (
@@ -481,23 +481,23 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-zinc-50 dark:bg-zinc-900/35 border border-zinc-200/40 dark:border-zinc-800/40 rounded-2xl p-4 space-y-3 hover:scale-[1.02] transition-transform duration-300">
-                    <h4 className="text-2xs font-black text-zinc-455 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Segunda-feira</h4>
+                    <h4 className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Segunda-feira</h4>
 
                     <div className="p-3 bg-blue-50/50 dark:bg-blue-950/10 border border-blue-200/25 dark:border-blue-900/20 rounded-xl space-y-1.5">
                       <span className="text-2xs font-black text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 px-1.5 py-0.5 rounded uppercase">Teoria</span>
                       <h5 className="text-xs font-black text-zinc-800 dark:text-white">Direito Constitucional</h5>
-                      <p className="text-2xs font-bold text-zinc-450 dark:text-zinc-500">1h30 • Direitos Fundamentais</p>
+                      <p className="text-2xs font-bold text-zinc-500 dark:text-zinc-500">1h30 • Direitos Fundamentais</p>
                     </div>
 
                     <div className="p-3 bg-emerald-50/50 dark:bg-emerald-950/10 border border-emerald-200/25 dark:border-emerald-900/20 rounded-xl space-y-1.5">
                       <span className="text-2xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/40 px-1.5 py-0.5 rounded uppercase">Revisão</span>
                       <h5 className="text-xs font-black text-zinc-800 dark:text-white">Direito Administrativo</h5>
-                      <p className="text-2xs font-bold text-zinc-450 dark:text-zinc-500">45m • Atos Administrativos</p>
+                      <p className="text-2xs font-bold text-zinc-500 dark:text-zinc-500">45m • Atos Administrativos</p>
                     </div>
                   </div>
 
                   <div className="bg-zinc-50 dark:bg-zinc-900/35 border border-zinc-200/40 dark:border-zinc-800/40 rounded-2xl p-4 space-y-3 hover:scale-[1.02] transition-transform duration-300">
-                    <h4 className="text-2xs font-black text-zinc-455 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Terça-feira</h4>
+                    <h4 className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Terça-feira</h4>
 
                     <div className="p-3 bg-gradient-to-r from-violet-500/5 to-fuchsia-500/5 border border-fuchsia-200/35 dark:border-fuchsia-900/20 rounded-xl space-y-1.5 shadow-sm">
                       <div className="flex items-center justify-between">
@@ -505,23 +505,23 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                         <Sparkles size={10} className="text-fuchsia-500 animate-pulse" />
                       </div>
                       <h5 className="text-xs font-black text-zinc-800 dark:text-white">RLM + Língua Portuguesa</h5>
-                      <p className="text-2xs font-bold text-zinc-450 dark:text-zinc-500">2h00 • Divisão Proporcional</p>
+                      <p className="text-2xs font-bold text-zinc-500 dark:text-zinc-500">2h00 • Divisão Proporcional</p>
                     </div>
 
                     <div className="p-3 bg-indigo-50/50 dark:bg-indigo-955/10 border border-indigo-200/25 dark:border-indigo-900/20 rounded-xl space-y-1.5">
                       <span className="text-2xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/40 px-1.5 py-0.5 rounded uppercase">Exercícios</span>
                       <h5 className="text-xs font-black text-zinc-800 dark:text-white">Direito Tributário</h5>
-                      <p className="text-2xs font-bold text-zinc-450 dark:text-zinc-500">1h00 • Competência</p>
+                      <p className="text-2xs font-bold text-zinc-500 dark:text-zinc-500">1h00 • Competência</p>
                     </div>
                   </div>
 
                   <div className="bg-zinc-50 dark:bg-zinc-900/35 border border-zinc-200/40 dark:border-zinc-800/40 rounded-2xl p-4 space-y-3 hover:scale-[1.02] transition-transform duration-300">
-                    <h4 className="text-2xs font-black text-zinc-455 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Quarta-feira</h4>
+                    <h4 className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest border-b border-zinc-200/55 dark:border-zinc-800/60 pb-2">Quarta-feira</h4>
 
                     <div className="p-3 bg-rose-50/50 dark:bg-rose-955/10 border border-rose-200/25 dark:border-rose-900/20 rounded-xl space-y-1.5">
-                      <span className="text-2xs font-black text-rose-600 dark:text-rose-455 bg-rose-100 dark:bg-rose-900/40 px-1.5 py-0.5 rounded uppercase">Simulado</span>
+                      <span className="text-2xs font-black text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/40 px-1.5 py-0.5 rounded uppercase">Simulado</span>
                       <h5 className="text-xs font-black text-zinc-800 dark:text-white">Simulado Nacional RFB</h5>
-                      <p className="text-2xs font-bold text-zinc-450 dark:text-zinc-500">4h00 • 80 Questões</p>
+                      <p className="text-2xs font-bold text-zinc-500 dark:text-zinc-500">4h00 • 80 Questões</p>
                     </div>
                   </div>
                 </div>
@@ -563,10 +563,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                       </div>
                     </div>
 
-                    <div className="divide-y divide-zinc-100 dark:divide-zinc-850">
+                    <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
                       <div className="flex items-center justify-between p-3.5 pl-6 bg-rose-500/5 dark:bg-rose-500/2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-zinc-650 dark:text-zinc-300">1. Atos Administrativos</span>
+                          <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">1. Atos Administrativos</span>
                           <span className="text-2xs font-black text-rose-500 bg-rose-50 dark:bg-rose-955/40 border border-rose-200/30 dark:border-rose-900/20 px-1.5 py-0.5 rounded uppercase animate-pulse">Prioridade Alta</span>
                         </div>
                         <span className="text-xs font-black text-rose-500">54% de acerto</span>
@@ -592,7 +592,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     <h3 className="text-sm font-black uppercase tracking-wider text-zinc-855 dark:text-white">Editais e Metas</h3>
                     <p className="text-2xs text-zinc-400 font-bold uppercase tracking-wider mt-0.5">Progresso total dos estudos por concurso</p>
                   </div>
-                  <button className="bg-zinc-900 text-white dark:bg-zinc-850 px-3 py-1.5 rounded-xl text-2xs font-black uppercase tracking-wider hover:bg-zinc-850 dark:hover:bg-zinc-700/80 transition-all">Novo Concurso</button>
+                  <button className="bg-zinc-900 text-white dark:bg-zinc-800 px-3 py-1.5 rounded-xl text-2xs font-black uppercase tracking-wider hover:bg-zinc-800 dark:hover:bg-zinc-700/80 transition-all">Novo Concurso</button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -710,7 +710,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
                   {/* Modules grid */}
                   <div className="space-y-3">
-                    <h4 className="text-2xs font-black text-zinc-455 dark:text-zinc-500 uppercase tracking-widest">Ferramentas de Apoio</h4>
+                    <h4 className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest">Ferramentas de Apoio</h4>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="p-2.5 bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-200/60 dark:border-zinc-800 rounded-xl flex flex-col justify-between h-[4.5rem] hover:scale-[1.03] transition-transform duration-300">
@@ -736,7 +736,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             )}
 
             {/* Rodapé da demo */}
-            <div className="mt-8 pt-4 border-t border-zinc-200/40 dark:border-zinc-800/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-2xs font-bold text-zinc-450 dark:text-zinc-500">
+            <div className="mt-8 pt-4 border-t border-zinc-200/40 dark:border-zinc-800/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-2xs font-bold text-zinc-500 dark:text-zinc-500">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck size={12} className="text-emerald-500" />
                 Seu cronograma se adapta dinamicamente à sua produtividade diária.
@@ -757,7 +757,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       <section id="metodo" className="py-20 max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row items-center gap-12">
           <div className="flex-1 space-y-6">
-            <h4 className="text-xs font-black uppercase tracking-widest text-zinc-455 dark:text-zinc-500">Como funciona o método</h4>
+            <h4 className="text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-500">Como funciona o método</h4>
             <h2 className="text-3xl font-black text-zinc-800 dark:text-white uppercase tracking-tighter">Estudo Consciente e de Alta Performance</h2>
             <p className="text-xs md:text-sm font-medium text-zinc-500 dark:text-zinc-400 leading-relaxed">
               O aplicativo foi construído sob pilares científicos de aprendizagem acelerada. O cronograma gerencia automaticamente o seu fluxo de estudos com base em três premissas fundamentais:
@@ -765,21 +765,21 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
             <div className="space-y-4">
               <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-xl bg-zinc-150 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">1</div>
+                <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">1</div>
                 <div>
                   <h4 className="text-xs font-black uppercase tracking-wider text-zinc-800 dark:text-white">Estudo Ativo & Prática</h4>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Contabilize suas questões realizadas por assunto e identifique lacunas no seu entendimento.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-xl bg-zinc-150 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">2</div>
+                <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">2</div>
                 <div>
                   <h4 className="text-xs font-black uppercase tracking-wider text-zinc-800 dark:text-white">Spaced Repetition Determinístico</h4>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Cronograma de revisões automáticas no Planner nos marcos de 24h, 7 dias, 15 dias e 30 dias das matérias estudadas.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-xl bg-zinc-150 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">3</div>
+                <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-center shrink-0 text-xs font-black">3</div>
                 <div>
                   <h4 className="text-xs font-black uppercase tracking-wider text-zinc-805 dark:text-white">Priorização Inteligente de Fraquezas</h4>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Direcionamento analítico que aponta quais matérias requerem maior esforço baseado na taxa de acertos e no peso do edital.</p>
@@ -800,7 +800,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               </p>
 
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xs text-zinc-850 dark:text-white font-black">MF</div>
+                <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xs text-zinc-800 dark:text-white font-black">MF</div>
                 <div>
                   <h5 className="text-2xs font-black uppercase tracking-wide text-zinc-800 dark:text-white">Mateus Faria</h5>
                   <p className="text-2xs text-zinc-400 font-bold uppercase">Aprovado no TRT</p>
@@ -819,7 +819,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
           <div className="max-w-2xl mx-auto space-y-4 relative z-10">
             <h2 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tighter">Pronto para conquistar sua posse?</h2>
-            <p className="text-sm font-medium text-zinc-450 max-w-lg mx-auto">
+            <p className="text-sm font-medium text-zinc-500 max-w-lg mx-auto">
               Junte-se a concurseiros focados e otimize sua rotina de estudos com o planejador estratégico minimalista definitivo.
             </p>
 
@@ -836,7 +836,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       </section>
 
       {/* 7. Footer */}
-      <footer className="py-12 border-t border-zinc-200/50 dark:border-zinc-850/50 max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-2xs font-bold text-zinc-400 uppercase tracking-widest">
+      <footer className="py-12 border-t border-zinc-200/50 dark:border-zinc-800/50 max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-2xs font-bold text-zinc-400 uppercase tracking-widest">
         <div className="flex items-center gap-3">
           <FaviconIcon size={20} />
           <span>© {new Date().getFullYear()} Conscientemente. Todos os direitos reservados.</span>
@@ -852,7 +852,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       {showAuth && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-lg animate-in fade-in duration-300">
           <div
-            className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-850 rounded-3xl p-6 md:p-8 shadow-2xl animate-in zoom-in-95 duration-300"
+            className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl p-6 md:p-8 shadow-2xl animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Botão de Fechar */}
@@ -883,7 +883,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               type="button"
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-white py-3 rounded-2xl font-bold text-xs hover:bg-zinc-50 dark:hover:bg-zinc-750 transition-all flex items-center justify-center gap-2 shadow-xs mb-4"
+              className="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-white py-3 rounded-2xl font-bold text-xs hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all flex items-center justify-center gap-2 shadow-xs mb-4"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -967,11 +967,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               </button>
             </form>
 
-            <p className="text-center text-xs font-medium text-zinc-550 mt-6">
+            <p className="text-center text-xs font-medium text-zinc-500 mt-6">
               {isRegistering ? 'Já possui uma conta?' : 'Ainda não é membro?'}
               <button
                 onClick={() => { setIsRegistering(!isRegistering); setError(''); setSuccessMsg(''); }}
-                className="ml-1.5 text-zinc-900 dark:text-zinc-150 font-black hover:underline"
+                className="ml-1.5 text-zinc-900 dark:text-zinc-200 font-black hover:underline"
               >
                 {isRegistering ? 'Faça login' : 'Cadastre-se grátis'}
               </button>

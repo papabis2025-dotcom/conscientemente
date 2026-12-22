@@ -407,10 +407,10 @@ const TarefasApp: React.FC = () => {
 
   const getCategoryBadgeColor = (category: string) => {
     switch(category) {
-      case 'Urgente': return 'bg-red-50 text-red-650 dark:bg-red-950/20 dark:text-red-400 border-red-100 dark:border-red-900/30';
-      case 'Importante': return 'bg-amber-50 text-amber-650 dark:bg-amber-955/20 dark:text-amber-400 border-amber-100 dark:border-amber-900/30';
-      case 'Tarefa': return 'bg-emerald-50 text-emerald-650 dark:bg-emerald-950/20 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30';
-      default: return 'bg-zinc-100 text-zinc-650 dark:bg-zinc-800 dark:text-zinc-400 border-zinc-200 dark:border-zinc-850';
+      case 'Urgente': return 'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400 border-red-100 dark:border-red-900/30';
+      case 'Importante': return 'bg-amber-50 text-amber-600 dark:bg-amber-955/20 dark:text-amber-400 border-amber-100 dark:border-amber-900/30';
+      case 'Tarefa': return 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30';
+      default: return 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800';
     }
   };
 
@@ -444,7 +444,7 @@ const TarefasApp: React.FC = () => {
               task.completed
                 ? 'text-zinc-400 bg-zinc-200/50 dark:bg-zinc-800/50'
                 : isOverdue(task)
-                  ? 'text-red-650 dark:text-red-400 bg-red-100 dark:bg-red-500/10 font-bold'
+                  ? 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-500/10 font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800'
             }`}>
               <CalendarIcon size={10} />
@@ -553,7 +553,7 @@ const TarefasApp: React.FC = () => {
     return (
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Calendar Header */}
-        <div className="flex items-center justify-between p-5 border-b border-zinc-100 dark:border-zinc-850 shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
           <div className="flex items-center gap-4">
             <button
               onClick={handlePrevMonth}
@@ -609,10 +609,10 @@ const TarefasApp: React.FC = () => {
                   }}
                   className={`border rounded-xl p-2 transition-all cursor-pointer flex flex-col gap-1.5 min-h-[70px] overflow-hidden group/cell
                     ${isToday
-                      ? 'bg-rose-50/30 dark:bg-rose-950/10 border-rose-350 dark:border-rose-900/60 ring-1 ring-rose-400/30'
+                      ? 'bg-rose-50/30 dark:bg-rose-950/10 border-rose-400 dark:border-rose-900/60 ring-1 ring-rose-400/30'
                       : hasRangeTask
                         ? 'bg-rose-500/10 dark:bg-rose-500/20 border-rose-500/20 dark:border-rose-900/50'
-                        : 'bg-zinc-50/50 dark:bg-zinc-900/30 border-zinc-150 dark:border-zinc-800/80 hover:border-rose-300 dark:hover:border-rose-900/50 hover:shadow-sm'
+                        : 'bg-zinc-50/50 dark:bg-zinc-900/30 border-zinc-200 dark:border-zinc-800/80 hover:border-rose-300 dark:hover:border-rose-900/50 hover:shadow-sm'
                     }
                   `}
                 >
@@ -644,7 +644,7 @@ const TarefasApp: React.FC = () => {
                         }}
                         className={`text-2xs font-bold px-1.5 py-1 rounded-lg border text-left truncate flex items-center justify-between gap-1 transition-all hover:scale-[1.02] active:scale-95
                           ${t.completed
-                            ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-650 border-zinc-250 dark:border-zinc-800 line-through'
+                            ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 border-zinc-200 dark:border-zinc-800 line-through'
                             : getCategoryBadgeColor(t.category)
                           }
                         `}
@@ -686,7 +686,7 @@ const TarefasApp: React.FC = () => {
       )}
 
       {/* Sidebar Lateral */}
-      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
+      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
         <button
           onClick={() => {
             const next = !isSidebarCollapsed;
@@ -695,12 +695,13 @@ const TarefasApp: React.FC = () => {
             localStorage.setItem('isSidebarCollapsed_tarefas', String(next));
             window.dispatchEvent(new Event('global-sidebar-state-changed'));
           }}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform"
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
 
-        <div className="p-5 flex-1 flex flex-col min-h-0">
+        <div className={`${isSidebarCollapsed ? 'px-3 py-5' : 'p-5'} flex-1 flex flex-col min-h-0`}>
           <div className={`flex items-center gap-3 text-rose-500 mb-8 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
             <CheckSquare size={28} className="drop-shadow-sm shrink-0" />
             {!isSidebarCollapsed && (
@@ -710,57 +711,57 @@ const TarefasApp: React.FC = () => {
             )}
           </div>
 
-          <nav className="space-y-2">
+          <nav className="space-y-1.5">
             <button
               onClick={() => setActiveTab('ativas')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'ativas' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'ativas' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Ativas' : ''}
             >
               <div className="flex items-center gap-3">
-                <ListTodo size={20} className="shrink-0" />
+                <ListTodo size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Ativas</span>}
               </div>
               {!isSidebarCollapsed && (
-                <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'ativas' ? 'bg-white/20' : 'bg-zinc-200 dark:bg-zinc-800'}`}>
+                <span className={`text-2xs px-2 py-0.5 rounded-full font-black ${activeTab === 'ativas' ? 'bg-white/20 text-white' : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}`}>
                   {tasks.filter(t => !t.completed).length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('arquivo')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'arquivo' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'arquivo' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Arquivo' : ''}
             >
               <div className="flex items-center gap-3">
-                <Archive size={20} className="shrink-0" />
+                <Archive size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Arquivo</span>}
               </div>
               {!isSidebarCollapsed && (
-                <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'arquivo' ? 'bg-white/20' : 'bg-zinc-200 dark:bg-zinc-800'}`}>
+                <span className={`text-2xs px-2 py-0.5 rounded-full font-black ${activeTab === 'arquivo' ? 'bg-white/20 text-white' : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}`}>
                   {tasks.filter(t => t.completed).length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('calendario')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'calendario' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'calendario' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Calendário' : ''}
             >
               <div className="flex items-center gap-3">
-                <CalendarDays size={20} className="shrink-0" />
+                <CalendarDays size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Calendário</span>}
               </div>
             </button>
           </nav>
         </div>
 
-        <div className="p-5 mt-auto">
+        <div className={`${isSidebarCollapsed ? 'p-3' : 'p-5'} mt-auto border-t border-zinc-200/70 dark:border-zinc-800/70`}>
           <button
             onClick={() => window.location.hash = ''}
-            className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
+            className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
             title="Voltar ao Hub"
           >
-            <LayoutTemplate size={18} className="shrink-0" />
+            <LayoutTemplate size={16} className="shrink-0" />
             {!isSidebarCollapsed && <span>Voltar ao Hub</span>}
           </button>
         </div>
@@ -827,7 +828,7 @@ const TarefasApp: React.FC = () => {
                           onChange={(e) => setIsNewTaskRange(e.target.checked)}
                           className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                         />
-                        <label htmlFor="isNewTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                        <label htmlFor="isNewTaskRange" className="text-2xs font-bold text-zinc-600 dark:text-zinc-400 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
@@ -992,7 +993,7 @@ const TarefasApp: React.FC = () => {
                       {/* Grupos de Meses */}
                       {groupedTasks.months.map(group => (
                         <div key={group.key} className="space-y-2">
-                          <div className="flex items-center gap-2 text-rose-500 dark:text-rose-450">
+                          <div className="flex items-center gap-2 text-rose-500 dark:text-rose-400">
                             <CalendarIcon size={13} />
                             <h4 className="text-2xs font-black uppercase tracking-wider">{group.title} ({group.tasks.length})</h4>
                           </div>
@@ -1032,7 +1033,7 @@ const TarefasApp: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAddModal(false)}
-              className="absolute top-6 right-6 p-2 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
+              className="absolute top-6 right-6 p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
             >
               ✕
             </button>
@@ -1061,7 +1062,7 @@ const TarefasApp: React.FC = () => {
                   onChange={(e) => setIsNewTaskRange(e.target.checked)}
                   className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                 />
-                <label htmlFor="modalIsNewTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                <label htmlFor="modalIsNewTaskRange" className="text-2xs font-bold text-zinc-600 dark:text-zinc-400 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -1103,7 +1104,7 @@ const TarefasApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
+                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
                 >
                   Cancelar
                 </button>
@@ -1136,7 +1137,7 @@ const TarefasApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditingTask(null)}
-                className="p-2 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
+                className="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-xl transition-all font-bold text-sm"
               >
                 ✕
               </button>
@@ -1165,7 +1166,7 @@ const TarefasApp: React.FC = () => {
                   onChange={(e) => setIsEditingTaskRange(e.target.checked)}
                   className="rounded border-zinc-300 dark:border-zinc-800 text-rose-500 focus:ring-rose-500"
                 />
-                <label htmlFor="modalIsEditingTaskRange" className="text-2xs font-bold text-zinc-650 dark:text-zinc-450 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
+                <label htmlFor="modalIsEditingTaskRange" className="text-2xs font-bold text-zinc-600 dark:text-zinc-400 uppercase cursor-pointer">Tarefa Contínua (Duração)</label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -1226,7 +1227,7 @@ const TarefasApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingTask(null)}
-                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-650 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
+                  className="flex-1 py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 rounded-xl font-black uppercase tracking-widest text-2xs transition-colors"
                 >
                   Cancelar
                 </button>
@@ -1267,14 +1268,14 @@ const TarefasApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => saveTaskEdit(false)}
-                className="w-full py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-850 dark:text-zinc-200 rounded-xl font-bold uppercase tracking-wider text-2xs transition-all border border-zinc-200 dark:border-zinc-700"
+                className="w-full py-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl font-bold uppercase tracking-wider text-2xs transition-all border border-zinc-200 dark:border-zinc-700"
               >
                 Atualizar apenas esta tarefa
               </button>
               <button
                 type="button"
                 onClick={() => setShowRecurrenceConfirm(false)}
-                className="w-full py-3 bg-transparent text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 font-bold uppercase tracking-wider text-2xs transition-all"
+                className="w-full py-3 bg-transparent text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 font-bold uppercase tracking-wider text-2xs transition-all"
               >
                 Cancelar
               </button>

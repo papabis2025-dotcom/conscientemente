@@ -194,13 +194,16 @@ const FinancasApp: React.FC = () => {
       initialConfigSavedRef.current = true;
       return;
     }
-    financasApi
-      .saveConfig({
-        fin_in_categories: inCategories,
-        fin_out_categories: outCategories,
-        fin_payment_methods: paymentMethods,
-      })
-      .catch(err => console.error('Error saving finance config:', err));
+    const timer = window.setTimeout(() => {
+      financasApi
+        .saveConfig({
+          fin_in_categories: inCategories,
+          fin_out_categories: outCategories,
+          fin_payment_methods: paymentMethods,
+        })
+        .catch(err => console.error('Error saving finance config:', err));
+    }, 1200);
+    return () => window.clearTimeout(timer);
   }, [inCategories, outCategories, paymentMethods, isLoaded]);
 
   const agendaTarget = useAgendaTarget('financas');
@@ -928,7 +931,7 @@ const FinancasApp: React.FC = () => {
 
       {/* Sidebar Lateral */}
       <aside
-        className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${
+        className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${
           isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'
         }`}
       >
@@ -940,7 +943,8 @@ const FinancasApp: React.FC = () => {
             localStorage.setItem('isSidebarCollapsed_financas', String(next));
             window.dispatchEvent(new Event('global-sidebar-state-changed'));
           }}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform"
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -1069,15 +1073,15 @@ const FinancasApp: React.FC = () => {
           </div>
         </div>
 
-        <div className={`mt-auto ${isSidebarCollapsed ? 'p-3' : 'p-5'}`}>
+        <div className={`mt-auto border-t border-zinc-200/70 dark:border-zinc-800/70 ${isSidebarCollapsed ? 'p-3' : 'p-5'}`}>
           <button
             onClick={() => (window.location.hash = '')}
             className={`w-full flex items-center justify-center ${
-              isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'
-            } bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
+              isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'
+            } bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
             title="Voltar ao Hub"
           >
-            <LayoutTemplate size={18} className="shrink-0" />
+            <LayoutTemplate size={16} className="shrink-0" />
             {!isSidebarCollapsed && <span>Voltar ao Hub</span>}
           </button>
         </div>
@@ -1127,7 +1131,7 @@ const FinancasApp: React.FC = () => {
         ) : (
           <div className="max-w-[1480px] mx-auto w-full h-full flex flex-col gap-4 overflow-hidden animate-in fade-in duration-300">
             {/* Barra Superior do Dashboard */}
-            <header className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#121214] px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm shrink-0">
+            <header className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-zinc-900/90 px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 rounded-xl p-1 border border-zinc-200/70 dark:border-zinc-800">
                   <button
@@ -1230,7 +1234,7 @@ const FinancasApp: React.FC = () => {
 
                 {/* Cards Entradas e Saídas */}
                 <div className="grid grid-cols-2 gap-3 shrink-0">
-                  <div className="bg-white dark:bg-[#121214] p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col justify-center">
+                  <div className="bg-white dark:bg-zinc-900/90 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col justify-center">
                     <div className="flex items-center gap-1.5 text-blue-500 mb-1">
                       <TrendingUp size={14} />
                       <span className="text-2xs font-black uppercase tracking-wider">Entradas</span>
@@ -1242,7 +1246,7 @@ const FinancasApp: React.FC = () => {
                       {formatCurrency(totalEntradasPendentes)} pendente
                     </span>
                   </div>
-                  <div className="bg-white dark:bg-[#121214] p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col justify-center">
+                  <div className="bg-white dark:bg-zinc-900/90 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col justify-center">
                     <div className="flex items-center gap-1.5 text-rose-500 mb-1">
                       <TrendingDown size={14} />
                       <span className="text-2xs font-black uppercase tracking-wider">Saídas</span>
@@ -1257,7 +1261,7 @@ const FinancasApp: React.FC = () => {
                 </div>
 
                 {/* Caixa Única de Transação */}
-                <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col gap-3">
+                <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                       {editingTxId ? 'Editar Lançamento' : 'Novo Lançamento'}
@@ -1654,7 +1658,7 @@ const FinancasApp: React.FC = () => {
                 </div>
 
                 {/* Gráficos / Distribuição */}
-                <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col min-h-[340px]">
+                <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm flex flex-col min-h-[340px]">
                   <div className="flex items-center justify-between mb-3 shrink-0">
                     <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-tight text-zinc-800 dark:text-zinc-100">
                       <PieChartIcon size={14} className="text-zinc-400" /> Distribuição
@@ -1712,7 +1716,7 @@ const FinancasApp: React.FC = () => {
               </section>
 
               {/* Coluna 2: Entradas */}
-              <section className="flex flex-col h-full min-h-0 bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm overflow-hidden">
+              <section className="flex flex-col h-full min-h-0 bg-white dark:bg-zinc-900/90 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm overflow-hidden">
                 <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/20 border-b border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1866,7 +1870,7 @@ const FinancasApp: React.FC = () => {
               </section>
 
               {/* Coluna 3: Saídas */}
-              <section className="flex flex-col h-full min-h-0 bg-white dark:bg-[#121214] rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm overflow-hidden">
+              <section className="flex flex-col h-full min-h-0 bg-white dark:bg-zinc-900/90 rounded-2xl border border-zinc-200 dark:border-zinc-800/60 shadow-sm overflow-hidden">
                 <div className="p-3.5 bg-rose-50/60 dark:bg-rose-950/20 border-b border-zinc-200 dark:border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

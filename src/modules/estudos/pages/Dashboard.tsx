@@ -1168,7 +1168,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
               <div className="flex flex-col gap-1.5 flex-1 min-h-0 justify-between">
                 {bestSub ? (
-                  <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-150/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
+                  <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-200/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
                     <span className="text-2xs font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
                       Disciplina
                     </span>
@@ -1187,7 +1187,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                 )}
 
                 {bestTop ? (
-                  <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-150/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
+                  <div className="bg-emerald-50/30 dark:bg-emerald-950/15 border border-emerald-200/70 dark:border-emerald-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25">
                     <span className="text-2xs font-black uppercase tracking-widest text-emerald-600/80 dark:text-emerald-400/80 leading-none text-center">
                       Assunto
                     </span>
@@ -1221,7 +1221,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
               <div className="flex flex-col gap-1.5 flex-1 min-h-0 justify-between">
                 {worstSub ? (
-                  <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-150/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
+                  <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-200/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
                     <span className="text-2xs font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
                       Disciplina
                     </span>
@@ -1240,7 +1240,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                 )}
 
                 {worstTop ? (
-                  <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-150/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
+                  <div className="bg-rose-50/30 dark:bg-rose-950/15 border border-rose-200/70 dark:border-rose-900/30 rounded-xl p-2 flex flex-col items-center justify-center text-center flex-1 min-h-[46px] transition-all hover:bg-rose-50/50 dark:hover:bg-rose-950/25">
                     <span className="text-2xs font-black uppercase tracking-widest text-rose-600/80 dark:text-rose-400/80 leading-none text-center">
                       Assunto
                     </span>
@@ -1928,7 +1928,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         <div className="flex items-center gap-4">
           {/* Period selector */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-sm">
-            <span className="text-2xs font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest">Período:</span>
+            <span className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest">Período:</span>
             <select
               value={dashboardPeriod}
               onChange={(e) => setDashboardPeriod(e.target.value as any)}

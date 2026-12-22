@@ -969,7 +969,7 @@ const SaudeApp: React.FC = () => {
       )}
 
       {/* Sidebar Lateral */}
-      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
+      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
         <button
           onClick={() => {
             const next = !isSidebarCollapsed;
@@ -978,12 +978,13 @@ const SaudeApp: React.FC = () => {
             localStorage.setItem('isSidebarCollapsed_saude', String(next));
             window.dispatchEvent(new Event('global-sidebar-state-changed'));
           }}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform"
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
 
-        <div className="p-5 flex-1 flex flex-col min-h-0">
+        <div className={`${isSidebarCollapsed ? 'px-3 py-5' : 'p-5'} flex-1 flex flex-col min-h-0`}>
           <div className={`flex items-center gap-3 text-cyan-500 mb-8 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
             <HeartPulse size={28} className="drop-shadow-sm shrink-0" />
             {!isSidebarCollapsed && (
@@ -993,72 +994,72 @@ const SaudeApp: React.FC = () => {
             )}
           </div>
 
-          <nav className="space-y-2">
+          <nav className="space-y-1.5">
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Dashboard' : ''}
             >
               <div className="flex items-center gap-3">
-                <TrendingUp size={20} className="shrink-0" />
+                <TrendingUp size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Dashboard</span>}
               </div>
             </button>
             <button
               onClick={() => setActiveTab('atividades')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'atividades' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'atividades' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Atividades' : ''}
             >
               <div className="flex items-center gap-3">
-                <Activity size={20} className="shrink-0" />
+                <Activity size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Atividades</span>}
               </div>
               {!isSidebarCollapsed && (
-                <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'atividades' ? 'bg-white/20' : 'bg-zinc-200 dark:bg-zinc-800'}`}>
+                <span className={`text-2xs px-2 py-0.5 rounded-full font-black ${activeTab === 'atividades' ? 'bg-white/20 text-white' : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'}`}>
                   {realizedActivities.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('sono')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'sono' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'sono' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Monitoramento do Sono' : ''}
             >
               <div className="flex items-center gap-3">
-                <Moon size={20} className="shrink-0" />
+                <Moon size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Sono</span>}
               </div>
             </button>
             <button
               onClick={() => setActiveTab('planner')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'planner' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'planner' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Planner' : ''}
             >
               <div className="flex items-center gap-3">
-                <CalendarDays size={20} className="shrink-0" />
+                <CalendarDays size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Planner</span>}
               </div>
             </button>
             <button
               onClick={() => setActiveTab('gerenciador')}
-              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-4 py-3'} rounded-xl transition-all font-semibold ${activeTab === 'gerenciador' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'}`}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'justify-between px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${activeTab === 'gerenciador' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'}`}
               title={isSidebarCollapsed ? 'Gerenciador' : ''}
             >
               <div className="flex items-center gap-3">
-                <Settings size={20} className="shrink-0" />
+                <Settings size={18} className="shrink-0" />
                 {!isSidebarCollapsed && <span>Gerenciador</span>}
               </div>
             </button>
           </nav>
         </div>
 
-        <div className="p-5 mt-auto">
+        <div className={`${isSidebarCollapsed ? 'p-3' : 'p-5'} mt-auto border-t border-zinc-200/70 dark:border-zinc-800/70`}>
           <button
             onClick={() => window.location.hash = ''}
-            className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-3 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-sm uppercase tracking-wider`}
+            className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
             title="Voltar ao Hub"
           >
-            <LayoutTemplate size={18} className="shrink-0" />
+            <LayoutTemplate size={16} className="shrink-0" />
             {!isSidebarCollapsed && <span>Voltar ao Hub</span>}
           </button>
         </div>
@@ -1088,7 +1089,7 @@ const SaudeApp: React.FC = () => {
                         onClick={() => setDashboardPeriod(period)}
                         className={`py-1.5 px-3 rounded-lg text-2xs font-black uppercase tracking-wider transition-all ${
                           dashboardPeriod === period
-                            ? 'bg-white dark:bg-zinc-700 text-zinc-950 dark:text-white shadow-sm border border-zinc-200/50 dark:border-zinc-650/50'
+                            ? 'bg-white dark:bg-zinc-700 text-zinc-950 dark:text-white shadow-sm border border-zinc-200/50 dark:border-zinc-600/50'
                             : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100/30'
                         }`}
                       >

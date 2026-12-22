@@ -1214,7 +1214,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                           className={`px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider border transition-all text-center ${
                             isActive
                               ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
-                              : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-555 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-850'
+                              : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-555 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                           }`}
                         >
                           {day.label.split('-')[0]}
@@ -1229,7 +1229,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
               </div>
 
               <div className="pb-6">{autoUpdatePreference}</div>
-              <div className="border-t border-zinc-150 dark:border-zinc-800 pt-8 flex justify-center flex-wrap gap-4">
+              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-8 flex justify-center flex-wrap gap-4">
                 <button
                   type="button"
                   onClick={() => handleSavePreferences()}
@@ -1282,7 +1282,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                   viewMode === mode
                     ? 'bg-white dark:bg-zinc-700 text-zinc-800 dark:text-white shadow-sm'
-                    : 'text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300'
+                    : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 {mode === 'day' ? 'Dia' : mode === 'week' ? 'Semana' : 'Mês'}
@@ -1331,7 +1331,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
             type="button"
             onClick={() => setShowPrefsModal(true)}
             disabled={isGenerating}
-            className="text-zinc-500 dark:text-zinc-450 hover:text-emerald-500 transition-colors p-2 text-xs font-black uppercase tracking-widest flex items-center gap-1.5"
+            className="text-zinc-500 dark:text-zinc-400 hover:text-emerald-500 transition-colors p-2 text-xs font-black uppercase tracking-widest flex items-center gap-1.5"
             title="Ajustar Preferências de Estudo"
           >
             <Settings size={14} /> Preferências
@@ -1412,7 +1412,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
             <div className="grid grid-cols-7 gap-1 text-center mb-1">
               {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((day, i) => (
-                <span key={i} className="text-2xs font-black text-zinc-450 uppercase">{day}</span>
+                <span key={i} className="text-2xs font-black text-zinc-500 uppercase">{day}</span>
               ))}
             </div>
 
@@ -1440,7 +1440,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                             ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 font-semibold'
                             : hasActivities
                               ? 'bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-white border border-zinc-200/50 dark:border-zinc-700/50'
-                              : 'text-zinc-350 dark:text-zinc-650 hover:bg-zinc-50 dark:hover:bg-zinc-850'
+                              : 'text-zinc-400 dark:text-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                     }`}
                   >
                     <span>{day.getDate()}</span>
@@ -1489,7 +1489,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                             : `${durationTotal} min`}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-lg bg-zinc-50 dark:bg-zinc-850 text-2xs font-bold text-zinc-500 dark:text-zinc-400 border border-zinc-200/40 dark:border-zinc-700/40">
+                      <span className="px-2 py-0.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-2xs font-bold text-zinc-500 dark:text-zinc-400 border border-zinc-200/40 dark:border-zinc-700/40">
                         {doneTotal}/{totalCount} feito
                       </span>
                     </header>
@@ -1562,7 +1562,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                 className={`shrink-0 transition-colors p-1.5 rounded-full ${
                                   isDone
                                     ? 'text-emerald-500 hover:text-zinc-400 dark:hover:text-zinc-500'
-                                    : 'text-zinc-350 hover:text-emerald-500 dark:text-zinc-650'
+                                    : 'text-zinc-400 hover:text-emerald-500 dark:text-zinc-600'
                                 }`}
                               >
                                 {isDone ? <CheckCircle2 size={18} /> : <Circle size={18} />}
@@ -1620,7 +1620,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
           {viewMode === 'day' && (
             <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] p-6 shadow-sm space-y-6">
-              <header className="flex justify-between items-center pb-4 border-b border-zinc-150 dark:border-zinc-800">
+              <header className="flex justify-between items-center pb-4 border-b border-zinc-200 dark:border-zinc-800">
                 <div>
                   <h3 className="text-lg font-black text-zinc-800 dark:text-white">
                     {new Date(`${selectedDateStr}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
@@ -1774,7 +1774,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
 
               <div className="grid grid-cols-7 gap-2">
                 {miniCalendarDays.map((day, idx) => {
-                  if (!day) return <div key={idx} className="aspect-video bg-zinc-50/20 dark:bg-zinc-850/10 rounded-xl" />;
+                  if (!day) return <div key={idx} className="aspect-video bg-zinc-50/20 dark:bg-zinc-800/10 rounded-xl" />;
                   const dateStr = day.toISOString().split('T')[0];
                   const dayAct = cronogramaStudies.filter(s => s.date === dateStr);
                   const isSelected = selectedDateStr === dateStr;
@@ -1790,7 +1790,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                       className={`p-2 rounded-2xl border text-left min-h-[70px] flex flex-col justify-between transition-all ${
                         isSelected
                           ? 'border-emerald-500 bg-emerald-50/10 dark:bg-emerald-950/10 ring-1 ring-emerald-500'
-                          : 'border-zinc-150 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/30 dark:bg-zinc-800/10'
+                          : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/30 dark:bg-zinc-800/10'
                       }`}
                     >
                       <span className="text-xs font-bold text-zinc-400">{day.getDate()}</span>
@@ -1804,7 +1804,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 line-through opacity-60'
                                 : act.activityType === 'Simulado'
                                   ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/20 dark:text-purple-400'
-                                  : 'bg-zinc-150 text-zinc-700 dark:bg-zinc-850 dark:text-zinc-300'
+                                  : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                             }`}
                           >
                             {act.activityType}
@@ -1876,7 +1876,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setActualLinks([...actualLinks, ''])}
-                      className="text-2xs font-bold text-indigo-500 hover:text-indigo-650 transition-colors flex items-center gap-1 uppercase cursor-pointer"
+                      className="text-2xs font-bold text-indigo-500 hover:text-indigo-600 transition-colors flex items-center gap-1 uppercase cursor-pointer"
                     >
                       <Plus size={10} /> Adicionar
                     </button>
@@ -1892,7 +1892,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                           next[idx] = e.target.value;
                           setActualLinks(next);
                         }}
-                        className="flex-1 bg-white dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-750 px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 dark:text-white focus:outline-none"
+                        className="flex-1 bg-white dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 dark:text-white focus:outline-none"
                       />
                       {lnk && (
                         <a
@@ -1948,7 +1948,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 border border-zinc-200 dark:border-zinc-800 my-8">
             <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900/50">
-              <h3 className="text-lg font-black text-zinc-850 dark:text-white uppercase tracking-tight flex items-center gap-2">
+              <h3 className="text-lg font-black text-zinc-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
                 <Settings size={18} /> Preferências do Cronograma
               </h3>
               <button
@@ -2106,7 +2106,7 @@ const CronogramaView: React.FC<CronogramaViewProps> = ({
                           className={`px-3 py-2 rounded-lg text-2xs font-black uppercase tracking-wider border transition-all text-center ${
                             isActive
                               ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
-                              : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-850'
+                              : 'bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                           }`}
                         >
                           {day.label.split('-')[0]}

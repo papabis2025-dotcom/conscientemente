@@ -520,10 +520,16 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
       )}
 
       {/* Sidebar Lateral */}
-      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/50 md:dark:bg-zinc-900/50 border-r border-zinc-200 dark:border-zinc-800 flex flex-col p-5 transition-all duration-300 backdrop-blur-xl shrink-0 ${isSidebarCollapsed ? 'w-64 md:w-20 -translate-x-full md:translate-x-0' : 'w-64 translate-x-0'}`}>
+      <aside className={`fixed md:relative z-50 md:z-20 h-screen bg-white/95 dark:bg-zinc-900/95 md:bg-white/60 md:dark:bg-zinc-900/60 border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col ${isSidebarCollapsed ? 'px-3 py-5 w-64 md:w-20 -translate-x-full md:translate-x-0' : 'p-5 w-64 translate-x-0'} transition-all duration-300 backdrop-blur-xl shrink-0`}>
         <button
-          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-100 shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          onClick={() => {
+            const next = !isSidebarCollapsed;
+            setIsSidebarCollapsed(next);
+            localStorage.setItem('global_sidebar_collapsed', String(next));
+            window.dispatchEvent(new Event('global-sidebar-state-changed'));
+          }}
+          className="absolute -right-3 top-9 w-6 h-6 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white shadow-sm z-50 hover:scale-110 transition-transform cursor-pointer"
+          title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
           {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -541,7 +547,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
         </div>
 
         {/* Card de Progresso Hoje na Sidebar */}
-        <div className="mb-5 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-750">
+        <div className="mb-5 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-700">
           {!isSidebarCollapsed ? (
             <div className="space-y-2">
               <div className="flex justify-between items-center text-2xs font-black uppercase tracking-widest text-zinc-400">
@@ -572,49 +578,49 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
           {/* Aba 1: Painel Diário */}
           <button
             onClick={() => setActiveTab('painel')}
-            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all font-semibold ${
+            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${
               activeTab === 'painel'
                 ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 font-medium'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
             title={isSidebarCollapsed ? 'Painel Diário' : ''}
           >
-            <Calendar size={18} />
-            {!isSidebarCollapsed && <span className="text-sm">Painel Diário</span>}
+            <Calendar size={18} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Painel Diário</span>}
           </button>
 
           {/* Aba 2: Mapa por Hábito */}
           <button
             onClick={() => setActiveTab('mapa')}
-            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all font-semibold ${
+            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5'} rounded-xl transition-all text-xs font-bold uppercase tracking-wider cursor-pointer ${
               activeTab === 'mapa'
                 ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 font-medium'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
             title={isSidebarCollapsed ? 'Mapa por Hábito' : ''}
           >
-            <LayoutGrid size={18} />
-            {!isSidebarCollapsed && <span className="text-sm">Mapa por Hábito</span>}
+            <LayoutGrid size={18} className="shrink-0" />
+            {!isSidebarCollapsed && <span>Mapa por Hábito</span>}
           </button>
         </nav>
 
         {/* Rodapé da Sidebar */}
-        <div className="mt-auto pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+        <div className="mt-auto pt-4 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-2">
           <button
             onClick={toggleTheme}
-            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-1' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all text-zinc-550 dark:text-zinc-400 hover:text-zinc-850 dark:hover:text-white font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800/50`}
+            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5'} rounded-xl transition-all text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs font-bold uppercase tracking-wider hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 cursor-pointer`}
             title={theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}
           >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            {!isSidebarCollapsed && <span className="text-sm">{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>}
+            {theme === 'dark' ? <Sun size={18} className="shrink-0" /> : <Moon size={18} className="shrink-0" />}
+            {!isSidebarCollapsed && <span>{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>}
           </button>
 
           <button
             onClick={onBack}
-            className="w-full flex items-center justify-center gap-2 py-3 px-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider"
+            className={`w-full flex items-center justify-center ${isSidebarCollapsed ? 'p-3' : 'gap-2 py-2.5 px-4'} bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70 rounded-xl transition-colors font-bold text-xs uppercase tracking-wider cursor-pointer`}
             title="Voltar ao Hub"
           >
-            <LayoutTemplate size={17} className={isSidebarCollapsed ? '' : 'shrink-0'} />
+            <LayoutTemplate size={16} className="shrink-0" />
             {!isSidebarCollapsed && <span>Voltar ao Hub</span>}
           </button>
         </div>
@@ -737,7 +743,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                         <span className="text-zinc-400">Hoje</span>
                         <span className="text-orange-500 font-extrabold">{progressPercentToday}%</span>
                       </div>
-                      <div className="w-full h-2 bg-zinc-150 dark:bg-zinc-800 rounded-full overflow-hidden p-[1px]">
+                      <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden p-[1px]">
                         <div
                           className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
                           style={{ width: `${progressPercentToday}%` }}
@@ -985,7 +991,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
                               className={`w-full py-2.5 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer ${
                                 isTodayDone
                                   ? 'text-white scale-100 hover:brightness-105 active:scale-98'
-                                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-700 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700/80 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-98'
+                                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700/80 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-98'
                               }`}
                             >
                               <div className={`w-4 h-4 rounded-md flex items-center justify-center transition-all ${
@@ -1184,7 +1190,7 @@ export default function HabitosHub({ onBack, theme, toggleTheme, userName }: Hab
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl max-w-md w-full flex flex-col gap-5 animate-in zoom-in-95 duration-200">
 
             {/* Header do Modal */}
-            <div className="flex items-center justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2 text-zinc-900 dark:text-white font-black text-base">
                 <Plus size={18} className="text-orange-500" strokeWidth={3} />
                 <span>Novo Hábito</span>

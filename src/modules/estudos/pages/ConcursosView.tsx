@@ -576,7 +576,7 @@ const ConcursosView: React.FC<ConcursosViewProps> = ({ concursos, targetConcurso
 
               <div className="flex items-start gap-3">
                 {conc.imageUrl ? (
-                  <img src={conc.imageUrl} alt="Perfil" className="w-14 h-14 rounded-full object-cover border-2 border-zinc-800 dark:border-zinc-650 shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-300" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                  <img src={conc.imageUrl} alt="Perfil" className="w-14 h-14 rounded-full object-cover border-2 border-zinc-800 dark:border-zinc-600 shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-300" onError={(e) => (e.currentTarget.style.display = 'none')} />
                 ) : (
                   <div className="w-14 h-14 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center border-2 border-zinc-200 dark:border-zinc-700 shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-300">
                     <BookOpen size={22} className="text-zinc-400" />

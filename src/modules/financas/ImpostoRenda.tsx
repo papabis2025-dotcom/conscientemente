@@ -121,15 +121,15 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
 
       {/* Cards de Resumo */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Deduções Declaradas</p>
           <p className="text-2xl font-black text-emerald-500">{formatCurrency(totalDeductions)}</p>
         </div>
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total Pago</p>
           <p className="text-2xl font-black text-blue-500">{formatCurrency(totalPaid)}</p>
         </div>
-        <div className="bg-white dark:bg-[#121214] p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800/50 shadow-sm">
           <p className="text-2xs font-black uppercase text-zinc-400 dark:text-zinc-500 tracking-wider mb-1">Total A Pagar</p>
           <p className="text-2xl font-black text-amber-500">{formatCurrency(totalPending)}</p>
         </div>
@@ -139,7 +139,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
         {/* Tabela de lançamentos (2/3 colunas) */}
         <div className="lg:col-span-2 space-y-4">
           {sortedYears.length === 0 ? (
-            <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-sm overflow-hidden p-12 text-center">
+            <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-sm overflow-hidden p-12 text-center">
               <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Nenhuma despesa dedutível encontrada.</p>
               <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
                 Use o formulário ao lado para adicionar despesas médicas, educacionais, entre outras dedutíveis.
@@ -153,7 +153,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
               const yearPending = yearTxs.filter(t => t.pending).reduce((acc, t) => acc + t.amount, 0);
 
               return (
-                <div key={year} className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-sm overflow-hidden mb-6">
+                <div key={year} className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/50 rounded-2xl shadow-sm overflow-hidden mb-6">
                   <div className="p-4 bg-zinc-50/50 dark:bg-zinc-900/20 border-b border-zinc-100 dark:border-zinc-800/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div className="flex items-center gap-2">
                       <Calendar className="text-emerald-500" size={16} />
@@ -255,7 +255,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
 
         {/* Formulário de adicionar (1/3 coluna) */}
         <div>
-          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800/50 rounded-2xl p-4 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/50 rounded-2xl p-4 shadow-sm space-y-4">
             <h3 className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
               Nova Despesa Dedutível
             </h3>
@@ -269,7 +269,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                   placeholder="Ex: Consulta Dr. Roberto, Escola do Filho"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                     placeholder="0,00"
                     value={amount}
                     onChange={e => setAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650"
+                    className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
                   />
                 </div>
 
@@ -293,7 +293,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                     required
                     value={date}
                     onChange={e => setDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650"
+                    className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
                   />
                 </div>
               </div>
@@ -303,7 +303,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-bold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650 cursor-pointer"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-bold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600 cursor-pointer"
                 >
                   {outCategories.map(c => (
                     <option key={c.id} value={c.name}>{c.name}</option>
@@ -317,7 +317,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                 <select
                   value={paymentMethod}
                   onChange={e => setPaymentMethod(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-bold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650 cursor-pointer"
+                  className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-bold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600 cursor-pointer"
                 >
                   {paymentMethods.map(m => (
                     <option key={m.id} value={m.name}>{m.name}</option>
@@ -325,7 +325,7 @@ export const ImpostoRenda: React.FC<ImpostoRendaProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between py-1 bg-zinc-50 dark:bg-zinc-950 px-3 border border-zinc-200 dark:border-zinc-850 rounded-xl">
+              <div className="flex items-center justify-between py-1 bg-zinc-50 dark:bg-zinc-950 px-3 border border-zinc-200 dark:border-zinc-800 rounded-xl">
                 <span className="text-2xs font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Situação</span>
                 <div className="flex bg-zinc-200 dark:bg-zinc-900 rounded-lg p-0.5">
                   <button

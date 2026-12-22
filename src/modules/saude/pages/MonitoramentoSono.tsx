@@ -284,7 +284,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
           className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
             subTab === 'painel'
               ? 'border-cyan-500 text-cyan-500'
-              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-350'
+              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-400'
           }`}
         >
           Painel & Registro
@@ -294,7 +294,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
           className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 ${
             subTab === 'historico'
               ? 'border-cyan-500 text-cyan-500'
-              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-350'
+              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-400'
           }`}
         >
           Histórico de Noites
@@ -307,7 +307,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
           className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 ${
             subTab === 'calibracao'
               ? 'border-cyan-500 text-cyan-500'
-              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-350'
+              : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-400'
           }`}
         >
           <RefreshCw size={13} /> Calibração de Relógio
@@ -412,7 +412,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                     required
                     value={formDate}
                     onChange={e => setFormDate(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650"
+                    className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
                   />
                 </div>
 
@@ -512,7 +512,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
 
                   {/* Acordado */}
                   <div className="flex flex-col gap-1 p-2 rounded-xl bg-rose-50/30 dark:bg-rose-950/10 border border-rose-100/30">
-                    <label className="text-2xs font-bold uppercase text-rose-600 dark:text-rose-455 flex items-center gap-1.5">
+                    <label className="text-2xs font-bold uppercase text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                       <Info size={12} /> Acordado
                     </label>
                     <div className="flex gap-1.5 items-center">
@@ -548,7 +548,7 @@ export const MonitoramentoSono: React.FC<MonitoramentoSonoProps> = ({ onUpdateSl
                     placeholder="Ex: Acordei com dor de cabeça..."
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-650 h-12 resize-none animate-none"
+                    className="w-full px-3 py-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-800 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-600 h-12 resize-none animate-none"
                   />
                 </div>
 

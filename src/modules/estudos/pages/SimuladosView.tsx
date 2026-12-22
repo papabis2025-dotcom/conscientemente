@@ -340,7 +340,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
 
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-2xs font-bold text-zinc-450 uppercase font-mono">Questões</span>
+                        <span className="text-2xs font-bold text-zinc-500 uppercase font-mono">Questões</span>
                         <input
                           type="number"
                           value={res.done === 0 ? '' : res.done}
@@ -354,7 +354,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
                         />
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-2xs font-bold text-zinc-450 uppercase font-mono">Acertos</span>
+                        <span className="text-2xs font-bold text-zinc-500 uppercase font-mono">Acertos</span>
                         <input
                           type="number"
                           value={res.correct === 0 ? '' : res.correct}
@@ -395,7 +395,7 @@ const SimuladosView: React.FC<SimuladosViewProps> = ({ subjects, simulados, sess
       {stats && !isAdding && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center text-zinc-550 dark:text-zinc-400">
+            <div className="w-10 h-10 rounded-xl bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 dark:text-zinc-400">
               <Activity size={20} />
             </div>
             <div>

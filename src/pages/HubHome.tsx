@@ -93,8 +93,8 @@ const colorMap: Record<string, {
   violet: {
     gradient: 'from-violet-500 to-fuchsia-600',
     glow: 'hover:shadow-violet-500/25 dark:hover:shadow-violet-500/20',
-    badge: 'bg-violet-100 text-violet-750 dark:bg-violet-500/15 dark:text-violet-300',
-    icon: 'bg-violet-100 dark:bg-violet-500/20 text-violet-650 dark:text-violet-400',
+    badge: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+    icon: 'bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400',
     border: 'hover:border-violet-400/50 dark:hover:border-violet-500/40',
     ring: 'group-hover:ring-violet-400/30 dark:group-hover:ring-violet-500/20',
   },
@@ -1351,7 +1351,7 @@ const HubHome: React.FC<HubHomeProps> = ({
             </div>
             {/* Alignment buttons */}
             <div className="flex items-center gap-2 bg-zinc-100/80 dark:bg-zinc-800/80 p-1 rounded-xl border border-zinc-200/50 dark:border-zinc-700">
-              <span className="text-2xs font-black text-zinc-450 dark:text-zinc-500 uppercase tracking-widest px-2">Alinhamento</span>
+              <span className="text-2xs font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-widest px-2">Alinhamento</span>
               <button
                 onClick={() => handleSetAlignment('left')}
                 className={`px-3 py-1.5 rounded-lg text-2xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
@@ -1466,7 +1466,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                               >
                                 {isCalendarVisible ? <Eye size={12} strokeWidth={2.5} /> : <EyeOff size={12} strokeWidth={2.5} className="text-rose-500" />}
                               </button>
-                              <div className="w-[1px] h-3.5 bg-zinc-350 dark:bg-zinc-700 mx-0.5" />
+                              <div className="w-[1px] h-3.5 bg-zinc-400 dark:bg-zinc-700 mx-0.5" />
                               <Sliders size={11} className="text-zinc-400 dark:text-zinc-500" />
                               <input
                                 type="range"
@@ -1480,10 +1480,10 @@ const HubHome: React.FC<HubHomeProps> = ({
                                   setCalendarOpacity(val);
                                   localStorage.setItem('cn_calendar_opacity', val.toString());
                                 }}
-                                className="w-14 h-1 bg-zinc-250 dark:bg-zinc-750 rounded-lg appearance-none cursor-pointer accent-zinc-500 dark:accent-zinc-400"
+                                className="w-14 h-1 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-zinc-500 dark:accent-zinc-400"
                                 title="Opacidade do calendário"
                               />
-                              <span className="text-2xs font-bold text-zinc-450 dark:text-zinc-500 w-6 text-right mr-1">
+                              <span className="text-2xs font-bold text-zinc-500 dark:text-zinc-500 w-6 text-right mr-1">
                                 {Math.round(calendarOpacity * 100)}%
                               </span>
 
@@ -1822,7 +1822,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                        }`}>
                                          {s.isSimulado ? 'Simulado' : isRevisao ? 'Revisão' : 'Estudo'} • Pendente
                                        </p>
-                                       <p className="text-2xs font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{s.text}</p>
+                                       <p className="text-2xs font-bold text-zinc-700 dark:text-zinc-200 truncate mt-0.5 leading-none">{s.text}</p>
                                      </div>
                                    </button>
                                  );
@@ -1859,11 +1859,11 @@ const HubHome: React.FC<HubHomeProps> = ({
                                      </div>
                                      <div className="min-w-0 flex-1">
                                        <p className={`text-2xs font-black uppercase tracking-wider leading-none ${
-                                         isCompleted ? 'text-zinc-400 dark:text-zinc-550' : 'text-red-600 dark:text-red-400'
+                                         isCompleted ? 'text-zinc-400 dark:text-zinc-500' : 'text-red-600 dark:text-red-400'
                                        }`}>
                                          {isImportant ? '⚠️ Tarefa Importante' : 'Tarefa'} {!isCompleted && '• Pendente'}
                                        </p>
-                                       <p className={`text-2xs font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none ${
+                                       <p className={`text-2xs font-bold text-zinc-700 dark:text-zinc-200 truncate mt-0.5 leading-none ${
                                          isCompleted ? 'line-through opacity-50' : ''
                                        }`}>{t.text}</p>
                                      </div>
@@ -1889,7 +1889,7 @@ const HubHome: React.FC<HubHomeProps> = ({
                                        <p className="text-2xs font-black uppercase tracking-wider leading-none text-blue-600 dark:text-blue-400">
                                          Treino • Pendente
                                        </p>
-                                       <p className="text-2xs font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">{w.type}{w.muscles && w.muscles.length > 0 ? ` (${w.muscles.join(', ')})` : ''}</p>
+                                       <p className="text-2xs font-bold text-zinc-700 dark:text-zinc-200 truncate mt-0.5 leading-none">{w.type}{w.muscles && w.muscles.length > 0 ? ` (${w.muscles.join(', ')})` : ''}</p>
                                      </div>
                                    </button>
                                ))}
@@ -1909,11 +1909,11 @@ const HubHome: React.FC<HubHomeProps> = ({
                                      <p className="text-2xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider leading-none">
                                        Despesa • Pendente
                                      </p>
-                                     <p className="text-2xs font-bold text-zinc-750 dark:text-zinc-200 truncate mt-0.5 leading-none">
+                                     <p className="text-2xs font-bold text-zinc-700 dark:text-zinc-200 truncate mt-0.5 leading-none">
                                        {f.name}
                                      </p>
                                    </div>
-                                   <span className="text-2xs font-bold text-emerald-650 dark:text-emerald-400 shrink-0">
+                                   <span className="text-2xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(f.amount)}
                                    </span>
                                  </button>
